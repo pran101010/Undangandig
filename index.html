@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Master Penjual - Panel Master Undangan</title>
+<meta name="claude:search" content="Panel admin demo untuk membuat undangan digital: tambah undangan, pilih tema, isi formulir (nama, tanggal, foto, musik, rekening), lalu salin link. Mirip dashboard toko atau pembuat undangan online. Tampilan sederhana, mode terang dan gelap.">
+<style>
+:root{--bg:#F6F5F2;--card:#fff;--ink:#1E1E1E;--mut:#6B6B6B;--line:#E3E0DA;--pri:#2F5D50;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151716;--card:#1F2321;--ink:#EDEDED;--mut:#9AA39F;--line:#333936;--pri:#7FC4AE;--on:#0F1A16}}
+:root[data-theme="dark"]{--bg:#151716;--card:#1F2321;--ink:#EDEDED;--mut:#9AA39F;--line:#333936;--pri:#7FC4AE;--on:#0F1A16}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;min-height:100%}
+main{max-width:560px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.5rem}h2{font-size:1.1rem;margin:24px 0 10px}h3{font-size:1.05rem}
+.mut{color:var(--mut);font-size:.9rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:.88rem;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.lnk{font-size:.88rem;color:var(--pri);word-break:break-all;margin:4px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 .95rem system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid var(--pri);background:var(--pri);color:var(--on);cursor:pointer}
+button.ghost{background:transparent;color:var(--pri)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+label{display:block;font-size:.88rem;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+textarea{min-height:76px;resize:vertical}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.th{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);cursor:pointer;text-align:left;color:var(--ink);font-weight:600}
+.th[aria-pressed="true"]{border-color:var(--pri)}
+.dots{display:flex;gap:4px;margin-bottom:6px}.dots i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line)}
+.pv{border-radius:16px;padding:32px 20px;text-align:center;margin-top:10px;background-size:cover;background-position:center;border:1px solid var(--line)}
+.pv b{display:block;font:600 2rem Georgia,serif;margin:6px 0}
+.pv span{display:inline-block;margin-top:12px;padding:8px 20px;border-radius:999px;font-weight:700;font-size:.9rem}
+.sc{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.hide{display:none}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .5s}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{display:block;font-size:1.7rem}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.gr span{min-width:0;word-break:break-word}.gr.sent{opacity:.6}
+.tg{font-size:.8rem;padding:3px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;border-radius:999px;background:var(--pri);color:var(--on);font-weight:600;text-decoration:none}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;background:transparent;color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed="true"]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+</style><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script><script src="config.js"></script><script src="fb.js"></script></head><body><main>
+<nav class="tabs" id="tabs"><button data-v="vList" aria-pressed="true">Undangan</button><button data-v="vSet" aria-pressed="false">Setting</button></nav>
+<section id="vList">
+<div class="top"><h1>Undangan</h1><button id="add">Tambah undangan</button></div>
+<p class="note">Mode demo: data tersimpan di browser ini saja. Di versi Netlify, data masuk ke Firebase bersama.</p>
+<div id="list"></div>
+</section>
+<section id="vForm" class="hide">
+<div class="top"><h1 id="fTitle">Undangan baru</h1><button class="ghost" id="back">Kembali</button></div>
+<h2>1. Pilih tema</h2><p class="mut">Hiasan khusus tema (bunga, batik, konfeti, bingkai) hanya tampil di undangan.</p><div class="themes" id="themes"></div>
+<div class="pv" id="pv"></div>
+<div id="fields"></div>
+<div class="row" style="margin-top:24px"><button id="save">Simpan undangan</button></div>
+<p class="mut" id="err" style="margin-top:10px"></p>
+</section>
+<section id="vLogin" class="hide"><h1>Masuk</h1><label for="lE">Email</label><input id="lE" type="email" autocomplete="username"><label for="lP">Password</label><input id="lP" type="password" autocomplete="current-password"><div class="row" style="margin-top:14px"><button id="lGo">Masuk</button></div><p class="mut" id="lErr" style="margin-top:10px"></p></section>
+<section id="vSet" class="hide"><h1>Setting</h1><p class="note" style="margin-top:12px">Isi sekali, berlaku untuk semua undangan. Jangan isi API secret, hanya data yang memang aman dipublikasikan.</p><div id="sf"></div><div class="row"><button id="sSave">Simpan setting</button><button class="ghost" id="sCp">Salin config.js</button><button class="ghost" id="sMig">Pindahkan data lokal ke Firebase</button><button class="ghost" id="lOut">Keluar</button></div></section>
+<section id="vGuest" class="hide"><div class="top"><h1 id="gT">Link tamu</h1><button class="ghost" id="gBack">Kembali</button></div>
+<label for="gNames">Daftar tamu, satu per baris. Boleh Nama|nomor WhatsApp</label><textarea id="gNames" style="min-height:150px"></textarea>
+<label for="gMsg">Pesan WhatsApp (pakai {nama}, {link}, {acara})</label><textarea id="gMsg" style="min-height:150px"></textarea>
+<div class="row" style="margin-top:14px"><button id="gGen">Buat link</button><button class="ghost" id="gAll">Salin semua link</button></div>
+<p class="mut" id="gInfo" style="margin-top:10px"></p><div id="gList"></div></section>
+<section id="vStat" class="hide"><div class="top"><h1 id="sT">Statistik</h1><button class="ghost" id="sBack">Kembali</button></div>
+<p class="note">Status tiap tamu kamu atur di Link tamu. Setelah Firebase aktif, status Dibuka dan Hadir bisa terisi otomatis.</p>
+<div class="grid2" id="sGrid"></div><h2>Tingkat respon</h2><div class="bar"><i id="sBar"></i></div><p class="mut" id="sTxt"></p>
+<div class="row" style="margin:14px 0"><button id="sCsv">Salin rekap CSV</button></div><h2>Per tamu</h2><div id="sList"></div></section>
+<section id="vDone" class="hide">
+<h1>Undangan tersimpan</h1>
+<div class="card" style="margin-top:16px"><p class="mut">Link undangan</p><p class="lnk" id="dLink"></p><div class="row"><button id="dCp">Salin link</button><button class="ghost" id="dOw">Salin link pemilik</button><button class="ghost" id="dOg">Salin tag preview</button><button class="ghost" id="dBack">Ke daftar</button></div></div>
+<p class="note">Link ini sudah berisi semua data undangan, tanpa isi manual. Untuk tamu, pakai Link tamu agar tiap tamu dapat link sendiri. Agar preview muncul di WhatsApp, tempel tag preview ke bagian head halaman undangan.</p>
+</section>
+</main><div id="toast" role="status"></div>
+<script>
+const TH={putih:{n:'Putih emas',bg:'#FBF8F3',ink:'#2B2723',ac:'#8C6A35',on:'#FFFFFF'},sage:{n:'Sage dan plum',bg:'#EEF1E7',ink:'#243126',ac:'#6B3E5E',on:'#FFFFFF'},malam:{n:'Biru malam',bg:'#0F1B33',ink:'#EFE6D4',ac:'#D8BE8C',on:'#0F1B33'},langit:{n:'Biru langit',bg:'#D9EEFB',ink:'#14246B',ac:'#FFC93C',on:'#14246B'},mawar:{n:'Mawar',bg:'#FBEFEF',ink:'#4A1F2A',ac:'#9B2D45',on:'#FFFFFF'},zaitun:{n:'Zaitun malam',bg:'#1E2A22',ink:'#F1EAD8',ac:'#C9A24D',on:'#1E2A22'},lavender:{n:'Lavender',bg:'#F1EEFA',ink:'#2D2A4F',ac:'#5B4BB7',on:'#FFFFFF'},senja:{n:'Senja',bg:'#FFF1E6',ink:'#4A2416',ac:'#C8501E',on:'#FFFFFF'},bunga:{n:'Bunga',bg:'#FFF6F8',ink:'#4B2E39',ac:'#C94B6B',on:'#FFFFFF'},vintage:{n:'Vintage',bg:'#EFE4CC',ink:'#3B2A1A',ac:'#7A3E1D',on:'#F7EEDB'},jawa:{n:'Jawa batik',bg:'#2E1A10',ink:'#F3E3BC',ac:'#D4A53C',on:'#2E1A10'},pesta:{n:'Pesta konfeti',bg:'#FFF9EC',ink:'#2B2A4C',ac:'#E8505B',on:'#FFFFFF'},bali:{n:'Bali tropis',bg:'#F4F1E3',ink:'#1F3A2B',ac:'#8F6A1C',on:'#FFFFFF'},minang:{n:'Minang songket',bg:'#3A0F14',ink:'#FBEBC8',ac:'#E0B84C',on:'#3A0F14'},laut:{n:'Laut',bg:'#EAF7FA',ink:'#0B3A4D',ac:'#0E7C9B',on:'#FFFFFF'},film:{n:'Film klasik',bg:'#141414',ink:'#F2EDE0',ac:'#E7B93C',on:'#141414'},aesthetic:{n:'Aesthetic pastel',bg:'#F8F4FF',ink:'#3A3358',ac:'#8B6CEF',on:'#FFFFFF'},galaksi:{n:'Galaksi',bg:'#0B0A1F',ink:'#EDEAFF',ac:'#B497FF',on:'#0B0A1F'},retro:{n:'Retro 70an',bg:'#F6E7C8',ink:'#4A2A12',ac:'#C44A20',on:'#FFFFFF'}};
+const F=[['Dasar',[['nama','Nama pasangan atau yang berulang tahun','text','Budi & Sinta'],['jenis','Jenis acara','select',['Pernikahan','Ulang tahun','Aqiqah','Khitanan','Syukuran']],['tanggal','Tanggal acara','date'],['jam','Jam acara','text','Akad 10.00, resepsi 12.00 WIB'],['tempat','Nama tempat','text','Gedung Serbaguna Melati'],['alamat','Alamat','text'],['peta','Link Google Maps','url','https://maps.google.com/...'],['mulai','Jam mulai acara pertama','time'],['selesai','Jam selesai (untuk status sedang berlangsung)','time'],['acara2','Acara kedua, opsional, tanggal sama. Format: Nama|Mulai|Selesai|Teks jam|Tempat|Alamat|Link peta','area'],['m1','Nama lengkap mempelai 1','text'],['ortu1','Orang tua mempelai 1','text','Putra Bapak ... dan Ibu ...'],['m2','Nama lengkap mempelai 2','text'],['ortu2','Orang tua mempelai 2','text']]],
+['Foto dan musik',[['cover','Link foto cover (vertikal)','url','https://...'],['foto1','Foto mempelai 1 (bulat, tampil di bagian Mempelai)','url','https://...'],['foto2','Foto mempelai 2 (bulat, tampil di bagian Mempelai)','url','https://...'],['video_on','Tampilkan video kartun di latar sampul','check'],['video','Link video kartun (5-10 detik, vertikal, di bawah 5 MB)','url','https://...'],['galeri','Link foto galeri, satu per baris, maksimal 12','area'],['musik','Link musik latar (mp3)','url','https://...'],['lux_bg','Mewah: link latar cover (Cloudinary)','url','https://res.cloudinary.com/...'],['lux_orn','Mewah: link ornamen pojok (PNG transparan)','url'],['lux_pola','Mewah: link pola latar halaman','url']]],
+['Amplop digital',[['rekening','Rekening, satu per baris: Bank|Nomor|Nama. Logo bank tampil otomatis (BCA, Mandiri, BNI, BRI, BSI, DANA, OVO, GoPay dll). Logo sendiri: tambah |LinkLogo di ujung','area']]],
+['Kisah cinta dan dress code',[['cerita_on','Tampilkan kisah cinta','check'],['cerita','Kisah cinta, satu per baris: Tahun|Judul|Cerita','area'],['dress_on','Tampilkan dress code','check'],['dress','Teks dress code','text','Earth tone: sage, krem, cokelat muda']]],['Preview link saat dibagikan',[['og_judul','Judul preview','text'],['og_desk','Deskripsi preview','text'],['og_img','Link gambar preview','url','https://...']]],['Siaran langsung dan kado',[['live','Link siaran langsung (kosongkan = mati)','url','https://...'],['kado_nama','Nama penerima kado','text'],['kado_alamat','Alamat kirim kado (kosongkan = mati)','area'],['kado_hp','Telepon/WA penerima','text']]],['Lainnya',[['wa','Nomor WhatsApp (awali 62)','text','6281234567890'],['ig1','Instagram mempelai 1 (tanpa @)','text'],['ig2','Instagram mempelai 2 (tanpa @)','text'],['tt1','TikTok mempelai 1','text'],['tt2','TikTok mempelai 2','text']]],
+['Teks undangan (semua bisa diubah)',[['versi','Versi (mengisi teks di bawah)','select',['formal','islam','kristen']],['tx_salam','Salam pembuka','text'],['tx_pb','Kata pembuka','area'],['tx_qt','Ayat atau kutipan','area'],['tx_qs','Sumber kutipan','text'],['tx_kt','Tulisan di atas nama tamu','text'],['tx_bo','Tombol buka undangan','text'],['tx_hm','Judul bagian mempelai','text'],['tx_hw','Judul bagian acara','text'],['tx_ak','Nama acara pertama','text'],['tx_rs','Nama acara kedua','text'],['tx_hg','Judul galeri','text'],['tx_hk','Judul konfirmasi dan ucapan','text'],['tx_ah','Judul amplop digital','text'],['tx_at','Teks amplop digital','area'],['tx_pt','Kata penutup','area'],['tx_pen','Tanda tangan penutup','text']]]];
+const B={kt:'Kepada Yth.',bo:'Buka undangan',hm:'Mempelai',hw:'Waktu dan tempat',hg:'Galeri',hk:'Konfirmasi dan ucapan',rs:'Resepsi'};
+const VD={formal:{...B,salam:'Dengan hormat,',pb:'Kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara pernikahan kami. Kehadiran Anda adalah kehormatan bagi kami.',ak:'Upacara pernikahan',pt:'Atas kehadiran dan doa restu Anda, kami ucapkan terima kasih.',pen:'Hormat kami,',qt:'Pernikahan adalah dua hati yang memilih berjalan bersama, dalam suka maupun duka.',qs:'',ah:'Tanda kasih',at:'Kehadiran Anda sudah cukup bagi kami. Jika ingin memberi tanda kasih, dapat melalui:'},islam:{...B,salam:'Assalamualaikum Warahmatullahi Wabarakatuh',pb:'Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberi doa restu di hari pernikahan kami.',ak:'Akad nikah',pt:'Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir. Terima kasih atas doa dan restunya.',pen:'Wassalamualaikum Warahmatullahi Wabarakatuh',qt:'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan dari jenismu sendiri, agar kamu merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.',qs:'QS. Ar-Rum: 21',ah:'Amplop digital',at:'Doa restu Anda sudah cukup. Jika ingin berbagi tanda kasih, dapat melalui:'},kristen:{...B,salam:'Salam sejahtera dalam kasih Tuhan Yesus Kristus',pb:'Dengan sukacita dan syukur kepada Tuhan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan mendoakan pemberkatan pernikahan kami.',ak:'Pemberkatan pernikahan',pt:'Kehadiran dan doa Anda adalah berkat bagi kami. Terima kasih.',pen:'Tuhan Yesus memberkati kita semua.',qt:'Dan di atas semuanya itu: kenakanlah kasih, sebagai pengikat yang mempersatukan dan menyempurnakan.',qs:'Kolose 3:14',ah:'Kado kasih',at:'Jika ingin berbagi kasih, dapat melalui:'}};
+const dflt=v=>{const o={versi:v};Object.entries(VD[v]).forEach(([k,x])=>o['tx_'+k]=x);return o};
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=[],cur=null,edit=-1,theme='putih',coverURL='';
+try{D=JSON.parse(localStorage.getItem('undangan-demo')||'[]')}catch(e){}
+if(!D.length)D=[{slug:'budi-sinta',tema:'sage',nama:'Budi & Sinta',jenis:'Pernikahan',tanggal:'2027-02-14',jam:'Akad 10.00 WIB',tempat:'Gedung Melati',alamat:'Bandung'},{slug:'alya-7',tema:'langit',nama:'Alya',jenis:'Ulang tahun',tanggal:'2027-01-24',jam:'15.00 WIB',tempat:'Rumah Alya',alamat:'Surabaya'}];
+const uniq=b=>{let s=b,n=2;while(b&&D.some(z=>z.slug===s))s=b+'-'+n++;return s};
+const persist=()=>{if(!FB.cloud){try{localStorage.setItem('undangan-demo',JSON.stringify(D))}catch(e){}}sync()};
+const fmt=t=>t?new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'tanggal belum diisi';
+const slug=s=>s.toLowerCase().replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+const show=v=>{['vList','vForm','vDone','vSet','vGuest','vStat','vLogin'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('tabs').classList.toggle('hide',!['vList','vSet'].includes(v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+const copy=t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Link disalin'),()=>toast('Salin manual: '+t))};
+function list(){$('list').innerHTML=D.length?D.map((x,i)=>`<article class="card"><h3>${esc(x.nama)}</h3><p class="mut">${esc(x.jenis)}, ${fmt(x.tanggal)}</p><p class="lnk">${base()}/${esc(x.slug)}</p><div class="row"><button data-a="cp" data-i="${i}">Salin link</button><button class="ghost" data-a="gu" data-i="${i}">Link tamu</button><button class="ghost" data-a="st" data-i="${i}">Statistik</button><button class="ghost" data-a="ow" data-i="${i}">Link pemilik</button><button class="ghost" data-a="ed" data-i="${i}">Ubah</button><button class="ghost" data-a="del" data-i="${i}">Hapus</button></div></article>`).join(''):'<p class="mut">Belum ada undangan.</p>'}
+function themes(){$('themes').innerHTML=Object.entries(TH).map(([k,t])=>`<button class="th" data-t="${k}" aria-pressed="${k===theme}"><div class="dots"><i style="background:${t.bg}"></i><i style="background:${t.ink}"></i><i style="background:${t.ac}"></i></div>${t.n}</button>`).join('')}
+function fields(){$('fields').innerHTML=F.map(([h,fs],n)=>`<h2>${n+2}. ${h}</h2>`+fs.map(([k,l,t,p,m])=>{const v=esc(cur[k]);return `<label for="f_${k}">${l}</label>`+(t==='select'?`<select id="f_${k}">${p.map(o=>`<option${o===cur[k]?' selected':''}>${o}</option>`).join('')}</select>`:t==='check'?`<input id="f_${k}" type="checkbox"${cur[k]?' checked':''} style="width:auto">`:t==='area'?`<textarea id="f_${k}">${v}</textarea>`:t==='file'?`<input id="f_${k}" type="file" accept="${p}"${m?' multiple':''}>`:`<input id="f_${k}" type="${t}" value="${v}" placeholder="${esc(p||'')}">`)}).join('')).join('');addUp()}
+
+const UP={video:['video/*',0],cover:['image/*',0],foto1:['image/*',0],foto2:['image/*',0],galeri:['image/*',1],musik:['audio/*,.mp3',0],lux_bg:['image/*',0],lux_orn:['image/png,image/*',0],lux_pola:['image/*',0],og_img:['image/*',0]};
+function addUp(){Object.entries(UP).forEach(([k,[acc,multi]])=>{const el=$('f_'+k);if(!el)return;el.insertAdjacentHTML('afterend','<div class="row" style="margin-top:6px"><button type="button" class="sm ghost" data-up="'+k+'">'+(k==='musik'?'Upload musik dari HP':multi?'Upload foto dari HP (boleh banyak)':'Upload dari HP')+'</button><span class="mut" id="us_'+k+'"></span><input type="file" id="uf_'+k+'" data-upf="'+k+'" accept="'+acc+'"'+(multi?' multiple':'')+' style="display:none"></div>')})}
+const cld=()=>{const c=(window.CONFIG&&window.CONFIG.cloudinary)||{};return{cn:S.cn||c.cloudName||'',up:S.up||c.uploadPreset||''}};
+async function upOne(f,c){const fd=new FormData();fd.append('file',f);fd.append('upload_preset',c.up);const r=await fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(c.cn)+'/auto/upload',{method:'POST',body:fd});const j=await r.json().catch(()=>({}));if(!r.ok||!j.secure_url)throw new Error((j.error&&j.error.message)||'Upload gagal');return j.secure_url}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!b)return;const c=cld();if(!c.cn||!c.up){toast('Isi Cloud name dan Upload preset di Setting dulu, lalu Simpan setting');return}$('uf_'+b.dataset.up).click()});
+document.addEventListener('change',async e=>{const inp=e.target.closest('[data-upf]');if(!inp)return;const k=inp.dataset.upf,fs=[...inp.files],st=$('us_'+k),el=$('f_'+k),c=cld();if(!fs.length)return;const urls=[];let err='';
+ for(let i=0;i<fs.length;i++){st.textContent=' Mengupload '+(i+1)+'/'+fs.length+'...';try{urls.push(await upOne(fs[i],c))}catch(x){err=x.message;break}}
+ inp.value='';
+ if(urls.length){if(UP[k][1]){const cur=el.value.split('\n').map(s=>s.trim()).filter(Boolean).concat(urls);el.value=cur.slice(0,12).join('\n');if(cur.length>12)toast('Maksimal 12 foto, sisanya dibuang')}else el.value=urls[0];toast(urls.length+' file terupload')}
+ st.textContent=err?' Gagal: '+err:(urls.length?' Selesai':'')});
+function pv(){const t=TH[theme],g=k=>($('f_'+k)||{}).value||'';$('pv').style.cssText=`background-color:${t.bg};color:${t.ink}${coverURL?`;background-image:linear-gradient(${t.bg}cc,${t.bg}cc),url(${coverURL})`:''}`;$('pv').innerHTML=`<p>Undangan ${esc(g('jenis').toLowerCase())}</p><b>${esc(g('nama')||'Nama undangan')}</b><p>${fmt(g('tanggal'))}</p><p>Kepada Yth. Tamu undangan</p><span style="background:${t.ac};color:${t.on}">Buka undangan</span>`}
+function open_(i){edit=i;cur=i>=0?{...D[i]}:{jenis:'Pernikahan',...dflt('islam')};theme=cur.tema||'putih';coverURL='';$('fTitle').textContent=i>=0?'Ubah undangan':'Undangan baru';$('err').textContent='';themes();fields();pv();show('vForm');scrollTo(0,0)}
+$('add').onclick=()=>open_(-1);$('back').onclick=$('dBack').onclick=()=>{list();show('vList')};
+$('themes').onclick=e=>{const b=e.target.closest('[data-t]');if(b){theme=b.dataset.t;themes();pv()}};
+$('fields').oninput=pv;
+$('fields').onchange=e=>{if(e.target.id==='f_cover'){const v=e.target.value.trim();coverURL=/^https:\/\//.test(v)?v:'';pv()}if(e.target.id==='f_versi'){const d=VD[e.target.value];Object.keys(d).forEach(k=>{const el=$('f_tx_'+k);if(el)el.value=d[k]});pv()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;if(a==='cp')copy(full(D[i]));if(a==='ow')ownCopy(D[i]);if(a==='ed')open_(i);if(a==='gu'||a==='st'){if(FB.cloud){const w=window.open('');ownURL(D[i]).then(u=>{w.location=u})}else a==='gu'?guest(i):stat(i)}if(a==='del'){if(b.dataset.sure){const x=D.splice(i,1)[0];persist();if(FB.cloud)delCloud(x);list()}else{b.dataset.sure=1;b.textContent='Yakin hapus?'}}};
+$('save').onclick=()=>{const o={tema:theme};F.forEach(([,fs])=>fs.forEach(([k,,t])=>{if(t!=='file'){const e=$('f_'+k);o[k]=t==='check'?e.checked:e.value.trim()}}));
+ if(!o.nama)return $('err').textContent='Nama wajib diisi.';
+ o.slug=edit>=0?D[edit].slug:uniq(slug(o.nama));if(!o.slug)return $('err').textContent='Nama belum valid untuk dijadikan link.';
+ if(edit<0&&D.some(x=>x.slug===o.slug))return $('err').textContent='Link sudah dipakai, tambahkan sesuatu pada nama.';
+ edit>=0?D[edit]=o:D.unshift(o);persist();lastX=o;$('dLink').textContent=full(o);show('vDone')};
+$('dCp').onclick=()=>copy($('dLink').textContent);
+let S={};try{S=JSON.parse(localStorage.getItem('setting-demo')||'{}')}catch(e){}
+(()=>{const c=window.CONFIG||{},f=c.firebase||{},d=c.cloudinary||{},m={cn:d.cloudName,up:d.uploadPreset,apiKey:f.apiKey,authDomain:f.authDomain,projectId:f.projectId,storageBucket:f.storageBucket,messagingSenderId:f.messagingSenderId,appId:f.appId,domain:c.domain,waAdmin:c.waAdmin};Object.entries(m).forEach(([k,v])=>{if(v&&!S[k])S[k]=v})})();
+const base=()=>(S.domain||location.host).replace(/^https?:\/\//,'').replace(/\/$/,'');
+const SG=[['Cloudinary (penyimpanan foto)',[['cn','Cloud name'],['up','Upload preset (unsigned)']]],['Firebase',[['apiKey','apiKey'],['authDomain','authDomain'],['projectId','projectId'],['storageBucket','storageBucket'],['messagingSenderId','messagingSenderId'],['appId','appId']]],['Umum',[['domain','Domain undangan'],['page','Nama file halaman tamu (default index-tamu.html)'],['pemilik','Nama file halaman pemilik acara (default index-pemilik.html)'],['waAdmin','WhatsApp admin (awali 62)']]]];
+$('sf').innerHTML=SG.map(([h,fs])=>'<div class="card"><h3>'+h+'</h3>'+fs.map(([k,l])=>'<label for="s_'+k+'">'+l+'</label><input id="s_'+k+'" value="'+esc(S[k])+'" autocomplete="off">').join('')+'</div>').join('');
+const rd=()=>{SG.forEach(([,fs])=>fs.forEach(([k])=>S[k]=$('s_'+k).value.trim()))};
+const cfg=()=>'window.CONFIG='+JSON.stringify({cloudinary:{cloudName:S.cn||'',uploadPreset:S.up||''},firebase:{apiKey:S.apiKey||'',authDomain:S.authDomain||'',projectId:S.projectId||'',storageBucket:S.storageBucket||'',messagingSenderId:S.messagingSenderId||'',appId:S.appId||''},domain:base(),waAdmin:S.waAdmin||'',tamuUrl:(window.CONFIG||{}).tamuUrl||'',pemilikUrl:(window.CONFIG||{}).pemilikUrl||''},null,2)+';';
+$('sSave').onclick=()=>{rd();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}toast('Setting tersimpan')};
+$('sCp').onclick=()=>{rd();(navigator.clipboard?navigator.clipboard.writeText(cfg()):Promise.reject()).then(()=>toast('config.js disalin'),()=>toast('Gagal menyalin'))};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='vSet')show('vSet');else{list();show('vList')}};
+let lastX=null;
+const ST=[['belum','Belum dikirim'],['terkirim','Terkirim'],['dibuka','Dibuka'],['hadir','Hadir'],['tidak','Berhalangan']];
+const stOf=(x,n)=>x.st&&x.st[n]||(x.sent&&x.sent[n]?'terkirim':'belum');
+const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const L_=t=>(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const toInv=x=>{const[a,b]=(x.nama||'').split(/\s*&\s*/),iso=(t)=>x.tanggal+'T'+(t||'10:00')+':00+07:00',tg=new Date(x.tanggal+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const A=[{n:'',iso:iso(x.mulai),e:x.selesai?iso(x.selesai):'',t:tg,j:x.jam||'',p:x.tempat||'',a:x.alamat||'',m:x.peta||''}];
+ if(x.acara2){const[n,ms,sl,j,p,al,m]=x.acara2.split('|').map(z=>z.trim());A.push({n:n||'Resepsi',iso:iso(ms),e:sl?iso(sl):'',t:tg,j:j||'',p:p||'',a:al||'',m:m||''})}
+ const t={};Object.entries(x).forEach(([k,v])=>{if(k.startsWith('tx_')&&v)t[k.slice(3)]=v});
+ return{u:'https://'+base()+'/'+(S.page||'index-tamu.html'),tema:x.tema,jenis:(x.jenis||'').toLowerCase(),n1:a||'',n2:b||'',tanggal:A[0].iso,versi:x.versi||'formal',lux:{bg:x.lux_bg,orn:x.lux_orn,pola:x.lux_pola},t,
+ m1:{nama:x.m1||a||'',ortu:x.ortu1||'',ig:x.ig1||'',tt:x.tt1||'',f:x.foto1||''},m2:{nama:x.m2||b||'',ortu:x.ortu2||'',ig:x.ig2||'',tt:x.tt2||'',f:x.foto2||''},
+ acara:A,foto:L_(x.galeri).slice(0,12),cover:x.cover||'',vid:(x.video_on&&x.video)?x.video:'',musik:x.musik||'',rek:L_(x.rekening).map(l=>{const[b,no,an,lg]=l.split('|').map(z=>z.trim());return{b,no,an,lg:lg||''}}),wa:x.wa||'',
+ cerita:{on:!!x.cerita_on,items:L_(x.cerita).map(l=>{const[th,jd,tx]=l.split('|').map(z=>z.trim());return{th,jd,tx}})},dress:{on:!!x.dress_on,tx:x.dress||''},og:{t:x.og_judul,d:x.og_desk,i:x.og_img||x.cover},live:x.live||'',kado:{nama:x.kado_nama||'',alamat:x.kado_alamat||'',hp:x.kado_hp||''}}};
+const full=(x,to)=>FB.cloud?'https://'+base()+'/'+(S.page||'index-tamu.html')+'?u='+x.slug+(to!=null?'&to='+encodeURIComponent(to):''):'https://'+base()+'/'+(S.page||'index-tamu.html')+'?d='+b64(JSON.stringify(toInv(x)))+(to!=null?'&to='+encodeURIComponent(to):'');
+const own=x=>'https://'+base()+'/'+(S.pemilik||'index-pemilik.html')+'?d='+b64(JSON.stringify(toInv(x)));
+const ogTags=x=>{const t=toInv(x),n=t.n1+(t.n2?' & '+t.n2:'');return['<meta property="og:type" content="website">','<meta property="og:title" content="'+esc(x.og_judul||'Undangan '+t.jenis+' '+n)+'">','<meta property="og:description" content="'+esc(x.og_desk||'Kami mengundang Anda untuk hadir di hari bahagia kami.')+'">','<meta property="og:image" content="'+esc(x.og_img||x.cover||'')+'">','<meta name="twitter:card" content="summary_large_image">'].join('\n')};
+$('dOw').onclick=()=>lastX?ownCopy(lastX):0;
+$('dOg').onclick=()=>{(navigator.clipboard&&lastX?navigator.clipboard.writeText(ogTags(lastX)):Promise.reject()).then(()=>toast('Tag preview disalin'),()=>toast('Gagal menyalin'))};
+const MSG='Assalamualaikum {nama},\n\nKami mengundang Anda ke {acara}. Info lengkap dan konfirmasi kehadiran ada di link berikut:\n{link}\n\nTerima kasih.';
+let gi=-1;
+const lnk=(x,n)=>full(x,n);
+const parse=t=>t.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const[n,p]=s.split('|').map(z=>z.trim());let ph=(p||'').replace(/\D/g,'');if(ph.startsWith('0'))ph='62'+ph.slice(1);return{n,ph}});
+const msgFor=(x,g)=>x.pesan.replace(/\{nama\}/g,g.n).replace(/\{link\}/g,lnk(x,g.n)).replace(/\{acara\}/g,x.jenis.toLowerCase()+' '+x.nama);
+function guest(i){gi=i;const x=D[i];$('gT').textContent='Link tamu: '+x.nama;$('gNames').value=x.tamu||'Pak Joko\nBu Rina|081234567890\nKeluarga Hadi';$('gMsg').value=x.pesan||MSG;$('gList').innerHTML='';$('gInfo').textContent='';show('vGuest')}
+function gen(){const x=D[gi],L=parse($('gNames').value);x.tamu=$('gNames').value;x.pesan=$('gMsg').value;x.sent=x.sent||{};persist();$('gInfo').textContent=L.length+' link dibuat.';$('gList')._L=L;
+ $('gList').innerHTML=L.map((g,k)=>'<div class="gr'+(x.sent[g.n]?' sent':'')+'"><span><b>'+esc(g.n)+'</b></span><span class="row"><a class="sm" data-g="wa" data-k="'+k+'" target="_blank" rel="noopener" href="https://wa.me/'+g.ph+'?text='+encodeURIComponent(msgFor(x,g))+'">'+(x.sent[g.n]?'Kirim lagi':'Kirim WA')+'</a><button class="sm ghost" data-g="cp" data-k="'+k+'">Salin</button></span><span class="row"><select class="sm" data-s="'+k+'">'+ST.map(([v,l])=>'<option value="'+v+'"'+(stOf(x,g.n)===v?' selected':'')+'>'+l+'</option>').join('')+'</select><input class="sm" type="number" min="1" data-j="'+k+'" value="'+((x.jm&&x.jm[g.n])||1)+'" style="width:64px" title="Jumlah hadir"></span></div>').join('')}
+$('gGen').onclick=gen;
+$('gAll').onclick=()=>{const x=D[gi];x.pesan=$('gMsg').value;copy(parse($('gNames').value).map(g=>g.n+' - '+lnk(x,g.n)).join('\n'))};
+$('gList').onchange=e=>{const x=D[gi],d=e.target.dataset,g=$('gList')._L[+(d.s??d.j)];if(!g)return;x.st=x.st||{};x.jm=x.jm||{};if(d.s!=null)x.st[g.n]=e.target.value;else x.jm[g.n]=Math.max(1,+e.target.value||1);persist()};
+$('gList').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const x=D[gi],g=$('gList')._L[+b.dataset.k];if(b.dataset.g==='cp'){copy(msgFor(x,g));return}x.sent[g.n]=1;x.st=x.st||{};if(!x.st[g.n]||x.st[g.n]==='belum')x.st[g.n]='terkirim';const sl=b.closest('.gr').querySelector('select');if(sl&&sl.value==='belum')sl.value='terkirim';persist();b.closest('.gr').classList.add('sent');b.textContent='Kirim lagi'};
+const hs=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+function stat(i){const x=D[i];$('sT').textContent='Statistik: '+x.nama;const L=parse(x.tamu||'');x.sent=x.sent||{};
+ const R=L.map(g=>{const st=stOf(x,g.n);return{...g,st,open:['dibuka','hadir','tidak'].includes(st),jml:st==='hadir'?((x.jm&&x.jm[g.n])||1):0,sent:st!=='belum'}});
+ const n=R.length,c=k=>R.filter(r=>r.st===k).length,resp=c('hadir')+c('tidak');
+ $('sGrid').innerHTML=[['Tamu',n],['Terkirim',R.filter(r=>r.sent).length],['Dibuka',R.filter(r=>r.open).length],['Hadir (orang)',R.reduce((a,r)=>a+r.jml,0)],['Berhalangan',c('tidak')],['Belum respon',n-resp]].map(([l,v])=>'<div class="stat"><b>'+v+'</b><span class="mut">'+l+'</span></div>').join('');
+ const p=n?Math.round(resp/n*100):0;$('sBar').style.width=p+'%';$('sTxt').textContent=n?p+'% tamu sudah konfirmasi':'Belum ada tamu. Buat daftarnya di Link tamu dulu.';
+ $('sList').innerHTML=R.map(r=>'<div class="gr"><span><b>'+esc(r.n)+'</b></span><span class="tg">'+(r.st==='hadir'?'Hadir '+r.jml:(ST.find(z=>z[0]===r.st)||[0,r.st])[1])+'</span></div>').join('');
+ $('sCsv')._R=R;show('vStat')}
+$('sCsv').onclick=()=>copy('Nama,Status,Jumlah\n'+($('sCsv')._R||[]).map(r=>[r.n.replace(/,/g,' '),r.st,r.jml].join(',')).join('\n'));
+$('gBack').onclick=$('sBack').onclick=()=>{list();show('vList')};
+let SN={};const snap=()=>{SN={};D.forEach(x=>SN[x.slug]=JSON.stringify(x))};
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+async function kunci(slug,make){const r=FB.db.collection('rahasia').doc(slug);let k=(await r.get()).data();k=k&&k.kunci;if(!k&&make){k=rnd();await r.set({kunci:k})}return k}
+async function saveCloud(x){const k=await kunci(x.slug,true);await FB.db.collection('pemilik').doc(k).set({slug:x.slug,nama:x.nama});await FB.db.collection('undangan').doc(x.slug).set(JSON.parse(JSON.stringify({inv:toInv(x),form:x,t:Date.now()})));await FB.db.collection('undangan').doc(x.slug).collection('ekstra').doc('info').set({live:x.live||'',kado:{nama:x.kado_nama||'',alamat:x.kado_alamat||'',hp:x.kado_hp||''},t:Date.now()})}
+async function sync(){if(!FB.cloud)return;for(const x of D){const j=JSON.stringify(x);if(SN[x.slug]===j)continue;try{await saveCloud(x);SN[x.slug]=j}catch(e){console.error(e);toast('Gagal simpan ke Firebase');alert('Gagal simpan: '+(e.code||'')+' '+e.message)}}}
+async function delCloud(x){try{const k=await kunci(x.slug,false);if(k)await FB.db.collection('pemilik').doc(k).delete();await FB.db.collection('rahasia').doc(x.slug).delete();await FB.db.collection('undangan').doc(x.slug).delete()}catch(e){toast('Gagal hapus di Firebase')}}
+const ownURL=async x=>{const k=await kunci(x.slug,true);return 'https://'+base()+'/'+(S.pemilik||'index-pemilik.html')+'?u='+x.slug+'&k='+k};
+const ownCopy=async x=>{if(FB.cloud)try{copy(await ownURL(x))}catch(e){toast('Gagal mengambil link')}else copy(own(x))};
+function load(){FB.cloud=true;FB.db.collection('undangan').get().then(async z=>{D=z.docs.map(d=>({...d.data().form,slug:d.id}));await Promise.all(D.map(x=>FB.db.collection('undangan').doc(x.slug).collection('ekstra').doc('info').get().then(s=>{if(s.exists){const e=s.data(),k=e.kado||{};x.live=e.live||'';x.kado_nama=k.nama||'';x.kado_alamat=k.alamat||'';x.kado_hp=k.hp||''}}).catch(()=>{})));snap();list();show('vList')},()=>toast('Gagal memuat data'))}
+$('lGo').onclick=()=>FB.auth.signInWithEmailAndPassword($('lE').value.trim(),$('lP').value).catch(()=>{$('lErr').textContent='Email atau password salah.'});
+$('lOut').onclick=()=>{if(FB.auth)FB.auth.signOut();else toast('Mode demo, tidak perlu keluar')};
+$('sMig').onclick=async()=>{if(!FB.cloud)return toast('Masuk dulu dengan akun Firebase');let L=[];try{L=JSON.parse(localStorage.getItem('undangan-demo')||'[]')}catch(e){}for(const x of L)try{await saveCloud(x)}catch(e){return toast('Gagal memindahkan')}toast(L.length+' undangan dipindahkan');load()};
+function start(){if(!FB.ok&&S.apiKey&&S.projectId)FB.init({apiKey:S.apiKey,authDomain:S.authDomain,projectId:S.projectId,storageBucket:S.storageBucket,messagingSenderId:S.messagingSenderId,appId:S.appId});
+ if(!FB.ok||!FB.auth){list();return}
+ show('vLogin');FB.auth.onAuthStateChanged(u=>{if(u)load();else{FB.cloud=false;show('vLogin')}})}
+start();
+</script></body></html>

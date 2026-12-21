@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Kirim undangan</title><style>
+:root{--bg:#F6F5F2;--card:#fff;--ink:#1E1E1E;--mut:#6B6B6B;--line:#E3E0DA;--pri:#2F5D50;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151716;--card:#1F2321;--ink:#EDEDED;--mut:#9AA39F;--line:#333936;--pri:#7FC4AE;--on:#0F1A16}}
+:root[data-theme="dark"]{--bg:#151716;--card:#1F2321;--ink:#EDEDED;--mut:#9AA39F;--line:#333936;--pri:#7FC4AE;--on:#0F1A16}
+*{box-sizing:border-box;margin:0}
+html{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;min-height:100%}
+main{max-width:560px;margin:auto;padding:20px 16px 48px}
+h1{font-size:1.5rem}h2{font-size:1.1rem;margin:24px 0 10px}h3{font-size:1.05rem}
+.mut{color:var(--mut);font-size:.9rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:.88rem;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.lnk{font-size:.88rem;color:var(--pri);word-break:break-all;margin:4px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 .95rem system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid var(--pri);background:var(--pri);color:var(--on);cursor:pointer}
+button.ghost{background:transparent;color:var(--pri)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+label{display:block;font-size:.88rem;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+textarea{min-height:76px;resize:vertical}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.th{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);cursor:pointer;text-align:left;color:var(--ink);font-weight:600}
+.th[aria-pressed="true"]{border-color:var(--pri)}
+.dots{display:flex;gap:4px;margin-bottom:6px}.dots i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line)}
+.pv{border-radius:16px;padding:32px 20px;text-align:center;margin-top:10px;background-size:cover;background-position:center;border:1px solid var(--line)}
+.pv b{display:block;font:600 2rem Georgia,serif;margin:6px 0}
+.pv span{display:inline-block;margin-top:12px;padding:8px 20px;border-radius:999px;font-weight:700;font-size:.9rem}
+.sc{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.hide{display:none}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .5s}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{display:block;font-size:1.7rem}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.gr span{min-width:0;word-break:break-word}.gr.sent{opacity:.6}
+.tg{font-size:.8rem;padding:3px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;border-radius:999px;background:var(--pri);color:var(--on);font-weight:600;text-decoration:none}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;background:transparent;color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed="true"]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+</style><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script><script src="config.js"></script><script src="fb.js"></script></head><body><main>
+<div class="top"><h1 id="jd">Kirim undangan</h1></div><p class="mut" id="sub"></p>
+<nav class="tabs" id="tabs"><button data-v="vT" aria-pressed="true">Tamu</button><button data-v="vS" aria-pressed="false">Statistik</button><button data-v="vP" aria-pressed="false">Pengaturan</button></nav>
+<section id="vT">
+<label for="fLink">Link undangan</label><input id="fLink" type="url" placeholder="https:// ....">
+<label for="fPar">Type URL parameter</label><select id="fPar"><option value="to">/?to=tamu</option><option value="kepada">/?kepada=tamu</option><option value="nama">/?nama=tamu</option><option value="guest">/?guest=tamu</option></select>
+<label for="fPeng">Nama pengundang</label><input id="fPeng" placeholder="Aku dan Kamu">
+<label for="gNames">List nama tamu, satu per baris. Boleh Nama|nomor WhatsApp</label><textarea id="gNames" placeholder="+ Tambah tamu" style="min-height:170px"></textarea>
+<div class="row" id="vers" style="justify-content:flex-start;gap:16px;margin:14px 0"></div>
+<label for="gMsg">Teks pengantar (boleh diubah). Pakai [nama], [link], [pengundang]</label><textarea id="gMsg" style="min-height:190px"></textarea>
+<div class="row" style="margin-top:14px;justify-content:flex-start"><button id="gGen">Tambah tamu</button><button class="ghost" id="gAll">Salin semua link</button></div>
+<p class="mut" id="gInfo" style="margin-top:10px"></p><div id="gList"></div></section>
+<section id="vS" class="hide"><p class="note">Status tiap tamu kamu atur di tab Tamu. Data tersimpan di perangkat ini.</p><div class="grid2" id="sGrid"></div><h2>Tingkat respon</h2><div class="bar"><i id="sBar"></i></div><p class="mut" id="sTxt"></p>
+<div class="row" style="margin:14px 0"><button id="sCsv">Salin rekap CSV</button></div><h2>Per tamu</h2><div id="sList"></div></section>
+<section id="vP" class="hide"><p class="note">Kosongkan link untuk mematikan siaran langsung di undangan tamu. Alamat kirim kado diatur oleh penyedia undangan.</p>
+<h2>Siaran langsung</h2><label for="pLive">Link siaran langsung (YouTube, Zoom, dll)</label><input id="pLive" type="url" placeholder="https://...">
+<div class="row" style="margin:16px 0"><button id="pSave">Simpan</button></div></section>
+</main><div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P=new URLSearchParams(location.search),U=P.get('u'),K=P.get('k'),q=P.get('d'),CLOUD=!!(FB.ok&&U&&K);
+let I=null;if(q)try{I=JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){}
+const ST=[['belum','Belum dikirim'],['terkirim','Terkirim'],['dibuka','Dibuka'],['hadir','Hadir'],['tidak','Berhalangan']];
+const TP={formal:'Kepada Yth.\nBapak/Ibu/Saudara/i\n*[nama]*\n__________________\n\nTanpa mengurangi rasa hormat, perkenankan kami [pengundang] mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.\n\nInfo lengkap dan konfirmasi kehadiran ada di link berikut:\n[link]\n\nTerima kasih.',
+muslim:'Assalamualaikum Warahmatullahi Wabarakatuh\n\nKepada Yth.\nBapak/Ibu/Saudara/i\n*[nama]*\n__________________\n\nTanpa mengurangi rasa hormat, perkenankan kami [pengundang] mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.\n\nInfo lengkap dan konfirmasi kehadiran ada di link berikut:\n[link]\n\nMerupakan kebahagiaan bagi kami apabila berkenan hadir. Wassalamualaikum Warahmatullahi Wabarakatuh.',
+nasrani:'Salam sejahtera dalam kasih Tuhan Yesus Kristus\n\nKepada Yth.\nBapak/Ibu/Saudara/i\n*[nama]*\n__________________\n\nDengan sukacita, kami [pengundang] mengundang Bapak/Ibu/Saudara/i untuk hadir dan mendoakan acara kami.\n\nInfo lengkap dan konfirmasi kehadiran ada di link berikut:\n[link]\n\nTuhan memberkati kita semua.',
+hindu:'Om Swastyastu\n\nKepada Yth.\nBapak/Ibu/Saudara/i\n*[nama]*\n__________________\n\nDengan penuh rasa syukur, kami [pengundang] mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.\n\nInfo lengkap dan konfirmasi kehadiran ada di link berikut:\n[link]\n\nOm Shanti Shanti Shanti Om.'};
+
+const sid=z=>z.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'tamu';
+const tamuBase=()=>(window.CONFIG&&CONFIG.tamuUrl)||location.href.split('?')[0].replace(/[^/]*$/,'index-tamu.html');
+let S={link:'',par:'to',peng:'',ver:'formal',tamu:'',pesan:'',st:{},jm:{}},KEY='pemilik:umum',G=[],R={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+const copy=t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Disalin'),()=>toast('Salin manual: '+t))};
+const parse=t=>t.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const[n,p]=s.split('|').map(z=>z.trim());let ph=(p||'').replace(/\D/g,'');if(ph.startsWith('0'))ph='62'+ph.slice(1);return{n,ph}});
+const rd=()=>{S.link=$('fLink').value.trim();S.par=$('fPar').value;S.peng=$('fPeng').value.trim();S.pesan=$('gMsg').value;if(!CLOUD)S.tamu=$('gNames').value};
+const lnk=n=>S.link+(S.link.includes('?')?'&':(S.link.endsWith('/')?'':'/')+'?')+S.par+'='+encodeURIComponent(n);
+const msgFor=g=>S.pesan.replace(/\[nama\]/g,g.n).replace(/\[link\]/g,lnk(g.n)).replace(/\[pengundang\]/g,S.peng||'kami');
+const VL=[['formal','Formal'],['muslim','Muslim'],['nasrani','Nasrani'],['hindu','Hindu']];
+const vers=()=>{$('vers').innerHTML=VL.map(([k,l])=>'<label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" data-v="'+k+'" style="width:22px;height:22px"'+(S.ver===k?' checked':'')+'>'+l+'</label>').join('')};
+const col=()=>FB.db.collection('pemilik').doc(K).collection('tamu');
+const eff=g=>{const r=R[g.id];if(r){if(r.h===1)return['hadir',r.j||1];if(r.h===0)return['tidak',0];if(r.b&&(!g.st||g.st==='belum'||g.st==='terkirim'))return['dibuka',0]}const s=g.st||'belum';return[s,s==='hadir'?(g.jm||1):0]};
+function localG(){G=parse(S.tamu).map(g=>({id:sid(g.n),n:g.n,ph:g.ph,st:S.st[g.n],jm:S.jm[g.n]}))}
+function patch(g,o){Object.assign(g,o);if(CLOUD)col().doc(g.id).set(o,{merge:true}).catch(()=>toast('Gagal menyimpan'));else{if('st'in o)S.st[g.n]=o.st;if('jm'in o)S.jm[g.n]=o.jm;save()}render()}
+function render(){
+ $('gList').innerHTML=G.map((g,k)=>{const[s,j]=eff(g);return '<div class="gr"><span><b>'+esc(g.n)+'</b><br><small class="mut">'+(s==='hadir'?'Hadir '+j:ST.find(z=>z[0]===s)[1])+'</small></span><span class="row"><a class="sm" data-g="wa" data-k="'+k+'" target="_blank" rel="noopener" href="https://wa.me/'+(g.ph||'')+'?text='+encodeURIComponent(msgFor(g))+'">Kirim WA</a><button class="sm ghost" data-g="cp" data-k="'+k+'">Salin</button><button class="sm ghost" data-g="del" data-k="'+k+'">Hapus</button></span><span class="row"><select class="sm" data-s="'+k+'">'+ST.map(([v,l])=>'<option value="'+v+'"'+((g.st||'belum')===v?' selected':'')+'>'+l+'</option>').join('')+'</select><input class="sm" type="number" min="1" data-j="'+k+'" value="'+(g.jm||1)+'" style="width:64px" title="Jumlah hadir"></span></div>'}).join('');
+ const E=G.map(g=>({...g,e:eff(g)})),n=E.length,c=k=>E.filter(r=>r.e[0]===k).length,resp=c('hadir')+c('tidak');
+ $('sGrid').innerHTML=[['Tamu',n],['Terkirim',E.filter(r=>r.e[0]!=='belum').length],['Dibuka',E.filter(r=>['dibuka','hadir','tidak'].includes(r.e[0])).length],['Hadir (orang)',E.reduce((a,r)=>a+r.e[1],0)],['Berhalangan',c('tidak')],['Belum respon',n-resp]].map(([l,v])=>'<div class="stat"><b>'+v+'</b><span class="mut">'+l+'</span></div>').join('');
+ const p=n?Math.round(resp/n*100):0;$('sBar').style.width=p+'%';$('sTxt').textContent=n?p+'% tamu sudah konfirmasi':'Belum ada tamu.';
+ $('sList').innerHTML=E.map(r=>'<div class="gr"><span><b>'+esc(r.n)+'</b></span><span class="tg">'+(r.e[0]==='hadir'?'Hadir '+r.e[1]:ST.find(z=>z[0]===r.e[0])[1])+'</span></div>').join('');$('sCsv')._R=E;
+ $('gInfo').textContent=n+' tamu.'}
+$('gGen').onclick=()=>{rd();if(!/^https?:\/\//.test(S.link)){$('gInfo').textContent='Isi link undangan dulu (diawali https://).';return}save();
+ if(CLOUD){parse($('gNames').value).forEach(g=>col().doc(sid(g.n)).set({n:g.n,ph:g.ph,t:Date.now()},{merge:true}).catch(()=>toast('Gagal menyimpan')));$('gNames').value=''}else{localG();render()}};
+$('gAll').onclick=()=>{rd();copy(G.map(g=>g.n+' - '+lnk(g.n)).join('\n'))};
+$('vers').onchange=e=>{const k=e.target.dataset.v;if(!k)return;S.ver=k;$('gMsg').value=S.pesan=TP[k];vers();save()};
+$('gList').onchange=e=>{const d=e.target.dataset,g=G[+(d.s??d.j)];if(!g)return;if(d.s!=null)patch(g,{st:e.target.value});else patch(g,{jm:Math.max(1,+e.target.value||1)})};
+$('gList').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=G[+b.dataset.k];rd();
+ if(b.dataset.g==='cp'){copy(msgFor(g));return}
+ if(b.dataset.g==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin?';return}if(CLOUD)col().doc(g.id).delete();else{S.tamu=S.tamu.split('\n').filter(l=>sid(l.split('|')[0].trim())!==g.id).join('\n');$('gNames').value=S.tamu;save();localG();render()}return}
+ if(!g.st||g.st==='belum')patch(g,{st:'terkirim'});b.textContent='Kirim lagi'};
+$('sCsv').onclick=()=>copy('Nama,Status,Jumlah\n'+($('sCsv')._R||[]).map(r=>[r.n.replace(/,/g,' '),r.e[0],r.e[1]].join(',')).join('\n'));
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;['vT','vS','vP'].forEach(x=>$(x).classList.toggle('hide',x!==b.dataset.v));document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+function bad(m){document.querySelector('main').innerHTML='<h1>Link tidak valid</h1><p class="mut">'+(m||'Minta link pemilik acara yang benar dari penyedia undangan.')+'</p>'}
+function ui(){const nm=I?I.n1+(I.n2?' & '+I.n2:''):'';
+ if(I){$('jd').textContent=nm;$('sub').textContent=new Date(I.tanggal).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});document.title='Pemilik acara - '+nm}
+ KEY='pemilik:'+(CLOUD?U:(I?nm+I.tanggal:'umum'));
+ S.link=CLOUD?tamuBase()+'?u='+U:(I?((I.u||tamuBase())+'?d='+q):'');S.peng=nm;S.ver=(I&&I.versi==='islam')?'muslim':(I&&I.versi==='kristen')?'nasrani':'formal';
+ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+ if(CLOUD){S.link=tamuBase()+'?u='+U}
+ if(!S.pesan)S.pesan=TP[S.ver];
+ $('fLink').value=S.link;$('fPar').value=S.par;$('fPeng').value=S.peng;$('gMsg').value=S.pesan;vers();
+ if(CLOUD){$('gNames').placeholder='+ Tambah tamu (Nama atau Nama|nomor WA)'}else{$('gNames').value=S.tamu;if(S.tamu){localG()}}render()}
+function pengaturan(){const ref=()=>FB.db.collection('undangan').doc(U).collection('ekstra').doc('info');
+ if(!FB.auth){$('pSave').disabled=true;return}
+ FB.auth.signInAnonymously().then(c=>FB.db.collection('akses').doc(c.user.uid).set({slug:U,k:K})).then(()=>ref().get()).then(s=>{const d=s.exists?s.data():{};$('pLive').value=d.live||''}).catch(()=>toast('Pengaturan belum aktif. Hubungi penyedia undangan.'));
+ $('pSave').onclick=()=>{const l=$('pLive').value.trim();if(l&&!/^https:\/\/\S+$/.test(l)){toast('Link harus diawali https://');return}
+  ref().set({live:l,t:Date.now()},{merge:true}).then(()=>toast('Pengaturan tersimpan'),()=>toast('Gagal menyimpan'))}}
+if(CLOUD){
+ FB.db.collection('pemilik').doc(K).get().then(pk=>{if(!pk.exists||pk.data().slug!==U)return bad();
+  return FB.db.collection('undangan').doc(U).get().then(ud=>{if(!ud.exists)return bad();I=ud.data().inv;ui();pengaturan();
+   col().orderBy('t').onSnapshot(z=>{G=z.docs.map(d=>({id:d.id,...d.data()}));render()},()=>toast('Gagal memuat tamu'));
+   FB.db.collection('undangan').doc(U).collection('respon').onSnapshot(z=>{R={};z.docs.forEach(d=>R[d.id]=d.data());render()},()=>{})})}).catch(()=>bad('Tidak bisa terhubung ke database.'))
+}else if(!q&&(U||K)){bad('Firebase belum diisi di config.js.')}else ui();
+</script></body></html>
