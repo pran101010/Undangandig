@@ -197,7 +197,7 @@ h1 i{-webkit-text-fill-color:var(--mut)}
 <p style="margin-top:16px"><button class="btn" id="kirim">Kirim</button><button class="btn ghost" id="kwa">Konfirmasi via WhatsApp</button></p><p class="mut" id="rs" role="status"></p></div>
 <div id="msgs" class="rev"></div></section>
 <section class="sec"><div class="card rev"><h2 id="ah">Amplop digital</h2><p id="at"></p><div id="rks"></div></div></section>
-<section class="sec rev"><p id="penutup"></p><p class="mut" id="pen"></p><h2 id="nm2"></h2><p class="mut" style="font-size:.85rem">Dibuat oleh Pran Project</p></section>
+<section class="sec rev"><p id="penutup"></p><p class="mut" id="pen"></p><h2 id="nm2"></h2><p class="mut" style="font-size:.85rem" id="kredit">Dibuat oleh Pran Project</p></section>
 
 <button class="mu hide" id="mu" aria-label="Matikan suara"></button><div class="lb hide" id="lb"><img alt=""></div>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="config.js"></script><script src="fb.js"></script><script src="tema.js"></script>
@@ -319,7 +319,9 @@ const fs=(D.foto||[]).filter(ok).slice(0,12);
 $('gl').innerHTML=fs.map((f,i)=>'<div class="tile" style="transition-delay:'+i*70+'ms"><img src="'+esc(opt(f,500))+'" alt="Foto '+(i+1)+'" loading="lazy" decoding="async"></div>').join('');
 if(!fs.length)$('gl').closest('section').classList.add('hide');
 $('gl').onclick=e=>{if(e.target.tagName==='IMG'){$('lb').firstChild.src=e.target.src;$('lb').classList.remove('hide')}};$('lb').onclick=()=>$('lb').classList.add('hide');
-const soc=m=>(m.ig?'<a class="btn ghost sm" href="https://instagram.com/'+esc(m.ig)+'" target="_blank" rel="noopener">Instagram</a>':'')+(m.tt?'<a class="btn ghost sm" href="https://tiktok.com/@'+esc(m.tt)+'" target="_blank" rel="noopener">TikTok</a>':'');
+{const K=D.kredit||{},n='Dibuat oleh '+(K.n||'Pran Project');$('kredit').innerHTML=/^https?:\/\/[^\s"']+$/.test(K.u||'')?'<a href="'+esc(K.u)+'" target="_blank" rel="noopener" style="color:inherit">'+esc(n)+'</a>':esc(n)}
+const lg=(k,t)=>ok((D.logo||{})[k])?'<img src="'+esc(opt(D.logo[k],100))+'" alt="'+t+'" style="width:30px;height:30px;object-fit:contain;display:block">':t;
+const soc=m=>(m.ig?'<a class="btn ghost sm" href="https://instagram.com/'+esc(m.ig)+'" target="_blank" rel="noopener">'+lg('ig','Instagram')+'</a>':'')+(m.tt?'<a class="btn ghost sm" href="https://tiktok.com/@'+esc(m.tt)+'" target="_blank" rel="noopener">'+lg('tt','TikTok')+'</a>':'');
 $('mp').innerHTML=[D.m1,D.m2].map(m=>'<div class="card"><div class="av2">'+(m.f?'<img src="'+esc(opt(m.f,200))+'" alt="">':esc(m.nama[0]))+'</div><h3>'+esc(m.nama)+'</h3><p class="mut">'+esc(m.ortu)+'</p><div class="row">'+soc(m)+'</div></div>').join('');
 const BK={bca:['BCA','#0060AF'],mandiri:['mandiri','#003D79','#FCB017'],bni:['BNI','#F15A23'],bri:['BRI','#00529C'],bsi:['BSI','#00A39D'],cimb:['CIMB Niaga','#7A0019'],permata:['PermataBank','#00A651'],btn:['BTN','#00548B','#FCB017'],danamon:['Danamon','#F58220'],ocbc:['OCBC','#E60012'],maybank:['Maybank','#FFC20E','#222'],seabank:['SeaBank','#F26B21'],jago:['Jago','#FFB600','#222'],dana:['DANA','#118EEA'],ovo:['OVO','#4C3494'],gopay:['GoPay','#00AED6'],shopeepay:['ShopeePay','#EE4D2D'],linkaja:['LinkAja','#E82529']};
 const bank=r=>{if(ok(r.lg))return '<img class="bk" src="'+esc(opt(r.lg,200))+'" alt="'+esc(r.b)+'">';const k=String(r.b||'').toLowerCase().replace(/[^a-z]/g,''),h=Object.keys(BK).find(n=>k===n)||Object.keys(BK).find(n=>k.includes(n)),c=h?BK[h]:[r.b||'Bank','var(--ac)','var(--on)'];return '<span class="bk" style="background:'+c[1]+';color:'+(c[2]||'#fff')+'">'+esc(c[0])+'</span>'};

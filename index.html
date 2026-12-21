@@ -139,16 +139,16 @@ $('save').onclick=()=>{const o={tema:theme,gaya:TH[theme].gaya||null};F.forEach(
  if(!o.nama)return $('err').textContent='Nama wajib diisi.';
  o.slug=edit>=0?D[edit].slug:uniq(slug(o.nama));if(!o.slug)return $('err').textContent='Nama belum valid untuk dijadikan link.';
  if(edit<0&&D.some(x=>x.slug===o.slug))return $('err').textContent='Link sudah dipakai, tambahkan sesuatu pada nama.';
- edit>=0?D[edit]=o:D.unshift(o);persist();lastX=o;$('dLink').textContent=full(o);show('vDone')};
+ edit>=0?D[edit]=o:D.unshift(o);delete SN[o.slug];persist();lastX=o;$('dLink').textContent=full(o);show('vDone')};
 $('dCp').onclick=()=>copy($('dLink').textContent);
 let S={};try{S=JSON.parse(localStorage.getItem('setting-demo')||'{}')}catch(e){}
 (()=>{const c=window.CONFIG||{},f=c.firebase||{},d=c.cloudinary||{},m={cn:d.cloudName,up:d.uploadPreset,apiKey:f.apiKey,authDomain:f.authDomain,projectId:f.projectId,storageBucket:f.storageBucket,messagingSenderId:f.messagingSenderId,appId:f.appId,domain:c.domain,waAdmin:c.waAdmin};Object.entries(m).forEach(([k,v])=>{if(v&&!S[k])S[k]=v})})();
 const base=()=>(S.domain||location.host).replace(/^https?:\/\//,'').replace(/\/$/,'');
-const SG=[['Cloudinary (penyimpanan foto)',[['cn','Cloud name'],['up','Upload preset (unsigned)']]],['Firebase',[['apiKey','apiKey'],['authDomain','authDomain'],['projectId','projectId'],['storageBucket','storageBucket'],['messagingSenderId','messagingSenderId'],['appId','appId']]],['Umum',[['domain','Domain undangan'],['page','Nama file halaman tamu (default index-tamu.html)'],['pemilik','Nama file halaman pemilik acara (default index-pemilik.html)'],['waAdmin','WhatsApp admin (awali 62)']]]];
+const SG=[['Cloudinary (penyimpanan foto)',[['cn','Cloud name'],['up','Upload preset (unsigned)']]],['Firebase',[['apiKey','apiKey'],['authDomain','authDomain'],['projectId','projectId'],['storageBucket','storageBucket'],['messagingSenderId','messagingSenderId'],['appId','appId']]],['Umum',[['domain','Domain undangan'],['page','Nama file halaman tamu (default index-tamu.html)'],['pemilik','Nama file halaman pemilik acara (default index-pemilik.html)'],['waAdmin','WhatsApp admin (awali 62)'],['kredit','Teks Dibuat oleh (nama toko)'],['toko','Link toko Anda'],['logoIg','Logo Instagram PNG'],['logoTt','Logo TikTok PNG']]]];
 $('sf').innerHTML=SG.map(([h,fs])=>'<div class="card"><h3>'+h+'</h3>'+fs.map(([k,l])=>'<label for="s_'+k+'">'+l+'</label><input id="s_'+k+'" value="'+esc(S[k])+'" autocomplete="off">').join('')+'</div>').join('');
 const rd=()=>{SG.forEach(([,fs])=>fs.forEach(([k])=>S[k]=$('s_'+k).value.trim()))};
 const cfg=()=>'window.CONFIG='+JSON.stringify({cloudinary:{cloudName:S.cn||'',uploadPreset:S.up||''},firebase:{apiKey:S.apiKey||'',authDomain:S.authDomain||'',projectId:S.projectId||'',storageBucket:S.storageBucket||'',messagingSenderId:S.messagingSenderId||'',appId:S.appId||''},domain:base(),waAdmin:S.waAdmin||'',tamuUrl:(window.CONFIG||{}).tamuUrl||'',pemilikUrl:(window.CONFIG||{}).pemilikUrl||''},null,2)+';';
-const SK=['cn','up','domain','page','pemilik','waAdmin'];const setRef=()=>FB.db.collection('setting').doc('app');
+const SK=['cn','up','domain','page','pemilik','waAdmin','kredit','toko','logoIg','logoTt'];const setRef=()=>FB.db.collection('setting').doc('app');
 $('sSave').onclick=async()=>{rd();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}if(!FB.cloud)return toast('Tersimpan di HP ini saja, belum login');try{await setRef().set(Object.fromEntries(SK.map(k=>[k,S[k]||''])));toast('Setting tersimpan di Firebase')}catch(e){toast('Gagal simpan setting: '+(e.code||e.message))}};
 $('sCp').onclick=()=>{rd();(navigator.clipboard?navigator.clipboard.writeText(cfg()):Promise.reject()).then(()=>toast('config.js disalin'),()=>toast('Gagal menyalin'))};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='vSet')show('vSet');else{list();show('vList')}};
@@ -161,7 +161,7 @@ const toInv=x=>{const[a,b]=(x.nama||'').split(/\s*&\s*/),iso=(t)=>x.tanggal+'T'+
  const A=[{n:'',iso:iso(x.mulai),e:x.selesai?iso(x.selesai):'',t:tg,j:x.mulai?'Pukul '+x.mulai+' - '+(x.selesai||'selesai')+' WIB':x.jam||'',p:x.tempat||'',a:x.alamat||'',m:x.peta||''}];
  for(const L2 of L_(x.acara2)){const[n,ms,sl,j,p,al,m]=L2.split('|').map(z=>z.trim());A.push({n:n||'Resepsi',iso:iso(ms),e:sl?iso(sl):'',t:tg,j:ms?'Pukul '+ms+' - '+(sl||'selesai')+' WIB':j||'',p:p||'',a:al||'',m:m||''})}
  const t={};Object.entries(x).forEach(([k,v])=>{if(k.startsWith('tx_')&&v)t[k.slice(3)]=v});
- return{hias:x.hias!=='Tidak pakai',u:'https://'+base()+'/'+(S.page||'index-tamu.html'),tema:x.gaya?x.gaya.base:x.tema,gaya:x.gaya||null,jenis:(x.jenis||'').toLowerCase(),n1:a||'',n2:b||'',tanggal:A[0].iso,versi:x.versi||'formal',lux:{bg:x.lux_bg,orn:x.lux_orn,pola:x.lux_pola},t,
+ return{kredit:{n:S.kredit||'',u:S.toko?(/^https?:\/\//.test(S.toko)?S.toko:'https://'+S.toko):''},logo:{ig:S.logoIg||'',tt:S.logoTt||''},hias:x.hias!=='Tidak pakai',u:'https://'+base()+'/'+(S.page||'index-tamu.html'),tema:x.gaya?x.gaya.base:x.tema,gaya:x.gaya||null,jenis:(x.jenis||'').toLowerCase(),n1:a||'',n2:b||'',tanggal:A[0].iso,versi:x.versi||'formal',lux:{bg:x.lux_bg,orn:x.lux_orn,pola:x.lux_pola},t,
  m1:{nama:x.m1||a||'',ortu:x.ortu1||'',ig:x.ig1||'',tt:x.tt1||'',f:x.foto1||''},m2:{nama:x.m2||b||'',ortu:x.ortu2||'',ig:x.ig2||'',tt:x.tt2||'',f:x.foto2||''},
  acara:A,foto:L_(x.galeri).slice(0,12),cover:x.cover||'',vid:(x.video_on&&x.video)?x.video:'',musik:x.musik||'',rek:L_(x.rekening).map(l=>{const[b,no,an,lg]=l.split('|').map(z=>z.trim());return{b,no,an,lg:lg||''}}),wa:x.wa||'',
  cerita:{on:!!x.cerita_on,items:L_(x.cerita).map(l=>{const[th,jd,tx]=l.split('|').map(z=>z.trim());return{th,jd,tx}})},dress:{on:!!x.dress_on,tx:x.dress||''},og:{t:x.og_judul,d:x.og_desk,i:x.og_img||x.cover},live:x.live||'',kado:{nama:x.kado_nama||'',alamat:x.kado_alamat||'',hp:x.kado_hp||''}}};
@@ -207,5 +207,7 @@ $('sMig').onclick=async()=>{if(!FB.cloud)return toast('Masuk dulu dengan akun Fi
 function start(){if(!FB.ok&&S.apiKey&&S.projectId)FB.init({apiKey:S.apiKey,authDomain:S.authDomain,projectId:S.projectId,storageBucket:S.storageBucket,messagingSenderId:S.messagingSenderId,appId:S.appId});
  if(!FB.ok||!FB.auth){list();return}
  show('vLogin');FB.auth.onAuthStateChanged(u=>{if(u)load();else{FB.cloud=false;show('vLogin')}})}
+['logoIg','logoTt'].forEach(k=>{const el=$('s_'+k),f=document.createElement('input');f.type='file';f.accept='image/png';el.after(f);
+ f.onchange=async()=>{rd();const c=cld();if(!f.files[0])return;if(!c.cn||!c.up)return toast('Isi Cloudinary dulu');toast('Mengupload...');try{el.value=await upOne(f.files[0],c);toast('Terupload, tekan Simpan setting')}catch(x){toast('Gagal: '+x.message)}}});
 start();temaEditor();
 </script></body></html>
