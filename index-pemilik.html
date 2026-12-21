@@ -40,9 +40,17 @@ button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;borde
 <div class="top"><h1 id="jd">Kirim undangan</h1></div><p class="mut" id="sub"></p>
 <nav class="tabs" id="tabs"><button data-v="vT" aria-pressed="true">Tamu</button><button data-v="vS" aria-pressed="false">Statistik</button><button data-v="vU" aria-pressed="false">Ucapan</button><button data-v="vP" aria-pressed="false">Pengaturan</button></nav>
 <section id="vT">
+<details open class="note" style="margin-bottom:14px"><summary><b>Cara pakai</b></summary><ol style="padding-left:20px;margin:8px 0 0">
+<li>Isi link undangan dan nama pengundang.</li>
+<li>Isi nama tamu dan nomor WA (boleh kosong), lalu tekan "Tambah tamu ini". Untuk banyak tamu, tulis satu per baris lalu tekan "Tambah tamu".</li>
+<li>Di daftar tamu, tekan "Kirim WA", atau "Salin" untuk menempel link sendiri.</li>
+<li>Tab Statistik: lihat siapa yang hadir. Tab Ucapan: sembunyikan ucapan atau foto. Tab Pengaturan: link siaran langsung.</li></ol></details>
 <label for="fLink">Link undangan</label><input id="fLink" type="url" placeholder="https:// ....">
 <label for="fPar">Type URL parameter</label><select id="fPar"><option value="to">/?to=tamu</option><option value="kepada">/?kepada=tamu</option><option value="nama">/?nama=tamu</option><option value="guest">/?guest=tamu</option></select>
 <label for="fPeng">Nama pengundang</label><input id="fPeng" placeholder="Aku dan Kamu">
+<label for="nNm">Nama tamu</label><input id="nNm" placeholder="Budi Santoso">
+<label for="nWa">Nomor WA (boleh kosong)</label><input id="nWa" type="tel" inputmode="tel" placeholder="08123456789">
+<div class="row" style="margin-top:8px;justify-content:flex-start"><button type="button" id="nAdd">Tambah tamu ini</button></div>
 <label for="gNames">List nama tamu, satu per baris. Boleh Nama|nomor WhatsApp</label><textarea id="gNames" placeholder="+ Tambah tamu" style="min-height:170px"></textarea>
 <div class="row" id="vers" style="justify-content:flex-start;gap:16px;margin:14px 0"></div>
 <label for="gMsg">Teks pengantar (boleh diubah). Pakai [nama], [link], [pengundang]</label><textarea id="gMsg" style="min-height:190px"></textarea>
@@ -157,4 +165,7 @@ if(CLOUD){
    col().orderBy('t').onSnapshot(z=>{G=z.docs.map(d=>({id:d.id,...d.data()}));render()},()=>toast('Gagal memuat tamu'));
    FB.db.collection('undangan').doc(U).collection('respon').onSnapshot(z=>{R={};z.docs.forEach(d=>R[d.id]=d.data());render()},()=>{})})}).catch(()=>bad('Tidak bisa terhubung ke database.'))
 }else if(!q&&(U||K)){bad('Firebase belum diisi di config.js.')}else ui();
+Object.entries({"fLink": "Link undangan dari penyedia. Dipakai untuk membuat link tiap tamu.", "fPar": "Bentuk akhir link. Biarkan /?to= jika ragu.", "fPeng": "Mengisi [pengundang] pada pesan WhatsApp.", "nNm": "Tampil di sampul undangan tamu dan pada [nama] di pesan.", "nWa": "Jika diisi, pesan bisa langsung dikirim ke nomor ini.", "gNames": "Untuk banyak tamu sekaligus: satu baris satu tamu.", "gMsg": "Isi pesan WhatsApp yang diterima tamu.", "pLive": "Jadi tombol siaran langsung di undangan tamu."}).forEach(([id,t])=>{const l=document.querySelector('label[for="'+id+'"]');if(l)l.insertAdjacentHTML('afterend','<small class="mut" style="display:block;margin:2px 0 6px">'+t+'</small>')});
+$('nAdd').onclick=()=>{const n=$('nNm').value.replace(/[|\n]/g,' ').trim(),w=$('nWa').value.replace(/[^0-9+]/g,'');if(!n){toast('Isi nama tamu dulu');$('nNm').focus();return}
+ $('gNames').value=($('gNames').value.trim()+'\n'+n+(w?'|'+w:'')).trim();$('gGen').click();if(/^https?:/.test($('fLink').value.trim())){$('nNm').value=$('nWa').value=''}else toast('Isi link undangan dulu (diawali https://)')};
 </script></body></html>

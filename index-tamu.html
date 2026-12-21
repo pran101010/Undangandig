@@ -181,6 +181,7 @@ h1 i{-webkit-text-fill-color:var(--mut)}
 .dq{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.dq button{margin:0}
 .st{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}.st span{padding:6px 14px;border-radius:999px;background:var(--bg2);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);font-size:.85rem;font-weight:700}
 </style>
+<script src="foto-atur.js"></script>
 </head><body class="lock">
 <section class="cover" id="cover"><div class="blob b1"></div><div class="blob b2"></div>
 <div class="arch" id="arch"></div><p class="eyebrow" id="jenis"></p><h1 id="names"></h1><p class="mut" id="tglc"></p>
@@ -454,7 +455,7 @@ if(gtOn&&gtStart){
     let have=false;try{have=!known&&!!localStorage.getItem(gtFlag)}catch(e){}
     if(!have&&ref)have=(await ref.get()).exists;
     if(have){gtDone('Anda sudah mengunggah foto. Maksimal 1 foto per tamu.');return}
-    st.textContent='Menyiapkan foto...';const blob=await gtSmall(gtFile);
+    st.textContent='Menyiapkan foto...';const blob=await gtSmall(await aturFoto(gtFile,3/4));
     st.textContent='Mengunggah...';
     const fd=new FormData();fd.append('file',blob,'foto.jpg');fd.append('upload_preset',gtCL.up);fd.append('folder','tamu/'+(U||'demo'));
     const r=await fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(gtCL.cn)+'/image/upload',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));
@@ -468,4 +469,9 @@ if(gtOn&&gtStart){
 }}
 ver(D.versi);
 })();
-</script></body></html>
+</script><style>
+html body #cd{width:100%!important;max-width:420px;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;justify-items:stretch;text-align:center!important;position:relative;left:auto;right:auto;z-index:3;opacity:1!important;visibility:visible!important}
+html body #cd>div{min-width:0;text-align:center}
+html body #cd>.card{grid-column:1/-1}
+</style>
+</body></html>
