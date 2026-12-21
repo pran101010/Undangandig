@@ -192,6 +192,7 @@ h1 i{-webkit-text-fill-color:var(--mut)}
 <section class="sec"><h2 class="rev" data-k="hm">Mempelai</h2><div class="mp rev" id="mp"></div></section>
 <section class="sec hide" id="sc"><h2 class="rev">Kisah cinta</h2><div id="cs"></div></section>
 <section class="sec"><h2 class="rev" data-k="hw">Waktu dan tempat</h2><div id="acr"></div></section>
+<section class="sec hide" id="srd"><h2 class="rev">Rundown acara</h2><div id="rdl"></div></section>
 <section class="sec hide" id="sd"><div class="card rev"><h2>Dress code</h2><p id="dt" style="margin:0"></p></div></section>
 <section class="sec"><h2 class="rev" data-k="hg">Galeri</h2><div class="gal rev" id="gl"></div><p class="mut" id="gn"></p></section>
 <section class="sec hide" id="tgs"><div class="card rev"><h2>Galeri tamu</h2><p>Bagikan momen di acara. Setiap tamu dapat mengunggah 1 foto.</p>
@@ -398,9 +399,10 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rev').forEach(e=>io.observe(e));
 const og=(p,c)=>{if(!c)return;let m=document.querySelector('meta[property="'+p+'"]');if(!m){m=document.createElement('meta');m.setAttribute('property',p);document.head.appendChild(m)}m.content=c};
 const O=D.og||{};og('og:title',O.t||'Undangan '+D.jenis+' '+D.n1+(D.n2?' & '+D.n2:''));og('og:description',O.d||'Kami mengundang Anda untuk hadir di hari bahagia kami.');og('og:image',O.i||D.cover);
+if((D.rundown||[]).length){$('rdl').innerHTML=D.rundown.map(r=>'<div class="card rev" style="text-align:center"><small class="mut">'+(r.a?esc(r.a)+' s/d '+esc(r.b||'selesai')+' WIB':'')+'</small><h3 style="margin:4px 0 0">'+esc(r.k||'')+'</h3></div>').join('');$('srd').classList.remove('hide')}
 if(D.cerita&&D.cerita.on&&(D.cerita.items||[]).length){$('cs').innerHTML=D.cerita.items.map(c=>'<div class="card rev"><small class="mut">'+esc(c.th)+'</small><h3>'+esc(c.jd)+'</h3><p style="margin:0">'+esc(c.tx)+'</p></div>').join('');$('sc').classList.remove('hide')}
 if(D.dress&&D.dress.on&&D.dress.tx){$('dt').textContent=D.dress.tx;$('sd').classList.remove('hide')}
-document.querySelectorAll('#sc .rev,#sd .rev,#cs .rev').forEach(e=>io.observe(e));
+document.querySelectorAll('#srd .rev,#sc .rev,#sd .rev,#cs .rev').forEach(e=>io.observe(e));
 $('kwa').onclick=()=>{const n=$('rn').value.trim();if(!n){$('rs').textContent='Mohon isi nama.';return}const j=Math.max(1,+$('rj').value||1),u=$('ru').value.trim();const t='Halo, saya '+n+'. '+(hadir===1?'Saya akan hadir ('+j+' orang)':hadir===2?'Saya masih ragu dan belum bisa memastikan hadir':'Mohon maaf, saya belum bisa hadir')+' di '+D.jenis+' '+D.n1+(D.n2?' & '+D.n2:'')+'.'+(u?'\n\n'+u:'');window.open('https://wa.me/'+D.wa+'?text='+encodeURIComponent(t),'_blank')};
 {const c=$('cover'),f=()=>c.classList.toggle('scr',$('open').offsetTop+$('open').offsetHeight+24>innerHeight);f();addEventListener('resize',f);addEventListener('load',f);setTimeout(f,300);setTimeout(f,1500);if(document.fonts)document.fonts.ready.then(f)}
 if(D.versi==='islam')$('bsm').textContent='بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
