@@ -429,7 +429,7 @@ const paint=()=>{const k=X.kado||{};$('sl').classList.toggle('hide',!ok(X.live))
 $('kc').onclick=()=>{const k=X.kado||{},t=[k.nama,k.alamat,k.hp].filter(Boolean).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('kc').textContent='Tersalin',()=>$('kc').textContent='Salin manual dari teks di atas')};
 if(FB.ok&&U)FB.db.collection('undangan').doc(U).collection('ekstra').doc('info').onSnapshot(s=>{if(s.exists)X={...X,...s.data()};paint()},()=>{})}
 {/* Galeri tamu: 1 foto per tamu, diunggah ke Cloudinary */
-const force=new URLSearchParams(location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtStart=force||now>=T-7200000,gtOpen=gtStart&&(force||now<=EN+14*864e5);
+const force=new URLSearchParams(location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtN=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?v:d},gtJ=gtN(D.gtj,2),gtH=gtN(D.gth,14),gtStart=force||now>=T-gtJ*36e5,gtOpen=gtStart&&(force||now<=EN+gtH*864e5);
 const gtCL=(()=>{const c=(window.CONFIG&&CONFIG.cloudinary)||{},d=D.cld||{};return{cn:c.cloudName||d.cn||'',up:c.uploadPreset||d.up||''}})();
 const gtRe=/^https:\/\/res\.cloudinary\.com\/[^\s"')]+$/,known=tamu!=='Tamu undangan',gtFlag='tg:'+(U||'demo');
 let GT=[],gtFile=null;
