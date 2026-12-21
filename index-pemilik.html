@@ -35,10 +35,10 @@ textarea{min-height:76px;resize:vertical}
 .gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.gr span{min-width:0;word-break:break-word}.gr.sent{opacity:.6}
 .tg{font-size:.8rem;padding:3px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;border-radius:999px;background:var(--pri);color:var(--on);font-weight:600;text-decoration:none}
-.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;background:transparent;color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed="true"]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;padding:10px 4px;font-size:.85rem;background:transparent;color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed="true"]{background:var(--pri);color:var(--on);border-color:var(--pri)}
 </style><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script><script src="config.js"></script><script src="fb.js"></script></head><body><main>
 <div class="top"><h1 id="jd">Kirim undangan</h1></div><p class="mut" id="sub"></p>
-<nav class="tabs" id="tabs"><button data-v="vT" aria-pressed="true">Tamu</button><button data-v="vS" aria-pressed="false">Statistik</button><button data-v="vP" aria-pressed="false">Pengaturan</button></nav>
+<nav class="tabs" id="tabs"><button data-v="vT" aria-pressed="true">Tamu</button><button data-v="vS" aria-pressed="false">Statistik</button><button data-v="vU" aria-pressed="false">Ucapan</button><button data-v="vP" aria-pressed="false">Pengaturan</button></nav>
 <section id="vT">
 <label for="fLink">Link undangan</label><input id="fLink" type="url" placeholder="https:// ....">
 <label for="fPar">Type URL parameter</label><select id="fPar"><option value="to">/?to=tamu</option><option value="kepada">/?kepada=tamu</option><option value="nama">/?nama=tamu</option><option value="guest">/?guest=tamu</option></select>
@@ -50,6 +50,9 @@ button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;borde
 <p class="mut" id="gInfo" style="margin-top:10px"></p><div id="gList"></div></section>
 <section id="vS" class="hide"><p class="note">Status tiap tamu kamu atur di tab Tamu. Data tersimpan di perangkat ini.</p><div class="grid2" id="sGrid"></div><h2>Tingkat respon</h2><div class="bar"><i id="sBar"></i></div><p class="mut" id="sTxt"></p>
 <div class="row" style="margin:14px 0"><button id="sCsv">Salin rekap CSV</button></div><h2>Per tamu</h2><div id="sList"></div></section>
+<section id="vU" class="hide"><p class="note">Sembunyikan ucapan atau foto yang tidak pantas. "Hapus" pada ucapan hanya menghapus teksnya, kehadiran tamu tetap tercatat.</p>
+<h2 style="margin-top:0">Ucapan tamu</h2><button class="sm ghost" id="rbRing" type="button">Segarkan ringkasan</button><div id="uList"></div>
+<h2>Foto dari tamu</h2><div id="fList"></div></section>
 <section id="vP" class="hide"><p class="note">Kosongkan link untuk mematikan siaran langsung di undangan tamu. Alamat kirim kado diatur oleh penyedia undangan.</p>
 <h2>Siaran langsung</h2><label for="pLive">Link siaran langsung (YouTube, Zoom, dll)</label><input id="pLive" type="url" placeholder="https://...">
 <div class="row" style="margin:16px 0"><button id="pSave">Simpan</button></div></section>
@@ -58,7 +61,7 @@ button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;borde
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P=new URLSearchParams(location.search),U=P.get('u'),K=P.get('k'),q=P.get('d'),CLOUD=!!(FB.ok&&U&&K);
 let I=null;if(q)try{I=JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){}
-const ST=[['belum','Belum dikirim'],['terkirim','Terkirim'],['dibuka','Dibuka'],['hadir','Hadir'],['tidak','Berhalangan']];
+const ST=[['belum','Belum dikirim'],['terkirim','Terkirim'],['dibuka','Dibuka'],['hadir','Hadir'],['ragu','Ragu-ragu'],['tidak','Tidak hadir']];
 const TP={formal:'Kepada Yth.\nBapak/Ibu/Saudara/i\n*[nama]*\n__________________\n\nTanpa mengurangi rasa hormat, perkenankan kami [pengundang] mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.\n\nInfo lengkap dan konfirmasi kehadiran ada di link berikut:\n[link]\n\nTerima kasih.',
 muslim:'Assalamualaikum Warahmatullahi Wabarakatuh\n\nKepada Yth.\nBapak/Ibu/Saudara/i\n*[nama]*\n__________________\n\nTanpa mengurangi rasa hormat, perkenankan kami [pengundang] mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.\n\nInfo lengkap dan konfirmasi kehadiran ada di link berikut:\n[link]\n\nMerupakan kebahagiaan bagi kami apabila berkenan hadir. Wassalamualaikum Warahmatullahi Wabarakatuh.',
 nasrani:'Salam sejahtera dalam kasih Tuhan Yesus Kristus\n\nKepada Yth.\nBapak/Ibu/Saudara/i\n*[nama]*\n__________________\n\nDengan sukacita, kami [pengundang] mengundang Bapak/Ibu/Saudara/i untuk hadir dan mendoakan acara kami.\n\nInfo lengkap dan konfirmasi kehadiran ada di link berikut:\n[link]\n\nTuhan memberkati kita semua.',
@@ -77,16 +80,16 @@ const msgFor=g=>S.pesan.replace(/\[nama\]/g,g.n).replace(/\[link\]/g,lnk(g.n)).r
 const VL=[['formal','Formal'],['muslim','Muslim'],['nasrani','Nasrani'],['hindu','Hindu']];
 const vers=()=>{$('vers').innerHTML=VL.map(([k,l])=>'<label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" data-v="'+k+'" style="width:22px;height:22px"'+(S.ver===k?' checked':'')+'>'+l+'</label>').join('')};
 const col=()=>FB.db.collection('pemilik').doc(K).collection('tamu');
-const eff=g=>{const r=R[g.id];if(r){if(r.h===1)return['hadir',r.j||1];if(r.h===0)return['tidak',0];if(r.b&&(!g.st||g.st==='belum'||g.st==='terkirim'))return['dibuka',0]}const s=g.st||'belum';return[s,s==='hadir'?(g.jm||1):0]};
+const eff=g=>{const r=R[g.id];if(r){if(r.h===1)return['hadir',r.j||1];if(r.h===0)return['tidak',0];if(r.h===2)return['ragu',0];if(r.b&&(!g.st||g.st==='belum'||g.st==='terkirim'))return['dibuka',0]}const s=g.st||'belum';return[s,s==='hadir'?(g.jm||1):0]};
 function localG(){G=parse(S.tamu).map(g=>({id:sid(g.n),n:g.n,ph:g.ph,st:S.st[g.n],jm:S.jm[g.n]}))}
 function patch(g,o){Object.assign(g,o);if(CLOUD)col().doc(g.id).set(o,{merge:true}).catch(()=>toast('Gagal menyimpan'));else{if('st'in o)S.st[g.n]=o.st;if('jm'in o)S.jm[g.n]=o.jm;save()}render()}
 function render(){
  $('gList').innerHTML=G.map((g,k)=>{const[s,j]=eff(g);return '<div class="gr"><span><b>'+esc(g.n)+'</b><br><small class="mut">'+(s==='hadir'?'Hadir '+j:ST.find(z=>z[0]===s)[1])+'</small></span><span class="row"><a class="sm" data-g="wa" data-k="'+k+'" target="_blank" rel="noopener" href="https://wa.me/'+(g.ph||'')+'?text='+encodeURIComponent(msgFor(g))+'">Kirim WA</a><button class="sm ghost" data-g="cp" data-k="'+k+'">Salin</button><button class="sm ghost" data-g="del" data-k="'+k+'">Hapus</button></span><span class="row"><select class="sm" data-s="'+k+'">'+ST.map(([v,l])=>'<option value="'+v+'"'+((g.st||'belum')===v?' selected':'')+'>'+l+'</option>').join('')+'</select><input class="sm" type="number" min="1" data-j="'+k+'" value="'+(g.jm||1)+'" style="width:64px" title="Jumlah hadir"></span></div>'}).join('');
  const E=G.map(g=>({...g,e:eff(g)})),n=E.length,c=k=>E.filter(r=>r.e[0]===k).length,resp=c('hadir')+c('tidak');
- $('sGrid').innerHTML=[['Tamu',n],['Terkirim',E.filter(r=>r.e[0]!=='belum').length],['Dibuka',E.filter(r=>['dibuka','hadir','tidak'].includes(r.e[0])).length],['Hadir (orang)',E.reduce((a,r)=>a+r.e[1],0)],['Berhalangan',c('tidak')],['Belum respon',n-resp]].map(([l,v])=>'<div class="stat"><b>'+v+'</b><span class="mut">'+l+'</span></div>').join('');
- const p=n?Math.round(resp/n*100):0;$('sBar').style.width=p+'%';$('sTxt').textContent=n?p+'% tamu sudah konfirmasi':'Belum ada tamu.';
+ $('sGrid').innerHTML=[['Tamu',n],['Terkirim',E.filter(r=>r.e[0]!=='belum').length],['Dibuka',E.filter(r=>['dibuka','hadir','ragu','tidak'].includes(r.e[0])).length],['Hadir (orang)',E.reduce((a,r)=>a+r.e[1],0)],['Tidak hadir',c('tidak')],['Ragu-ragu',c('ragu')],['Belum respon',n-resp-c('ragu')]].map(([l,v])=>'<div class="stat"><b>'+v+'</b><span class="mut">'+l+'</span></div>').join('');
+ const p=n?Math.round(resp/n*100):0;$('sBar').style.width=p+'%';$('sTxt').textContent=n?p+'% tamu sudah konfirmasi'+(c('ragu')?', '+c('ragu')+' masih ragu':''):'Belum ada tamu.';
  $('sList').innerHTML=E.map(r=>'<div class="gr"><span><b>'+esc(r.n)+'</b></span><span class="tg">'+(r.e[0]==='hadir'?'Hadir '+r.e[1]:ST.find(z=>z[0]===r.e[0])[1])+'</span></div>').join('');$('sCsv')._R=E;
- $('gInfo').textContent=n+' tamu.'}
+ $('gInfo').textContent=n+' tamu.';uRender()}
 $('gGen').onclick=()=>{rd();if(!/^https?:\/\//.test(S.link)){$('gInfo').textContent='Isi link undangan dulu (diawali https://).';return}save();
  if(CLOUD){parse($('gNames').value).forEach(g=>col().doc(sid(g.n)).set({n:g.n,ph:g.ph,t:Date.now()},{merge:true}).catch(()=>toast('Gagal menyimpan')));$('gNames').value=''}else{localG();render()}};
 $('gAll').onclick=()=>{rd();copy(G.map(g=>g.n+' - '+lnk(g.n)).join('\n'))};
@@ -97,7 +100,7 @@ $('gList').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g
  if(b.dataset.g==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin?';return}if(CLOUD)col().doc(g.id).delete();else{S.tamu=S.tamu.split('\n').filter(l=>sid(l.split('|')[0].trim())!==g.id).join('\n');$('gNames').value=S.tamu;save();localG();render()}return}
  if(!g.st||g.st==='belum')patch(g,{st:'terkirim'});b.textContent='Kirim lagi'};
 $('sCsv').onclick=()=>copy('Nama,Status,Jumlah\n'+($('sCsv')._R||[]).map(r=>[r.n.replace(/,/g,' '),r.e[0],r.e[1]].join(',')).join('\n'));
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;['vT','vS','vP'].forEach(x=>$(x).classList.toggle('hide',x!==b.dataset.v));document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;['vT','vS','vU','vP'].forEach(x=>$(x).classList.toggle('hide',x!==b.dataset.v));if(b.dataset.v==='vU'&&!FL){FL=1;fotoMuat()}document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 function bad(m){document.querySelector('main').innerHTML='<h1>Link tidak valid</h1><p class="mut">'+(m||'Minta link pemilik acara yang benar dari penyedia undangan.')+'</p>'}
 function ui(){const nm=I?I.n1+(I.n2?' & '+I.n2:''):'';
  if(I){$('jd').textContent=nm;$('sub').textContent=new Date(I.tanggal).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});document.title='Pemilik acara - '+nm}
@@ -108,9 +111,44 @@ function ui(){const nm=I?I.n1+(I.n2?' & '+I.n2:''):'';
  if(!S.pesan)S.pesan=TP[S.ver];
  $('fLink').value=S.link;$('fPar').value=S.par;$('fPeng').value=S.peng;$('gMsg').value=S.pesan;vers();
  if(CLOUD){$('gNames').placeholder='+ Tambah tamu (Nama atau Nama|nomor WA)'}else{$('gNames').value=S.tamu;if(S.tamu){localG()}}render()}
+async function ringkas(){const A=Object.entries(R).map(([id,r])=>({id,...r})).filter(r=>r.h!==undefined),S={hadir:0,ragu:0,tidak:0,resp:A.length,u:[]};A.forEach(r=>{if(r.h===1)S.hadir+=r.j||1;else if(r.h===2)S.ragu++;else S.tidak++});S.u=A.filter(r=>r.u&&!r.x).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,30).map(r=>({id:r.id,n:r.n,h:r.h,u:r.u,t:r.t}));await FB.db.collection('undangan').doc(U).collection('ekstra').doc('ringkas').set(S)}
+let AUTH=null;const masuk=()=>AUTH||(AUTH=FB.auth.signInAnonymously().then(c=>FB.db.collection('akses').doc(c.user.uid).set({slug:U,k:K})).catch(e=>{AUTH=null;throw e}));
+let FL=0,FT=[];
+const rcol=()=>FB.db.collection('undangan').doc(U).collection('respon'),fcol=()=>FB.db.collection('undangan').doc(U).collection('foto');
+const cldOk=s=>/^https:\/\/res\.cloudinary\.com\/[^\s"')]+$/.test(s||'');
+const thumb=s=>s.replace('/upload/','/upload/c_fill,w_112,h_112,q_auto,f_auto/');
+const stTag=x=>'<small class="mut">'+(x?'Disembunyikan':'Tampil')+'</small>';
+function uRender(){
+ if(!CLOUD){$('uList').innerHTML='<p class="mut">Moderasi hanya tersedia untuk undangan online.</p>';return}
+ const L=Object.entries(R).filter(([,r])=>r.u).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
+ $('uList').innerHTML=L.length?L.map(([id,r])=>'<div class="gr"><span><b>'+esc(r.n||id)+'</b> '+stTag(r.x)+'<br>'+esc(r.u)+'</span><span class="row"><button class="sm ghost" data-u="hide" data-id="'+esc(id)+'">'+(r.x?'Tampilkan':'Sembunyikan')+'</button><button class="sm ghost" data-u="del" data-id="'+esc(id)+'">Hapus</button></span></div>').join(''):'<p class="mut">Belum ada ucapan.</p>'}
+function fRender(){
+ $('fList').innerHTML=FT.length?FT.map(f=>'<div class="gr"><span style="display:flex;gap:10px;align-items:center">'+(cldOk(f.s)?'<img src="'+esc(thumb(f.s))+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px">':'')+'<span><b>'+esc(f.n||f.id)+'</b><br>'+stTag(f.x)+'</span></span><span class="row"><button class="sm ghost" data-f="hide" data-id="'+esc(f.id)+'">'+(f.x?'Tampilkan':'Sembunyikan')+'</button><button class="sm ghost" data-f="del" data-id="'+esc(f.id)+'">Hapus</button></span></div>').join(''):'<p class="mut">Belum ada foto dari tamu.</p>'}
+async function fotoMuat(){
+ if(!CLOUD){$('fList').innerHTML='<p class="mut">Hanya tersedia untuk undangan online.</p>';return}
+ try{const z=await fcol().orderBy('t','desc').limit(50).get();FT=z.docs.map(d=>({id:d.id,...d.data()}));fRender()}catch(e){FL=0;toast('Gagal memuat foto')}}
+$('vU').onclick=async e=>{
+ const b=e.target.closest('[data-u],[data-f]');if(!b||!CLOUD)return;
+ const id=b.dataset.id,isU=b.dataset.u!=null,act=b.dataset.u||b.dataset.f;
+ if(act==='del'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin?';return}
+ try{
+  await masuk();
+  if(isU){
+   const r=R[id]||{};
+   if(act==='hide'){await rcol().doc(id).update({x:r.x?0:1});R[id]={...r,x:r.x?0:1}}
+   else{await rcol().doc(id).update({u:firebase.firestore.FieldValue.delete(),x:firebase.firestore.FieldValue.delete()});R[id]={...r};delete R[id].u;delete R[id].x}
+   await ringkas();
+  }else{
+   const f=FT.find(z=>z.id===id)||{};
+   if(act==='hide'){await fcol().doc(id).update({x:f.x?0:1});f.x=f.x?0:1}
+   else{await fcol().doc(id).delete();FT=FT.filter(z=>z.id!==id)}
+   fRender()
+  }
+ }catch(x){toast('Gagal. Periksa izin Firestore');b.textContent=act==='del'?'Hapus':b.textContent;delete b.dataset.sure}};
+$('rbRing').onclick=()=>masuk().then(ringkas).then(()=>toast('Ringkasan diperbarui')).catch(()=>toast('Gagal. Periksa izin Firestore'));
 function pengaturan(){const ref=()=>FB.db.collection('undangan').doc(U).collection('ekstra').doc('info');
  if(!FB.auth){$('pSave').disabled=true;return}
- FB.auth.signInAnonymously().then(c=>FB.db.collection('akses').doc(c.user.uid).set({slug:U,k:K})).then(()=>ref().get()).then(s=>{const d=s.exists?s.data():{};$('pLive').value=d.live||''}).catch(()=>toast('Pengaturan belum aktif. Hubungi penyedia undangan.'));
+ masuk().then(()=>ref().get()).then(s=>{const d=s.exists?s.data():{};$('pLive').value=d.live||''}).catch(()=>toast('Pengaturan belum aktif. Hubungi penyedia undangan.'));
  $('pSave').onclick=()=>{const l=$('pLive').value.trim();if(l&&!/^https:\/\/\S+$/.test(l)){toast('Link harus diawali https://');return}
   ref().set({live:l,t:Date.now()},{merge:true}).then(()=>toast('Pengaturan tersimpan'),()=>toast('Gagal menyimpan'))}}
 if(CLOUD){

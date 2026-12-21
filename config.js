@@ -7,6 +7,7 @@ window.CONFIG={
   messagingSenderId: "247307233945",
   appId: "1:247307233945:web:5d075bec673a9bc2f9e608"
 },
+  cloudinary:{cloudName:"mhrjypib",uploadPreset:"Undangan"},
   tamuUrl:"",
   pemilikUrl:""
 };
