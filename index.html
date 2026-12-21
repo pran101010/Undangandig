@@ -99,18 +99,18 @@ function themes(){$('themes').innerHTML=Object.entries(TH).map(([k,t])=>`<button
 function fields(){$('fields').innerHTML=F.map(([h,fs],n)=>`<h2>${n+2}. ${h}</h2>`+fs.map(([k,l,t,p,m])=>{const v=esc(cur[k]);return `<label for="f_${k}">${l}</label>`+(t==='select'?`<select id="f_${k}">${p.map(o=>`<option${o===cur[k]?' selected':''}>${o}</option>`).join('')}</select>`:t==='check'?`<input id="f_${k}" type="checkbox"${cur[k]?' checked':''} style="width:auto">`:t==='area'?`<textarea id="f_${k}">${v}</textarea>`:t==='file'?`<input id="f_${k}" type="file" accept="${p}"${m?' multiple':''}>`:`<input id="f_${k}" type="${t}" value="${v}" placeholder="${esc(p||'')}">`)}).join('')).join('');addUp();menus()}
 
 const UP={video:['video/*',0],cover:['image/*',0],foto1:['image/*',0],foto2:['image/*',0],galeri:['image/*',1],musik:['audio/*,.mp3',0],lux_bg:['image/*',0],lux_orn:['image/png,image/*',0],lux_pola:['image/*',0],og_img:['image/*',0]};
-const MENU=[['Pasangan','nama jenis m1 ortu1 ig1 tt1 foto1 m2 ortu2 ig2 tt2 foto2'],['Acara','tanggal jam mulai selesai tempat alamat peta acara2 live'],['Tampilan','cover galeri video_on video musik hias lux_bg lux_orn lux_pola'],['Cerita','cerita_on cerita dress_on dress'],['Amplop & kado','rekening kado_nama kado_alamat kado_hp wa'],['Teks','versi'],['Preview WA','og_judul og_desk og_img']];
-const LB={nama:'Nama pasangan (pakai &)',lux_orn:'Gambar ornamen sendiri, PNG transparan (kosong = bawaan tema)',acara2:'Acara kedua (tanggal sama, boleh kosong)',selesai:'Jam selesai (sampai tengah malam isi 23.59)',galeri:'Foto galeri',rekening:'Rekening',cerita:'Kisah cinta'};
-const COL={acara2:[1,['Nama acara'],['Jam mulai','time'],['Jam selesai','time'],['Tulisan jam'],['Nama tempat'],['Alamat'],['Link Google Maps','url']],
+const MENU=[['Pasangan','nama jenis m1 ortu1 ig1 tt1 foto1 m2 ortu2 ig2 tt2 foto2'],['Acara','tanggal mulai selesai tempat alamat peta jam acara2 live'],['Tampilan','cover galeri video_on video musik hias lux_bg lux_orn lux_pola'],['Cerita','cerita_on cerita dress_on dress'],['Amplop & kado','rekening kado_nama kado_alamat kado_hp wa'],['Teks','versi'],['Preview WA','og_judul og_desk og_img']];
+const LB={nama:'Nama pasangan (pakai &)',lux_orn:'Gambar ornamen sendiri, PNG transparan (kosong = bawaan tema)',mulai:'Akad / acara utama: jam mulai',selesai:'Akad: jam selesai',tempat:'Akad: nama tempat',alamat:'Akad: alamat',peta:'Akad: link Google Maps',acara2:'Resepsi dan acara lain (tanggal sama)',selesai:'Jam selesai (sampai tengah malam isi 23.59)',galeri:'Foto galeri',rekening:'Rekening',cerita:'Kisah cinta'};
+const COL={acara2:[0,['Nama acara (mis. Resepsi)'],['Jam mulai','time'],['Jam selesai','time'],['','hidden'],['Nama tempat'],['Alamat'],['Link Google Maps','url']],
 rekening:[0,['Nama bank / e-wallet'],['Nomor rekening'],['Atas nama'],['Link logo (boleh kosong)','url']],
 cerita:[0,['Tahun'],['Judul'],['Cerita']]};
 let menuOn=0;
 function cols(k){const src=$('f_'+k),[one,...C]=COL[k],box=document.createElement('div');src.style.display='none';src.after(box);
  const sync=()=>{src.value=[...box.querySelectorAll('.kol')].map(r=>{const v=[...r.querySelectorAll('input')].map(i=>i.value.replace(/\|/g,'/').trim());return v.some(Boolean)?v.join('|'):''}).filter(Boolean).join('\n')};
- const add=(vals=[])=>{const r=document.createElement('div');r.className='kol';r.innerHTML=C.map(([l,t],i)=>'<label>'+l+'<input type="'+(t||'text')+'" value="'+esc((vals[i]||'').trim())+'"></label>').join('')+(one?'':'<button type="button" class="sm ghost">Hapus</button>');
+ const add=(vals=[])=>{const r=document.createElement('div');r.className='kol';r.innerHTML=C.map(([l,t],i)=>'<label>'+l+'<input type="'+(t||'text')+'" value="'+(t==='hidden'?'':esc((vals[i]||'').trim()))+'"></label>').join('')+(one?'':'<button type="button" class="sm ghost">Hapus</button>');
   r.oninput=sync;const x=r.querySelector('button');if(x)x.onclick=()=>{r.remove();sync();pv()};box.appendChild(r)};
  const L=src.value.split('\n').filter(s=>s.trim());(one?[L[0]||'']:L.length?L:['']).forEach(s=>add(s.split('|')));
- if(!one){const b=document.createElement('button');b.type='button';b.className='sm';b.textContent='Tambah';b.onclick=()=>add();box.after(b)}
+ if(!one){const b=document.createElement('button');b.type='button';b.className='sm';b.textContent=k==='acara2'?'Tambah acara':'Tambah';b.onclick=()=>add();box.after(b)}
  sync()}
 function menus(){const root=$('fields'),nav=document.createElement('div');nav.className='menu';const panels=MENU.map(([h,keys],n)=>{const p=document.createElement('div');
   const ks=keys.split(' ').concat(h==='Teks'?F.flatMap(g=>g[1].map(f=>f[0])).filter(k=>k.startsWith('tx_')):[]);
@@ -118,7 +118,7 @@ function menus(){const root=$('fields'),nav=document.createElement('div');nav.cl
    if(LB[k])l.textContent=LB[k];p.append(l,el);if(up)p.append(up)});
   const b=document.createElement('button');b.type='button';b.textContent=h;b.onclick=()=>{menuOn=n;pick()};nav.appendChild(b);return p});
  const pick=()=>panels.forEach((p,i)=>{p.hidden=i!==menuOn;nav.children[i].setAttribute('aria-pressed',i===menuOn)});
- root.replaceChildren(nav,...panels);Object.keys(COL).forEach(k=>$('f_'+k)&&cols(k));menuOn=0;pick()}
+ root.replaceChildren(nav,...panels);Object.keys(COL).forEach(k=>$('f_'+k)&&cols(k));['f_jam'].forEach(i=>{const e=$(i);e.style.display=e.previousElementSibling.style.display='none'});menuOn=0;pick()}
 function addUp(){Object.entries(UP).forEach(([k,[acc,multi]])=>{const el=$('f_'+k);if(!el)return;el.insertAdjacentHTML('afterend','<div class="row" style="margin-top:6px"><button type="button" class="sm ghost" data-up="'+k+'">'+(k==='musik'?'Upload musik dari HP':multi?'Upload foto dari HP (boleh banyak)':'Upload dari HP')+'</button><span class="mut" id="us_'+k+'"></span><input type="file" id="uf_'+k+'" data-upf="'+k+'" accept="'+acc+'"'+(multi?' multiple':'')+' style="display:none"></div>')})}
 const cld=()=>{const c=(window.CONFIG&&window.CONFIG.cloudinary)||{};return{cn:S.cn||c.cloudName||'',up:S.up||c.uploadPreset||''}};
 async function upOne(f,c){const fd=new FormData();fd.append('file',f);fd.append('upload_preset',c.up);const r=await fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(c.cn)+'/auto/upload',{method:'POST',body:fd});const j=await r.json().catch(()=>({}));if(!r.ok||!j.secure_url)throw new Error((j.error&&j.error.message)||'Upload gagal');return j.secure_url}
@@ -148,7 +148,8 @@ const SG=[['Cloudinary (penyimpanan foto)',[['cn','Cloud name'],['up','Upload pr
 $('sf').innerHTML=SG.map(([h,fs])=>'<div class="card"><h3>'+h+'</h3>'+fs.map(([k,l])=>'<label for="s_'+k+'">'+l+'</label><input id="s_'+k+'" value="'+esc(S[k])+'" autocomplete="off">').join('')+'</div>').join('');
 const rd=()=>{SG.forEach(([,fs])=>fs.forEach(([k])=>S[k]=$('s_'+k).value.trim()))};
 const cfg=()=>'window.CONFIG='+JSON.stringify({cloudinary:{cloudName:S.cn||'',uploadPreset:S.up||''},firebase:{apiKey:S.apiKey||'',authDomain:S.authDomain||'',projectId:S.projectId||'',storageBucket:S.storageBucket||'',messagingSenderId:S.messagingSenderId||'',appId:S.appId||''},domain:base(),waAdmin:S.waAdmin||'',tamuUrl:(window.CONFIG||{}).tamuUrl||'',pemilikUrl:(window.CONFIG||{}).pemilikUrl||''},null,2)+';';
-$('sSave').onclick=()=>{rd();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}toast('Setting tersimpan')};
+const SK=['cn','up','domain','page','pemilik','waAdmin'];const setRef=()=>FB.db.collection('setting').doc('app');
+$('sSave').onclick=async()=>{rd();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}if(!FB.cloud)return toast('Tersimpan di HP ini saja, belum login');try{await setRef().set(Object.fromEntries(SK.map(k=>[k,S[k]||''])));toast('Setting tersimpan di Firebase')}catch(e){toast('Gagal simpan setting: '+(e.code||e.message))}};
 $('sCp').onclick=()=>{rd();(navigator.clipboard?navigator.clipboard.writeText(cfg()):Promise.reject()).then(()=>toast('config.js disalin'),()=>toast('Gagal menyalin'))};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='vSet')show('vSet');else{list();show('vList')}};
 let lastX=null;
@@ -157,8 +158,8 @@ const stOf=(x,n)=>x.st&&x.st[n]||(x.sent&&x.sent[n]?'terkirim':'belum');
 const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const L_=t=>(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
 const toInv=x=>{const[a,b]=(x.nama||'').split(/\s*&\s*/),iso=(t)=>x.tanggal+'T'+(t||'10:00')+':00+07:00',tg=new Date(x.tanggal+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const A=[{n:'',iso:iso(x.mulai),e:x.selesai?iso(x.selesai):'',t:tg,j:x.jam||'',p:x.tempat||'',a:x.alamat||'',m:x.peta||''}];
- if(x.acara2){const[n,ms,sl,j,p,al,m]=x.acara2.split('|').map(z=>z.trim());A.push({n:n||'Resepsi',iso:iso(ms),e:sl?iso(sl):'',t:tg,j:j||'',p:p||'',a:al||'',m:m||''})}
+ const A=[{n:'',iso:iso(x.mulai),e:x.selesai?iso(x.selesai):'',t:tg,j:x.mulai?'Pukul '+x.mulai+' - '+(x.selesai||'selesai')+' WIB':x.jam||'',p:x.tempat||'',a:x.alamat||'',m:x.peta||''}];
+ for(const L2 of L_(x.acara2)){const[n,ms,sl,j,p,al,m]=L2.split('|').map(z=>z.trim());A.push({n:n||'Resepsi',iso:iso(ms),e:sl?iso(sl):'',t:tg,j:ms?'Pukul '+ms+' - '+(sl||'selesai')+' WIB':j||'',p:p||'',a:al||'',m:m||''})}
  const t={};Object.entries(x).forEach(([k,v])=>{if(k.startsWith('tx_')&&v)t[k.slice(3)]=v});
  return{hias:x.hias!=='Tidak pakai',u:'https://'+base()+'/'+(S.page||'index-tamu.html'),tema:x.tema,jenis:(x.jenis||'').toLowerCase(),n1:a||'',n2:b||'',tanggal:A[0].iso,versi:x.versi||'formal',lux:{bg:x.lux_bg,orn:x.lux_orn,pola:x.lux_pola},t,
  m1:{nama:x.m1||a||'',ortu:x.ortu1||'',ig:x.ig1||'',tt:x.tt1||'',f:x.foto1||''},m2:{nama:x.m2||b||'',ortu:x.ortu2||'',ig:x.ig2||'',tt:x.tt2||'',f:x.foto2||''},
@@ -199,7 +200,7 @@ async function sync(){if(!FB.cloud)return;for(const x of D){const j=JSON.stringi
 async function delCloud(x){try{const k=await kunci(x.slug,false);if(k)await FB.db.collection('pemilik').doc(k).delete();await FB.db.collection('rahasia').doc(x.slug).delete();await FB.db.collection('undangan').doc(x.slug).delete()}catch(e){toast('Gagal hapus di Firebase')}}
 const ownURL=async x=>{const k=await kunci(x.slug,true);return 'https://'+base()+'/'+(S.pemilik||'index-pemilik.html')+'?u='+x.slug+'&k='+k};
 const ownCopy=async x=>{if(FB.cloud)try{copy(await ownURL(x))}catch(e){toast('Gagal mengambil link')}else copy(own(x))};
-function load(){FB.cloud=true;FB.db.collection('undangan').get().then(async z=>{D=z.docs.map(d=>({...d.data().form,slug:d.id}));await Promise.all(D.map(x=>FB.db.collection('undangan').doc(x.slug).collection('ekstra').doc('info').get().then(s=>{if(s.exists){const e=s.data(),k=e.kado||{};x.live=e.live||'';x.kado_nama=k.nama||'';x.kado_alamat=k.alamat||'';x.kado_hp=k.hp||''}}).catch(()=>{})));snap();list();show('vList')},()=>toast('Gagal memuat data'))}
+function load(){FB.cloud=true;setRef().get().then(d=>{if(d.exists)SK.forEach(k=>{const v=d.data()[k];if(v){S[k]=v;const e=$('s_'+k);if(e)e.value=v}})}).catch(()=>{});FB.db.collection('undangan').get().then(async z=>{D=z.docs.map(d=>({...d.data().form,slug:d.id}));await Promise.all(D.map(x=>FB.db.collection('undangan').doc(x.slug).collection('ekstra').doc('info').get().then(s=>{if(s.exists){const e=s.data(),k=e.kado||{};x.live=e.live||'';x.kado_nama=k.nama||'';x.kado_alamat=k.alamat||'';x.kado_hp=k.hp||''}}).catch(()=>{})));snap();list();show('vList')},()=>toast('Gagal memuat data'))}
 $('lGo').onclick=()=>FB.auth.signInWithEmailAndPassword($('lE').value.trim(),$('lP').value).catch(()=>{$('lErr').textContent='Email atau password salah.'});
 $('lOut').onclick=()=>{if(FB.auth)FB.auth.signOut();else toast('Mode demo, tidak perlu keluar')};
 $('sMig').onclick=async()=>{if(!FB.cloud)return toast('Masuk dulu dengan akun Firebase');let L=[];try{L=JSON.parse(localStorage.getItem('undangan-demo')||'[]')}catch(e){}for(const x of L)try{await saveCloud(x)}catch(e){return toast('Gagal memindahkan')}toast(L.length+' undangan dipindahkan');load()};

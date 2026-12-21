@@ -200,7 +200,7 @@ h1 i{-webkit-text-fill-color:var(--mut)}
 <section class="sec rev"><p id="penutup"></p><p class="mut" id="pen"></p><h2 id="nm2"></h2><p class="mut" style="font-size:.85rem">Dibuat oleh Pran Project</p></section>
 
 <button class="mu hide" id="mu" aria-label="Matikan suara"></button><div class="lb hide" id="lb"><img alt=""></div>
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="config.js"></script><script src="fb.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="config.js"></script><script src="fb.js"></script><script src="tema.js"></script>
 <style>
 [data-th=kristal]{--bg:#0B1026;--bg2:#27306B;--ink:#F2F4FF;--mut:#B8C0EA;--ac:#8FE3FF;--on:#0B1026;--d:'Cinzel',serif}
 .hs{position:fixed;bottom:0;width:min(30vw,150px);color:var(--ac);opacity:.55;pointer-events:none;z-index:3;transform-origin:50% 100%;animation:ayun 4s ease-in-out infinite alternate}
@@ -289,7 +289,7 @@ kristen:{salam:'Salam sejahtera dalam kasih Tuhan Yesus Kristus',pb:'Dengan suka
 const TX=()=>({...V[D.versi],...(D.t||{})});const lab=(a,i)=>a.n||(i?TX().rs||'Resepsi':TX().ak);
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tamu=new URLSearchParams(location.search).get('to')||'Tamu undangan';
-document.documentElement.dataset.th=D.tema;
+document.documentElement.dataset.th=D.tema;pakaiTema(D);
 const ok=u=>/^https:\/\/[^\s"')]+$/.test(u||'');
 const opt=(u,w)=>{u=String(u||'');return /res\.cloudinary\.com\/[^/]+\/image\/upload\/(?![a-z]{1,3}_[^/]*\/)/.test(u)?u.replace('/upload/','/upload/f_auto,q_auto,w_'+w+'/'):u};
 const mus=u=>/res\.cloudinary\.com\/[^/]+\/video\/upload\/(?![a-z]{1,3}_[^/]*\/)/.test(u||'')?u.replace('/upload/','/upload/br_128k/'):u;
@@ -363,7 +363,7 @@ if(!(D.lux&&ok(D.lux.orn)))$('cover').insertAdjacentHTML('afterbegin','<i class=
 {const w=document.createElement('div');w.className='pts';w.setAttribute('aria-hidden','true');for(let i=0;i<14;i++){const b=document.createElement('b'),r=Math.random;b.style.cssText='--x:'+(r()*96)+'%;--s:'+(10+r()*14)+'px;--t:'+(11+r()*10)+'s;--d:-'+(r()*18)+'s;--dx:'+((r()-.5)*160)+'px';w.appendChild(b)}document.body.appendChild(w)}
 {const pb=document.createElement('div');pb.className='pg';document.body.appendChild(pb);addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;pb.style.width=(m>0?scrollY/m*100:0)+'%'},{passive:true});
 const as=document.createElement('button');as.className='as hide';as.textContent='▶';as.setAttribute('aria-label','Gulir otomatis');document.body.appendChild(as);let tm=null;
-const stop=()=>{if(tm){clearInterval(tm);tm=null;as.textContent='▶'}};as.onclick=()=>{if(tm)return stop();as.textContent='❚❚';tm=setInterval(()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)return stop();scrollBy({top:2,behavior:'instant'})},20)};
+const stop=()=>{if(tm){clearInterval(tm);tm=null;as.textContent='▶'}};as.onclick=()=>{if(tm)return stop();as.textContent='❚❚';tm=setInterval(()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)return stop();scrollBy({top:window.GULIR||2,behavior:'instant'})},20)};
 ['touchstart','wheel','keydown'].forEach(e=>addEventListener(e,stop,{passive:true}));
 $('open').addEventListener('click',()=>{as.classList.remove('hide');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const gl=getComputedStyle(document.documentElement).getPropertyValue('--pg').replace(/["']/g,'')||'✦',r=$('open').getBoundingClientRect();for(let i=0;i<28;i++){const s=document.createElement('span'),q=Math.random;s.className='bst';s.textContent=gl;s.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height/2)+'px;--bx:'+((q()-.5)*340)+'px;--by:'+(-60-q()*280)+'px;--br:'+((q()-.5)*540)+'deg';document.body.appendChild(s);setTimeout(()=>s.remove(),1800)}});
 const DQ=D.versi==='islam'?[['Barakallahu lakuma','Barakallahu lakuma wa baraka alaikuma wa jama\'a bainakuma fii khair.'],['Sakinah mawaddah','Selamat menempuh hidup baru, semoga menjadi keluarga sakinah, mawaddah, warahmah.']]:D.versi==='kristen'?[['Tuhan memberkati','Selamat menikah, Tuhan memberkati rumah tangga kalian.'],['Bahagia selamanya','Selamat menempuh hidup baru, semoga selalu bahagia dalam kasih Tuhan.']]:[['Selamat menikah','Selamat menikah, semoga bahagia selamanya.'],['Hidup baru','Selamat menempuh hidup baru, semoga langgeng dan penuh cinta.']];
