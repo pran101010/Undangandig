@@ -102,6 +102,10 @@ img.bk{height:36px;width:auto;max-width:150px;padding:0;background:none;object-f
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}
 .cover.hasv::after{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 30%,transparent);z-index:0;pointer-events:none}
 .cover.hasv>*:not(#vid):not(.blob):not(.orn){position:relative;z-index:1}.orn{z-index:1}
+
+.hdw{position:relative}.hd{position:absolute!important;width:clamp(34px,11vw,60px);color:var(--ac);opacity:.6;pointer-events:none;z-index:0;line-height:0;animation:hdy 5s ease-in-out infinite alternate}.hd svg,.hd img{width:100%;height:auto;display:block}.hd .em{font-size:clamp(24px,7vw,40px);line-height:1}.mp .hd{width:clamp(26px,8vw,42px)}
+.hd.tl{top:6px;left:6px;transform-origin:0 0}.hd.tr{top:6px;right:6px;scale:-1 1;transform-origin:100% 0}.hd.bl{bottom:6px;left:6px;scale:1 -1;transform-origin:0 100%}.hd.br{bottom:6px;right:6px;scale:-1 -1;transform-origin:100% 100%}
+@keyframes hdy{from{rotate:-5deg}to{rotate:5deg}}@media(prefers-reduced-motion:reduce){.hd{animation:none}}
 </style><style id="up">
 #jenis{text-transform:uppercase;letter-spacing:.3em;font-size:.78rem;font-weight:700}
 :is([data-th=putih],[data-th=sage],[data-th=mawar],[data-th=lavender],[data-th=zaitun],[data-th=bali],[data-th=aesthetic],[data-th=senja],[data-th=laut]) h1{font-family:'Great Vibes',cursive;font-weight:400}
@@ -283,11 +287,17 @@ balon:'<ellipse cx="34" cy="36" rx="22" ry="28"/><ellipse cx="70" cy="56" rx="18
 ombak:'<g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M50 140C52 100 30 90 34 60M44 104c18-6 24-20 22-40M37 82C20 76 16 62 18 48"/><path d="M4 126q12-12 24 0t24 0 24 0 20 0"/></g>'};
 const T={beludru:['bintang','frame'],carrara:['bunga','soft'],putih:['bunga','arch'],sage:['daun','soft'],malam:['bintang','frame'],langit:['balon','soft'],mawar:['bunga','soft'],zaitun:['daun','arch'],lavender:['bunga','arch'],senja:['daun','ticket'],bunga:['bunga','soft'],vintage:['gunungan','ticket'],jawa:['gunungan','frame'],pesta:['balon','ticket'],bali:['daun','arch'],minang:['gunungan','frame'],laut:['ombak','soft'],film:['bintang','ticket'],aesthetic:['balon','soft'],galaksi:['bintang','soft'],retro:['ombak','arch'],kristal:['bintang','3d'],dino:['daun','kid'],angkasa:['bintang','kid'],unicorn:['bunga','kid'],samudra:['ombak','kid'],istana:['gunungan','arch'],marmer:['gunungan','frame'],lentera:['bintang','arch'],berlian:['bintang','3d'],aurora:['bintang','3d'],sakura:['bunga','3d']};
 const[m,l]=T[D.tema]||T.sage;document.body.classList.add('l-'+l);
-if(D.hias!==false&&!['marmer','lentera','berlian','aurora','beludru','carrara'].includes(D.tema)){const u=D.lux&&/^https:\/\/[^\s"'<>]+$/.test(D.lux.orn||'')?'<img src="'+D.lux.orn+'" alt="">':'<svg viewBox="0 0 100 140" fill="currentColor">'+M[m]+'</svg>';
+{const HP=Array.isArray(D.hp)?D.hp:['samping'],EX=['marmer','lentera','berlian','aurora','beludru','carrara'].includes(D.tema),G=id=>document.getElementById(id),q=s=>[...document.querySelectorAll(s)];
+if(D.hias!==false){const cu=D.lux&&/^https:\/\/[^\s"'<>]+$/.test(D.lux.orn||'')?'<img src="'+D.lux.orn+'" alt="" loading="lazy">':'<svg viewBox="0 0 100 140" fill="currentColor">'+M[m]+'</svg>';
  const E={dino:'🦕',angkasa:'🚀',unicorn:'🦄',samudra:'🐠',sakura:'🌸'}[D.tema];
- const isi=E&&u[1]!=='i'?'<span class="em">'+E+'</span>':u;
- if(D.lux)D.lux={...D.lux,orn:''};
- ['ki','ka'].forEach(c=>{const d=document.createElement('div');d.className='hs '+c;d.setAttribute('aria-hidden','true');d.innerHTML=isi;document.body.appendChild(d)})}
+ const isi=E&&cu[1]!=='i'?'<span class="em">'+E+'</span>':cu;
+ if(HP.includes('samping')&&!EX){if(D.lux)D.lux={...D.lux,orn:''};
+  ['ki','ka'].forEach(c=>{const d=document.createElement('div');d.className='hs '+c;d.setAttribute('aria-hidden','true');d.innerHTML=isi;document.body.appendChild(d)})}
+ const HT={sampul:()=>[G('cover')],pembuka:()=>[G('isi')],mempelai:()=>q('#mp .card'),kisah:()=>q('#cs .card'),akad:()=>q('#acr .ev:first-child'),resepsi:()=>q('#acr .ev:not(:first-child)'),rundown:()=>q('#rdl .card'),dress:()=>q('#sd .card'),rsvp:()=>[G('rn')&&G('rn').closest('.card')],amplop:()=>[G('ah')&&G('ah').closest('.card')],kado:()=>q('#sk .card'),live:()=>q('#sl .card'),penutup:()=>[G('penutup')&&G('penutup').closest('section')],kotak:()=>q('.card,.ev')};
+ window.targetDekor=k=>(HT[k]?HT[k]():[]).filter(Boolean);
+ const dp=HP.filter(k=>k!=='samping'&&HT[k]),co={diag:['tl','br'],four:['tl','tr','bl','br'],top:['tl','tr'],tl:['tl']}[D.hs]||['tl','br'];
+ if(dp.length){const dk=()=>new Set(dp.flatMap(k=>window.targetDekor(k))).forEach(e=>{if(e.dataset.hd)return;e.dataset.hd='1';e.classList.add('hdw');co.forEach(c=>e.insertAdjacentHTML('beforeend','<span class="hd '+c+'" aria-hidden="true">'+isi+'</span>'))});
+  let tm;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(dk,300)}).observe(document.body,{childList:true,subtree:true});setTimeout(dk,0)}}}
 if(['istana','sakura','kristal','berlian','aurora','beludru','carrara'].includes(D.tema)){const g=document.createElement('div');g.className='gb';g.setAttribute('aria-hidden','true');g.innerHTML='<i></i><i></i>';document.body.appendChild(g);setTimeout(()=>{g.classList.add('buka');setTimeout(()=>g.remove(),2000)},500)}
 if(['beludru','carrara'].includes(D.tema)){document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="emboss" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/><feSpecularLighting in="b" surfaceScale="4" specularConstant="1.1" specularExponent="24" lighting-color="#fff" result="s"><fePointLight x="-60" y="-90" z="140"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k1="0" k2="1" k3=".8" k4="0"/></filter></svg>');if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let q=0;addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;document.documentElement.style.setProperty('--sx',(scrollY/8%100)+'%')})},{passive:true})}}
 if(D.tema==='lentera')for(let i=0;i<12;i++){const e=document.createElement('span'),r=Math.random;e.className='lt';e.style.cssText='left:'+r()*94+'%;scale:'+(.5+r()*.7)+';animation-duration:'+(10+r()*9)+'s;animation-delay:-'+r()*16+'s';document.body.appendChild(e)}
