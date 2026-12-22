@@ -240,7 +240,7 @@ $('lOut').onclick=()=>{if(FB.auth)FB.auth.signOut();else toast('Mode demo, tidak
 $('sMig').onclick=async()=>{if(!FB.cloud)return toast('Masuk dulu dengan akun Firebase');let L=[];try{L=JSON.parse(localStorage.getItem('undangan-demo')||'[]')}catch(e){}for(const x of L)try{await saveCloud(x)}catch(e){return toast('Gagal memindahkan')}toast(L.length+' undangan dipindahkan');load()};
 function start(){if(!FB.ok&&S.apiKey&&S.projectId)FB.init({apiKey:S.apiKey,authDomain:S.authDomain,projectId:S.projectId,storageBucket:S.storageBucket,messagingSenderId:S.messagingSenderId,appId:S.appId});
  if(!FB.ok||!FB.auth){list();return}
- show('vLogin');FB.auth.onAuthStateChanged(u=>{if(u)load();else{FB.cloud=false;show('vLogin')}})}
+ show('vLogin');FB.auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)load();else{FB.cloud=false;show('vLogin')}})}
 ['logoIg','logoTt'].forEach(k=>{const el=$('s_'+k),f=document.createElement('input');f.type='file';f.accept='image/png';el.after(f);
  f.onchange=async()=>{rd();const c=cld();if(!f.files[0])return;if(!c.cn||!c.up)return toast('Isi Cloudinary dulu');toast('Mengupload...');try{el.value=await upOne(f.files[0],c);toast('Terupload, tekan Simpan setting')}catch(x){toast('Gagal: '+x.message)}}});
 Object.assign(LB,{cover:'Foto sampul (bingkai lengkung di halaman pertama)',video_on:'Tampilkan video di latar sampul',video:'Video latar sampul',lux_bg:'Foto latar sampul (memenuhi layar)',foto1:'Foto mempelai 1 (bulat, bagian Mempelai)',foto2:'Foto mempelai 2 (bulat, bagian Mempelai)',foto_akad:'Foto acara akad (bagian Waktu dan tempat)',foto_resepsi:'Foto acara resepsi (bagian Waktu dan tempat)',galeri:'Foto galeri (bagian Galeri, ikut berganti di sampul)',dress_foto:'Foto dress code (bagian Dress code)',og_img:'Foto preview saat link dibagikan di WA',qris:'Gambar QRIS (bagian Amplop digital)'});
@@ -252,4 +252,27 @@ function atur(){const set=(k,on)=>{let e=document.querySelector('label[for="f_'+
  const hp=$('f_hias_pos');if(hp){const pos=[...hp.querySelectorAll('input:checked')].map(i=>i.value),sm=pos.includes('samping');set('lux_orn',$('f_hias').value==='Gambar sendiri');['hias_samping','hias_tinggi'].forEach(k=>set(k,sm));set('hias_sudut',pos.some(x=>x!=='samping'));const pb=$('f_pembatas').value;set('pembatas_img',pb==='Gambar sendiri');set('pembatas_tinggi',pb!=='Tidak ada')}}
 $('fields').addEventListener('change',atur);
 Object.entries(HINT).forEach(([k,t])=>info(k,t));start();temaEditor();
-</script></body></html>
+</script><script>/* minta & tempel data pembeli */
+(()=>{const W=[['Nama panggilan (contoh Budi & Sinta)','nama'],['Nama lengkap mempelai 1','m1'],['Orang tua mempelai 1','ortu1'],['Nama lengkap mempelai 2','m2'],['Orang tua mempelai 2','ortu2'],['Tanggal (contoh 23-12-2026)','tanggal'],['Jam (contoh Akad 10.00, resepsi 12.00)','jam'],['Nama tempat','tempat'],['Alamat','alamat'],['Link Google Maps','peta']],
+O=[['Instagram mempelai 1','ig1'],['Instagram mempelai 2','ig2'],['Nama bank','bank'],['Nomor rekening','norek'],['Atas nama','an'],['Teks dress code (contoh: sage, krem)','dress'],['Kisah cinta (contoh: 2020, Bertemu, di kampus)','cerita']],X=[['Tampilkan kisah cinta','cerita_on'],['Tampilkan dress code','dress_on'],['Video di sampul','video_on'],['Video di isi undangan','video_isi_on'],['Galeri foto dari tamu','galtamu']],P=[...W,...O,...X];
+const FOTO='Kirim juga foto lewat WA ini (lebih bagus kirim sebagai Dokumen agar tidak pecah):\n1. Foto sampul (tegak)\n2. Foto mempelai 1\n3. Foto mempelai 2\n4. Foto galeri, maksimal 12\n5. Gambar QRIS (jika ada)';
+const teks=()=>'Halo, mohon isi data undangan ini. Salin pesan ini, isi setelah tanda titik dua, lalu kirim balik.\n\n== WAJIB ==\n'+W.map(p=>p[0]+': ').join('\n')+'\n\n== BOLEH DIKOSONGKAN ==\n'+O.map(p=>p[0]+': ').join('\n')+'\n\n== FITUR (jawab Ya / Tidak) ==\n'+X.map(p=>p[0]+': ').join('\n')+'\n\n'+FOTO+'\n6. Video (jika memilih Ya)';
+const tombol=(l,fn)=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=l;b.onclick=fn;return b};
+$('add').before(tombol('Minta data pembeli',()=>window.open('https://wa.me/?text='+encodeURIComponent(teks()),'_blank')));
+const box=document.createElement('div');box.className='card hide';
+box.innerHTML='<textarea id="dpT" rows="8" placeholder="Tempel balasan pembeli di sini"></textarea><button type="button" id="dpI">Masukkan ke form</button>';
+const buka=tombol('Tempel data pembeli',()=>box.classList.toggle('hide'));$('fields').before(buka,box);
+const BL=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+const rapi=(k,v)=>{if(k==='tanggal'){const m=v.toLowerCase().match(/(\d{1,2})[\s\/.-]+([a-z]+|\d{1,2})[\s\/.-]+(\d{4})/);if(!m)return'';const b=+m[2]||BL.indexOf(m[2])+1;return b?m[3]+'-'+String(b).padStart(2,'0')+'-'+m[1].padStart(2,'0'):''}
+ if(k==='mulai'||k==='selesai'){const m=v.match(/(\d{1,2})[.:](\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:''}return v};
+box.querySelector('#dpI').onclick=()=>{const D={};let k='';for(let l of $('dpT').value.split('\n')){l=l.trim();if(/^Kirim juga foto/i.test(l))break;if(l.startsWith('==')){k='';continue}const p=P.find(p=>l.replace(/\*/g,'').toLowerCase().startsWith(p[0].toLowerCase()+':'));
+  if(p){k=p[1];D[k]=l.replace(/\*/g,'').slice(p[0].length+1).trim()}else if(l&&(k==='cerita'||k==='alamat'))D[k]=(D[k]?D[k]+'\n':'')+l}
+ const R=[...P];if(D.bank||D.norek||D.an){D.rekening=[D.bank,D.norek,D.an].map(v=>v||'').join('|');R.push(['Rekening','rekening'])}
+ if(D.jam){D.mulai=D.jam;R.push(['Jam mulai','mulai'])}
+ if(D.cerita){D.cerita=D.cerita.split('\n').map(c=>c.includes('|')?c:c.replace(/\s*,\s*/,'|').replace(/\s*,\s*/,'|')).join('\n');const c=$('f_cerita_on');if(c){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}}
+ let n=0;const gagal=[];for(const [label,key] of R){if(key==='bank'||key==='norek'||key==='an'||X.some(x=>x[1]===key))continue;if(!D[key])continue;const e=$('f_'+key),v=rapi(key,D[key]);if(!e||!v){gagal.push(label);continue}e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));n++}
+ for(const [label,key] of X){const v=(D[key]||'').toLowerCase();if(!v)continue;const e=$('f_'+key),m=v.match(/^(ya|iya|y|aktif|tidak|tdk|gak|ga|no|nonaktif)\b/);if(!e||!m){gagal.push(label);continue}e.checked=/^(ya|iya|y|aktif)$/.test(m[1]);e.dispatchEvent(new Event('change',{bubbles:true}));n++}
+ if(gagal.length)alert('Isi manual:\n'+gagal.join('\n'));toast(n?n+' isian terisi, cek lalu simpan':'Data tidak terbaca')};
+})();
+</script>
+</body></html>

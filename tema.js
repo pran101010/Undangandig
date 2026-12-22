@@ -41,7 +41,7 @@ function css(g){let s='',v='';
  if(url(g.hal))s+=`body{background:url("${g.hal}") center/cover fixed!important}`;
  if(g.bawaan==='off')s+='.orn.cn{display:none!important}';
  if(g.hujan==='off')s+='.pts{display:none}';else if(g.hujan&&O.hujan[1][g.hujan])s+=`.pts b::before{content:"${g.hujan}"!important}`;
- return s}
+ return s+String(g.css||'').slice(0,6000).replace(/<|@import|url\((?!\s*["']?(https:|data:image))/gi,'')}
 const svg=p=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${p}</svg>`)}")`;
 const BENTUK={bunga:['Bunga',[0,60,120,180,240,300].map(a=>`<ellipse cx='50' cy='27' rx='13' ry='23' transform='rotate(${a} 50 50)'/>`).join('')],daun:['Daun',"<path d='M5 95C5 40 40 5 95 5 95 60 60 95 5 95z'/>"],bintang:['Bintang',"<path d='M50 3 62 37 98 38 69 60 80 95 50 74 20 95 31 60 2 38 38 37z'/>"],hati:['Hati',"<path d='M50 92C-25 45 20-10 50 27 80-10 125 45 50 92z'/>"],sudut:['Bingkai sudut',"<path d='M2 2h96v8H10v88H2zM18 18h50v4H22v46h-4z'/>"],cincin:['Cincin',"<path fill-rule='evenodd' d='M35 20a30 30 0 1 0 .1 0zm0 7a23 23 0 1 1-.1 0zM65 20a30 30 0 1 0 .1 0zm0 7a23 23 0 1 1-.1 0z'/>"]};
 const POS={'0,0':'Kiri atas','50,0':'Atas tengah','100,0':'Kanan atas','0,50':'Kiri tengah','50,50':'Tengah','100,50':'Kanan tengah','0,100':'Kiri bawah','50,100':'Bawah tengah','100,100':'Kanan bawah'};
@@ -213,6 +213,56 @@ fj:'Dipakai pada nama dan judul bagian.',fi:'Dipakai pada paragraf dan keteranga
 cover:'Latar halaman sampul. Ukuran 1080×1920 px.',hal:'Latar isi undangan. Ukuran 1080×1920 px.',orn:'Hiasan di pojok. PNG transparan 600×600 px.'};
 const INFO_O={j:'Gambar hiasan yang dipakai.',src:'PNG transparan, sekitar 600×600 px.',p:'Letak hiasan di layar.',s:'Geser kanan untuk memperbesar.',x:'Geser mendatar.',y:'Geser tegak.',r:'Kemiringan.',f:'Mencerminkan gambar.',t:'Bagian undangan tempat hiasan muncul.',g:'Animasi hiasan.',d:'Makin besar, makin lambat.',k:'Seberapa jauh bergerak.'};
 const beri=(el,t)=>{if(el&&t)el.insertAdjacentHTML('beforebegin','<small class="mut" style="display:block">'+t+'</small>')};
+// menu tema: upload, favorit, ganti nama, hapus, tab editor
+const PERINTAH=`Buat 1 tema undangan digital. Balas HANYA JSON: {"n":"nama tema","g":{"base":"putih","bg":"#rrggbb","ink":"#rrggbb","ac":"#rrggbb","on":"#rrggbb","css":"..."}}
+Aturan css: maks 6000 karakter, setiap selector diawali html[data-th] dan pakai !important. Bagian: body h1 h2 .cover .sec .eyebrow .arch .card .gcard .msg .ev .evb .evd .gal .tile .rk .btn .cd
+Warna hanya var(--bg) var(--ink) var(--ac) var(--on). Responsif untuk HP 360-430px (%, vw, clamp, flex, grid; gambar max-width:100%). Jangan sentuh .tor (ornamen). Tanpa @import dan JavaScript.
+Gaya yang saya mau: `;
+function menu(){
+ let M={fav:{},hide:[],nama:{}},F='',tab='Warna';
+ const mref=()=>FB.db.collection('setting').doc('temamenu');
+ const tulis=async()=>{try{if(FB.cloud)await mref().set(M);else localStorage.setItem('tema-menu',JSON.stringify(M))}catch(e){toast('Gagal menyimpan')}themes()};
+ const bar=document.createElement('div'),aksi=document.createElement('div');bar.className=aksi.className='row';aksi.style.marginTop='10px';
+ $('themes').before(bar);$('themes').after(aksi);
+ const tb=(a,l,on)=>`<button type="button" class="sm${on?'':' ghost'}" data-a="${a}">${esc(l)}</button>`;
+ const asal=themes;
+ window.themes=()=>{Object.entries(TH).forEach(([k,t])=>{t.n0=t.n0||t.n;t.nm0=t.nm0||t.nm;t.n=M.nama[k]||t.n0;t.nm=M.nama[k]||t.nm0});asal();
+  $('themes').querySelectorAll('[data-t]').forEach(c=>{const k=c.dataset.t;c.style.display=(F==='#'?M.hide.includes(k):!M.hide.includes(k)&&(!F||(M.fav[F]||[]).includes(k)))?'':'none'});
+  bar.innerHTML=tb('f:','Semua',!F)+Object.keys(M.fav).map(n=>tb('f:'+n,'☆ '+n,F===n)).join('')+tb('baru','+ Kategori')+(M.hide.length?tb('f:#','Tersembunyi',F==='#'):'')+(M.fav[F]?tb('kn','Ganti nama kategori')+tb('kh','Hapus kategori'):'');
+  aksi.innerHTML=tb('fav','☆ Favorit')+tb('nama','Ganti nama')+tb('hapus',M.hide.includes(theme)?'Munculkan':'Hapus')+'<div id="tFav" style="width:100%"></div>'};
+ const klik=async e=>{const a=e.target.dataset.a;if(!a)return;const nm=()=>(prompt('Nama:')||'').trim().slice(0,25);
+  if(a.startsWith('f:')){F=a.slice(2);return themes()}
+  if(a==='baru'){const n=nm();if(n&&n!=='#'&&!M.fav[n]){M.fav[n]=[];tulis()}}
+  if(a==='kn'){const n=nm();if(n&&n!=='#'&&!M.fav[n]){M.fav[n]=M.fav[F];delete M.fav[F];F=n;tulis()}}
+  if(a==='kh'&&confirm('Hapus kategori '+F+'? Temanya tetap ada.')){delete M.fav[F];F='';tulis()}
+  if(a==='fav'){const L=Object.keys(M.fav);$('tFav').innerHTML=L.length?L.map(n=>`<label><input type="checkbox" style="width:auto" data-k="${esc(n)}"${M.fav[n].includes(theme)?' checked':''}> ${esc(n)}</label>`).join(''):'Tambah kategori dulu (+ Kategori).'}
+  if(a==='nama'){const n=prompt('Nama baru (kosongkan untuk nama asli):',TH[theme].nm||TH[theme].n);if(n===null)return;M.nama[theme]=n.trim().slice(0,25);if(!M.nama[theme])delete M.nama[theme];tulis()}
+  if(a==='hapus'){if(M.hide.includes(theme)){M.hide=M.hide.filter(k=>k!==theme);return tulis()}
+   const buatan=theme.startsWith('k_');if(!confirm(buatan?'Hapus permanen tema ini?':'Sembunyikan tema bawaan ini?'))return;
+   if(buatan){try{await simpan(T.filter(t=>t.id!==theme))}catch(x){return toast('Gagal menghapus')}Object.values(M.fav).forEach(L=>{const i=L.indexOf(theme);if(i>=0)L.splice(i,1)});delete M.nama[theme];theme='putih';$('tEd').classList.add('hide')}else M.hide.push(theme);
+   await tulis();pv()}};
+ bar.onclick=aksi.onclick=klik;
+ aksi.onchange=e=>{const n=e.target.dataset.k;if(!n)return;M.fav[n]=M.fav[n].filter(k=>k!==theme);if(e.target.checked)M.fav[n].push(theme);tulis()};
+ $('tBuka').textContent='Edit';$('tCek').textContent='Preview';
+ $('tCek').parentNode.insertAdjacentHTML('beforeend','<button type="button" class="ghost" id="tUp">Upload tema</button><div id="tUpBox" class="row hide" style="width:100%"><button type="button" class="sm" id="tSalin">Salin perintah AI</button><label>Pilih file tema<input type="file" id="tFile" accept=".json,.txt"></label></div>');
+ $('tUp').onclick=()=>$('tUpBox').classList.toggle('hide');
+ $('tSalin').onclick=()=>navigator.clipboard.writeText(PERINTAH).then(()=>toast('Perintah tersalin'),()=>prompt('Salin perintah ini:',PERINTAH));
+ $('tFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse((await f.text()).replace(/^\s*```(json)?|```\s*$/g,''));if(!x.n||!x.g)throw 0;if((x.g.css||'').length>6000)return toast('CSS terlalu panjang (maks 6000)');
+   const nid='k_'+Date.now();await simpan([...T,{id:nid,n:String(x.n).slice(0,25),g:{...x.g,base:ORI[x.g.base]?x.g.base:'putih'}}]);theme=nid;F='';themes();pv();$('tCek').click();toast('Tema ditambahkan')}catch(x){toast('File tema tidak bisa dibaca')}e.target.value=''};
+ const ed=$('tEd'),G={bg:'Warna',ink:'Warna',ac:'Warna',on:'Warna',fj:'Warna',fi:'Warna',uj:'Warna',ui:'Warna',base:'Warna',cover:'Gambar',hal:'Gambar',orn:'Gambar',muncul:'Gerak',gulir:'Gerak',cepat:'Gerak',hujan:'Gerak'};
+ const tampil=()=>{[...ed.children].forEach(el=>{if(el.dataset.tab)el.style.display=el.dataset.tab===tab?'':'none'});ed.querySelectorAll('[data-tb]').forEach(b=>b.classList.toggle('ghost',b.dataset.tb!==tab));
+  const f=$('tfoto');if(f)f.style.display=!ed.classList.contains('hide')&&tab==='Gambar'?'':'none'};
+ new MutationObserver(()=>{if($('tTab')||!$('tNama'))return tampil();
+  let kecil=[];[...ed.children].forEach(el=>{if(el.tagName==='SMALL')return kecil.push(el);const i=el.querySelector('[data-g],[data-to]');let t='';
+   if(el.id==='tOrn'||el.id==='tTambah'||el.tagName==='H3')t='Ornamen';else if(i&&!el.querySelector('#tNama')&&!el.classList.contains('row'))t=G[i.dataset.g||i.dataset.to]||'Bentuk';
+   if(t)[el,...kecil].forEach(x=>x.dataset.tab=t);kecil=[]});
+  const r=$('tLihat').parentNode;r.style.cssText='position:sticky;bottom:0;background:var(--bg,#fff);padding:10px 0;z-index:5';
+  ed.insertAdjacentHTML('afterbegin','<div class="row" id="tTab">'+['Warna','Bentuk','Gambar','Ornamen','Gerak'].map(n=>`<button type="button" class="sm" data-tb="${n}">${n==='Warna'?'Warna & huruf':n}</button>`).join('')+'</div>');
+  $('tTab').onclick=e=>{const n=e.target.dataset.tb;if(n){tab=n;tampil()}};tampil()}).observe(ed,{childList:true,attributes:true,attributeFilter:['class']});
+ tampil();
+ const muat=async()=>{try{const d=FB.cloud?(await mref().get()).data():JSON.parse(localStorage.getItem('tema-menu')||'null');M={fav:{},hide:[],nama:{},...d}}catch(e){}themes()};
+ muat();if(FB.auth)FB.auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous){FB.cloud=true;muat()}});
+}
 window.temaEditor=()=>{
  const box=document.createElement('div');$('themes').after(box);
  box.innerHTML='<div class="row" style="margin-top:10px"><button type="button" class="ghost" id="tBuka">Buat / ubah tema</button><button type="button" id="tCek">Preview tema terpilih</button></div><div class="card hide" id="tEd" style="margin-top:10px"></div><div id="tPv"></div>';
@@ -227,7 +277,7 @@ window.temaEditor=()=>{
  const lihat=g=>{const x={jenis:'Pernikahan',versi:'islam'};F_ISI(x);x.gaya=g;x.tema=theme;
   $('tPv').innerHTML=`<iframe title="Preview tema" style="width:100%;height:640px;border:1px solid var(--line);border-radius:16px;margin-top:12px" src="${(S.page||'index-tamu.html')}?d=${b64(JSON.stringify(toInv(x)))}"></iframe>`};
  const isi=(g,n)=>{asli();const b=ORI[g.base]||ORI.putih;
-  ed.innerHTML=`<input type="hidden" data-g="skin" value="${g.skin||''}"><label>Nama tema<input id="tNama" value="${esc(n)}"></label><label>Dasar tema<select data-g="base">${Object.entries(ORI).filter(([k,t])=>!k.startsWith('k_')&&!t.gaya).map(([k,t])=>`<option value="${k}"${k===g.base?' selected':''}>${t.n}</option>`).join('')}</select></label>`
+  ed.innerHTML=`<input type="hidden" data-g="skin" value="${g.skin||''}"><input type="hidden" data-g="css" value="${esc(g.css||'')}"><label>Nama tema<input id="tNama" value="${esc(n)}"></label><label>Dasar tema<select data-g="base">${Object.entries(ORI).filter(([k,t])=>!k.startsWith('k_')&&!t.gaya).map(([k,t])=>`<option value="${k}"${k===g.base?' selected':''}>${t.n}</option>`).join('')}</select></label>`
   +Object.entries(C).map(([k,l])=>`<label>${l}<input type="color" data-g="${k}" value="${g[k]||b[k]}" style="height:44px"></label>`).join('')
   +Object.entries(O).map(([k,[l,o]])=>`<label>${l}<select data-g="${k}">${opsi(o,g[k])}</select></label>`).join('')
   +Object.entries(IMG).map(([k,l])=>`<label>${l}<input data-g="${k}" type="url" value="${esc(g[k]||'')}" placeholder="https://..."></label><label class="mut">Upload dari galeri HP<input type="file" data-to="${k}" accept="${k==='orn'?'image/png':'image/*'}"></label>`).join('')
@@ -253,5 +303,5 @@ window.temaEditor=()=>{
    try{await simpan(T.filter(t=>t.id!==id));if(!ORI[id])theme='putih';id='';themes();pv();ed.classList.add('hide')}catch(x){toast('Gagal menghapus')}}};
  const F_ISI=x=>{const d={nama:'Budi & Sinta',tanggal:'2027-02-14',mulai:'10:00',tempat:'Gedung Melati',alamat:'Bandung',rekening:'BCA|1234567890|Budi Santoso'};
   const fm=window.readForm?window.readForm():{};Object.keys(fm).forEach(k=>{if(k!=='tema'&&k!=='gaya')x[k]=fm[k]});for(const k of [...Object.keys(d),'cover','galeri','foto1','foto2','musik','acara2']){x[k]=x[k]||d[k]||''}};
- temaMuat()};
+ menu();temaMuat()};
 })();
