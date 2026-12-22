@@ -106,6 +106,12 @@ img.bk{height:36px;width:auto;max-width:150px;padding:0;background:none;object-f
 .hdw{position:relative}.hd{position:absolute!important;width:clamp(34px,11vw,60px);color:var(--ac);opacity:.6;pointer-events:none;z-index:0;line-height:0;animation:hdy 5s ease-in-out infinite alternate}.hd svg,.hd img{width:100%;height:auto;display:block}.hd .em{font-size:clamp(24px,7vw,40px);line-height:1}.mp .hd{width:clamp(26px,8vw,42px)}
 .hd.tl{top:6px;left:6px;transform-origin:0 0}.hd.tr{top:6px;right:6px;scale:-1 1;transform-origin:100% 0}.hd.bl{bottom:6px;left:6px;scale:1 -1;transform-origin:0 100%}.hd.br{bottom:6px;right:6px;scale:-1 -1;transform-origin:100% 100%}
 @keyframes hdy{from{rotate:-5deg}to{rotate:5deg}}@media(prefers-reduced-motion:reduce){.hd{animation:none}}
+body.vbg{isolation:isolate}
+body.vbg #vid,body.vbg #vtint{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+body.vbg #vid{object-fit:cover}
+body.vbg #vtint{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+html body.vbg #cover{background:transparent!important}
+body.vbg #cover::after{display:none}
 </style><style id="up">
 #jenis{text-transform:uppercase;letter-spacing:.3em;font-size:.78rem;font-weight:700}
 :is([data-th=putih],[data-th=sage],[data-th=mawar],[data-th=lavender],[data-th=zaitun],[data-th=bali],[data-th=aesthetic],[data-th=senja],[data-th=laut]) h1{font-family:'Great Vibes',cursive;font-weight:400}
@@ -348,7 +354,9 @@ if(D.lux&&ok(D.lux.bg)){const c=$('cover');c.style.backgroundImage='linear-gradi
 if(D.lux&&ok(D.lux.orn)&&!(Array.isArray(D.hp)&&D.hp.length)){['tl','br'].forEach(p=>$('cover').insertAdjacentHTML('afterbegin','<img class="orn '+p+'" src="'+esc(opt(D.lux.orn,700))+'" alt="">'))}
 if(ok(D.vid)&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){const c=$('cover'),cl=/res\.cloudinary\.com\/[^/]+\/video\/upload\/(?![a-z]{1,3}_[^/]*\/)/.test(D.vid),src=cl?D.vid.replace('/upload/','/upload/f_mp4,vc_h264,q_auto:eco,w_720/'):D.vid,poster=cl?D.vid.replace('/upload/','/upload/so_0,f_jpg,w_600/').replace(/\.[A-Za-z0-9]+$/,'.jpg'):'';
  const v=document.createElement('video');v.id='vid';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='metadata';if(poster)v.poster=poster;v.src=src;v.onerror=()=>{if(v.src!==D.vid){v.onerror=()=>v.remove();v.src=D.vid}else v.remove()};
- c.insertAdjacentElement('afterbegin',v);c.classList.add('hasv');v.play().catch(()=>{});new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()}).observe(c)}
+ c.classList.add('hasv');
+ if(D.vidFull){document.body.classList.add('vbg');c.style.backgroundImage='';const t=document.createElement('div');t.id='vtint';document.body.prepend(v,t);v.play().catch(()=>{});document.addEventListener('visibilitychange',()=>{document.hidden?v.pause():v.play().catch(()=>{})})}
+ else{c.insertAdjacentElement('afterbegin',v);v.play().catch(()=>{});new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()}).observe(c)}}
 $('tamu').textContent=tamu;$('rn').value=tamu==='Tamu undangan'?'':tamu;
 $('jenis').textContent='Undangan '+D.jenis;
 $('names').innerHTML=D.n2?esc(D.n1)+'<i>&amp;</i>'+esc(D.n2):esc(D.n1);
