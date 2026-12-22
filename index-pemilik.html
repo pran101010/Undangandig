@@ -83,7 +83,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTime
 const copy=t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Disalin'),()=>toast('Salin manual: '+t))};
 const parse=t=>t.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const[n,p]=s.split('|').map(z=>z.trim());let ph=(p||'').replace(/\D/g,'');if(ph.startsWith('0'))ph='62'+ph.slice(1);return{n,ph}});
 const rd=()=>{S.link=$('fLink').value.trim();S.par=$('fPar').value;S.peng=$('fPeng').value.trim();S.pesan=$('gMsg').value;if(!CLOUD)S.tamu=$('gNames').value};
-const lnk=n=>S.link+(S.link.includes('?')?'&':(S.link.endsWith('/')?'':'/')+'?')+S.par+'='+encodeURIComponent(n);
+const lnk=n=>{const m=S.par==='to'&&S.link.match(/^(https?:\/\/[^\/]+)\/(?:index-tamu\.html|[a-z0-9-]+)\?u=([a-z0-9-]+)$/i);if(m&&m[1]==='https://pranproject.my.id'&&/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(m[2])&&!['www','toko','admin'].includes(m[2]))return 'https://'+m[2]+'.pranproject.my.id/'+encodeURIComponent(n).replace(/%20/g,'+');return m?m[1]+'/'+((P.get('p')||'').match(/^[a-z0-9-]+$/i)?P.get('p'):'undangan')+'/'+m[2]+'/'+encodeURIComponent(n).replace(/%20/g,'+'):S.link+(S.link.includes('?')?'&':(S.link.endsWith('/')?'':'/')+'?')+S.par+'='+encodeURIComponent(n)};
 const msgFor=g=>S.pesan.replace(/\[nama\]/g,g.n).replace(/\[link\]/g,lnk(g.n)).replace(/\[pengundang\]/g,S.peng||'kami');
 const VL=[['formal','Formal'],['muslim','Muslim'],['nasrani','Nasrani'],['hindu','Hindu']];
 const vers=()=>{$('vers').innerHTML=VL.map(([k,l])=>'<label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" data-v="'+k+'" style="width:22px;height:22px"'+(S.ver===k?' checked':'')+'>'+l+'</label>').join('')};

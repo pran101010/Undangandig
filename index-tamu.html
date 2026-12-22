@@ -336,8 +336,8 @@ acara:[{n:'',iso:'2027-02-14T10:00:00+07:00',t:'Minggu, 14 Februari 2027',j:'Puk
 foto:[],cover:'',musik:'',rek:[{b:'BCA',no:'1234567890',an:'Budi Santoso'},{b:'Mandiri',no:'1100012345678',an:'Sinta Lestari'}],wa:'6281234567890',
 cerita:{on:1,items:[{th:'2019',jd:'Pertama bertemu',tx:'Kami dipertemukan di sebuah acara kampus.'},{th:'2025',jd:'Lamaran',tx:'Dengan restu keluarga, kami melangkah ke jenjang yang lebih serius.'}]},dress:{on:1,tx:'Earth tone: sage, krem, dan cokelat muda'},og:{},
 };
-try{const q=new URLSearchParams(location.search).get('d');if(q)Object.assign(D,JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){}
-const U=new URLSearchParams(location.search).get('u');
+try{const q=new URLSearchParams(window.QS||location.search).get('d');if(q)Object.assign(D,JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){}
+const U=new URLSearchParams(window.QS||location.search).get('u');
 try{if(U&&FB.ok){const sn=await FB.db.collection('undangan').doc(U).get();if(sn.exists)Object.assign(D,sn.data().inv)}}catch(e){}
 if(D.sts==='Selesai'||(D.sampai&&Date.now()>new Date(D.sampai+'T23:59:59+07:00').getTime())){document.body.className='';document.body.innerHTML='<p style="padding:40vh 24px 0;text-align:center">Masa aktif undangan ini sudah berakhir. Terima kasih.</p>';throw new Error('masa aktif berakhir')}
 const V={formal:{salam:'Dengan hormat,',pb:'Kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara pernikahan kami. Kehadiran Anda adalah kehormatan bagi kami.',ak:'Upacara pernikahan',pt:'Atas kehadiran dan doa restu Anda, kami ucapkan terima kasih.',pen:'Hormat kami,',qt:'Pernikahan adalah dua hati yang memilih berjalan bersama, dalam suka maupun duka.',qs:'',ah:'Tanda kasih',at:'Kehadiran Anda sudah cukup bagi kami. Jika ingin memberi tanda kasih, dapat melalui:'},
@@ -345,7 +345,7 @@ islam:{salam:'Assalamualaikum Warahmatullahi Wabarakatuh',pb:'Dengan memohon rah
 kristen:{salam:'Salam sejahtera dalam kasih Tuhan Yesus Kristus',pb:'Dengan sukacita dan syukur kepada Tuhan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan mendoakan pemberkatan pernikahan kami.',ak:'Pemberkatan pernikahan',pt:'Kehadiran dan doa Anda adalah berkat bagi kami. Terima kasih.',pen:'Tuhan Yesus memberkati kita semua.',qt:'Dan di atas semuanya itu: kenakanlah kasih, sebagai pengikat yang mempersatukan dan menyempurnakan.',qs:'Kolose 3:14',ah:'Kado kasih',at:'Jika ingin berbagi kasih, dapat melalui:'}};
 const TX=()=>({...V[D.versi],...(D.t||{})});const lab=(a,i)=>a.n||(i?TX().rs||'Resepsi':TX().ak);
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const tamu=new URLSearchParams(location.search).get('to')||'Tamu undangan';
+const tamu=new URLSearchParams(window.QS||location.search).get('to')||'Tamu undangan';
 document.documentElement.dataset.th=D.tema;pakaiTema(D);
 const ok=u=>/^https:\/\/[^\s"')]+$/.test(u||'');
 const opt=(u,w)=>{u=String(u||'');return /res\.cloudinary\.com\/[^/]+\/image\/upload\/(?![a-z]{1,3}_[^/]*\/)/.test(u)?u.replace('/upload/','/upload/f_auto,q_auto,w_'+w+'/'):u};
@@ -470,7 +470,7 @@ const paint=()=>{const k=X.kado||{};$('sl').classList.toggle('hide',!ok(X.live))
 $('kc').onclick=()=>{const k=X.kado||{},t=[k.nama,k.alamat,k.hp].filter(Boolean).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('kc').textContent='Tersalin',()=>$('kc').textContent='Salin manual dari teks di atas')};
 if(FB.ok&&U)FB.db.collection('undangan').doc(U).collection('ekstra').doc('info').onSnapshot(s=>{if(s.exists)X={...X,...s.data()};paint()},()=>{})}
 {/* Galeri tamu: 1 foto per tamu, diunggah ke Cloudinary */
-const force=new URLSearchParams(location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtN=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?v:d},gtJ=gtN(D.gtj,2),gtH=gtN(D.gth,14),gtStart=force||now>=T-gtJ*36e5,gtOpen=gtStart&&(force||now<=EN+gtH*864e5);
+const force=new URLSearchParams(window.QS||location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtN=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?v:d},gtJ=gtN(D.gtj,2),gtH=gtN(D.gth,14),gtStart=force||now>=T-gtJ*36e5,gtOpen=gtStart&&(force||now<=EN+gtH*864e5);
 const gtCL=(()=>{const c=(window.CONFIG&&CONFIG.cloudinary)||{},d=D.cld||{};return{cn:c.cloudName||d.cn||'',up:c.uploadPreset||d.up||''}})();
 const gtRe=/^https:\/\/res\.cloudinary\.com\/[^\s"')]+$/,known=tamu!=='Tamu undangan',gtFlag='tg:'+(U||'demo');
 let GT=[],gtFile=null;

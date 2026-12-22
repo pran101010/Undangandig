@@ -125,7 +125,7 @@ function sultan(D){const G='linear-gradient(100deg,#9c7a3c,#fff1c9 28%,#c9a15a 5
  .amp p{font:1.1rem Italiana,serif;letter-spacing:.3em;color:#e3c27a;margin:0}
  @media(prefers-reduced-motion:reduce){.amp,.amp *{transition:none!important;animation:none!important}}`;document.body.appendChild(e);
  const a=document.createElement('div');a.className='amp';a.innerHTML='<p>UNTUK</p><p class="nm"></p><div class="sur"><div class="blk"></div><div class="srt"></div><div class="dpn"></div><div class="ttp"></div><button class="sgl" aria-label="Buka amplop"></button></div><p>SENTUH SEGEL</p>';
- a.querySelector('.nm').textContent=new URLSearchParams(location.search).get('to')||'Tamu Kehormatan';
+ a.querySelector('.nm').textContent=new URLSearchParams(window.QS||location.search).get('to')||'Tamu Kehormatan';
  const i=[D.n1,D.n2].filter(Boolean).map(n=>n[0]);a.querySelector('.sgl').textContent=i.join(' & ');a.querySelector('.srt').textContent=[D.n1,D.n2].filter(Boolean).join(' & ');
  a.querySelector('.sgl').onclick=()=>a.classList.add('buka');document.body.appendChild(a);
  const miring=ev=>{const c=ev.target.closest&&ev.target.closest('.ev,.card,.tile');if(!c)return;const b=c.getBoundingClientRect();c.style.transform=`perspective(700px) rotateY(${((ev.clientX-b.left)/b.width-.5)*10}deg) rotateX(${(.5-(ev.clientY-b.top)/b.height)*10}deg)`};
@@ -197,7 +197,7 @@ function eks(D,id){const [,,b2,,,m,l,buka,huruf,sudut]=EKS[id],P='html[data-th] 
  .awal.buka>.tirai{transform:translateY(-102%)}.awal.buka>.lingkar{clip-path:circle(0)}`;document.body.appendChild(e);
  const mt=document.createElement('div');mt.className='motif';document.body.appendChild(mt);
  const a=document.createElement('div');a.className='awal';a.innerHTML=`<i class="${buka}"></i>`+(buka==='gerbang'?'<i class="gerbang"></i>':'')+'<div class="isi"><div class="lb2"></div><b></b><span></span><button class="btn">Masuk</button></div>';
- a.querySelector('b').textContent=[D.n1,D.n2].filter(Boolean).join(' & ');a.querySelector('span').textContent='Kepada Yth. '+(new URLSearchParams(location.search).get('to')||'Tamu undangan');
+ a.querySelector('b').textContent=[D.n1,D.n2].filter(Boolean).join(' & ');a.querySelector('span').textContent='Kepada Yth. '+(new URLSearchParams(window.QS||location.search).get('to')||'Tamu undangan');
  a.querySelector('button').onclick=()=>a.classList.add('buka');document.body.appendChild(a)}
 // halaman tamu
 window.pakaiTema=D=>{const g=D.gaya;if(!g)return;const L=D.lux=D.lux||{};if(!L.bg)L.bg=g.cover;if(!L.orn)L.orn=g.orn;window.GULIR=+g.cepat||2;const e=document.createElement('style');e.textContent=css(g);document.body.appendChild(e);pasangOrn(g.orns);if(g.skin==='ratu')ratu();if(g.skin==='sultan')sultan(D);if(EKS[g.skin])eks(D,g.skin)};
