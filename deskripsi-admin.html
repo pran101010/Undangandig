@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin Deskripsi</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 system-ui,sans-serif;max-width:520px;margin:auto;padding:16px}
+input,textarea,select,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;border-radius:8px;border:1px solid #8888}
+button{cursor:pointer;width:auto;margin-right:6px}
+.main{background:#1f5c4a;color:#fff;width:100%}
+fieldset{border-radius:12px;margin:0 0 14px}
+img{max-width:100%;max-height:120px;display:block;border-radius:8px}
+[hidden]{display:none}
+</style></head><body>
+<h2>Admin Deskripsi</h2>
+<div id="login"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="main" id="masuk">Masuk</button></div>
+<div id="app" hidden><div id="form"></div>
+<button id="add">+ Tambah kotak</button><button class="main" id="save">Simpan</button>
+<p><a href="deskripsi.html" target="_blank">Lihat halaman</a></p></div>
+<p id="msg" role="status"></p>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="config.js"></script><script src="fb.js"></script>
+<script>
+const $=i=>document.getElementById(i),say=t=>$("msg").textContent=t;
+const ref=()=>FB.db.collection("situs").doc("deskripsi");
+let D;
+const DEF={t:"Pran\nProject",i:"Undangan yang berkesan dan sepatu yang pas untuk melangkah.",bg:"",f:"pranproject.my.id",box:[
+{h:"Undangan digital",p:"Satu link berisi cerita Anda, lengkap dengan nama tamu dan konfirmasi kehadiran.",b:"Pesan undangan",u:"",c:"u",img:""},
+{h:"PorosKaki",p:"Pilihan sepatu untuk menemani langkah harian Anda.",b:"Lihat koleksi sepatu",u:"https://poroskaki.pranproject.my.id",c:"p",img:""}]};
+function make(tag,props){return Object.assign(document.createElement(tag),props||{})}
+function field(par,label,o,k,tag="input"){
+  const i=make(tag,{value:o[k]||""});i.oninput=()=>o[k]=i.value;
+  par.append(make("label",{textContent:label}),i);return i}
+function photo(par,label,o,k){
+  const f=make("input",{type:"file",accept:"image/*"});
+  f.onchange=async()=>{if(!f.files[0])return;say("Mengunggah foto…");$("save").disabled=true;
+    try{const c=CONFIG.cloudinary,fd=new FormData();fd.append("file",f.files[0]);fd.append("upload_preset",c.uploadPreset);
+      const j=await(await fetch(`https://api.cloudinary.com/v1_1/${c.cloudName}/image/upload`,{method:"POST",body:fd})).json();
+      if(!j.secure_url)throw 0;
+      o[k]=j.secure_url.replace("/upload/","/upload/c_limit,w_1400,q_auto,f_auto/");draw();say("Foto siap. Tekan Simpan.")}
+    catch(e){say("Upload gagal, coba lagi.")}
+    $("save").disabled=false};
+  par.append(make("label",{textContent:label}),f);
+  if(o[k])par.append(make("img",{src:o[k],alt:""}),make("button",{textContent:"Hapus foto",onclick:()=>{o[k]="";draw()}}))}
+function draw(){
+  const F=$("form");F.replaceChildren();
+  photo(F,"Logo dari galeri",D,"logo");
+  field(F,"Judul",D,"t","textarea");field(F,"Kalimat pembuka",D,"i","textarea");
+  photo(F,"Background dari galeri",D,"bg");field(F,"Teks bawah",D,"f");
+  D.box.forEach((x,n)=>{
+    const s=make("fieldset");s.append(make("legend",{textContent:"Kotak "+(n+1)}));
+    field(s,"Judul",x,"h");field(s,"Isi",x,"p","textarea");field(s,"Tulisan tombol",x,"b");
+    field(s,"Link tombol (https://… atau https://wa.me/628…)",x,"u");
+    const c=make("select");[["u","Oranye"],["p","Kuning"],["t","Hijau"],["l","Ungu"]].forEach(([v,t])=>c.add(new Option(t,v)));
+    c.value=x.c;c.onchange=()=>x.c=c.value;s.append(make("label",{textContent:"Warna"}),c);
+    photo(s,"Foto kotak dari galeri",x,"img");
+    s.append(make("button",{textContent:"Naikkan",disabled:!n,onclick:()=>{D.box.splice(n-1,2,x,D.box[n-1]);draw()}}),
+      make("button",{textContent:"Hapus kotak",onclick:()=>{if(s.dataset.ok){D.box.splice(n,1);draw()}else{s.dataset.ok=1;say("Tekan Hapus kotak sekali lagi.")}}}));
+    F.append(s)})}
+$("masuk").onclick=()=>FB.auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(()=>say("Email atau password salah."));
+$("add").onclick=()=>{D.box.push({h:"Judul baru",p:"",b:"",u:"",c:"t",img:""});draw()};
+$("save").onclick=()=>{say("Menyimpan…");ref().set({j:JSON.stringify(D)}).then(()=>say("Tersimpan."),e=>say(e.code==="permission-denied"?"Ditolak. Login pakai email admin dan pastikan rules situs/deskripsi sudah di-Publish.":"Gagal menyimpan."))};
+FB.auth.onAuthStateChanged(async u=>{$("login").hidden=!!u;$("app").hidden=!u;if(!u)return;
+  try{const z=(await ref().get({source:"server"})).data();D=z?JSON.parse(z.j):structuredClone(DEF);draw()}
+  catch(e){say("Gagal memuat. Cek rules Firestore, lalu muat ulang.");D=null;$("app").querySelectorAll("button").forEach(b=>b.disabled=true)}});
+</script></body></html>

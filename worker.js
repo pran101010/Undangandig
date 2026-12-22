@@ -1,7 +1,7 @@
 import { onRequest } from "./functions/index-tamu.js";
 
 const ROOT = "pranproject.my.id";
-const BUKAN_ACARA = ["www", "toko", "admin"]; // subdomain yang bukan nama acara
+const BUKAN_ACARA = ["www", "toko", "admin", "poroskaki", "dashboardpran"]; // subdomain yang bukan nama acara
 
 // pras-febi.pranproject.my.id/Wido -> undangan "pras-febi" untuk tamu "Wido"
 async function subUndangan(request, env, url, slug) {
@@ -46,7 +46,8 @@ export default {
       const q = url.searchParams;
       url.pathname = !q.has("k") && (q.has("u") || q.has("d")) ? "/index-tamu.html" : "/index-pemilik.html";
     }
-    if (asli === "/") url.pathname = "/index.html";
+    // Domain utama = halaman deskripsi; admin (dan alamat lain) = panel master
+    if (asli === "/") url.pathname = url.hostname === ROOT || url.hostname === "www." + ROOT ? "/deskripsi.html" : "/index.html";
     if (asli === "/index-tamu") url.pathname = "/index-tamu.html";
     const req = url.pathname === asli ? request : new Request(url, request);
     const next = () => env.ASSETS.fetch(req);
