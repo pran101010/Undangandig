@@ -199,6 +199,7 @@ h1 i{-webkit-text-fill-color:var(--mut)}
 <section class="sec hide" id="srd"><h2 class="rev">Rundown acara</h2><div id="rdl"></div></section>
 <section class="sec hide" id="sd"><div class="card rev"><h2>Dress code</h2><p id="dt" style="margin:0"></p></div></section>
 <section class="sec"><h2 class="rev" data-k="hg">Galeri</h2><div class="gal rev" id="gl"></div><p class="mut" id="gn"></p></section>
+<section class="sec hide" id="svd"><h2 class="rev" id="vdh">Video</h2><div class="card rev" style="padding:12px"><video id="vdi" playsinline controls preload="none" style="width:100%;border-radius:14px;display:block;background:#000"></video></div></section>
 <section class="sec hide" id="tgs"><div class="card rev"><h2>Galeri tamu</h2><p>Bagikan momen di acara. Setiap tamu dapat mengunggah 1 foto.</p>
 <div id="tgx"><label for="tgn">Nama</label><input id="tgn" autocomplete="name"><input type="file" id="tgf" accept="image/*" hidden>
 <img id="tgv" class="hide" alt="Pratinjau foto">
@@ -278,7 +279,14 @@ html[data-th=carrara] .gb i{background:url("data:image/svg+xml,%3Csvg xmlns='htt
 @keyframes putar{from{transform:perspective(600px) rotateX(18deg) rotateY(0)}to{transform:perspective(600px) rotateX(18deg) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.hs,.ring{animation:none}}
 </style><script>
-function fx(D){
+function dividers(D){const P=D.pb||{};if(!P.t)return;const bd=document.body,SV={
+rumbai:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='48' viewBox='0 0 80 48'><path d='M0 0H80V10Q70 24 60 10Q50 24 40 10Q30 24 20 10Q10 24 0 10Z'/><path d='M10 16V37M30 16V37M50 16V37M70 16V37' stroke='#000' stroke-width='1.6' fill='none'/><circle cx='10' cy='41' r='3'/><circle cx='30' cy='41' r='3'/><circle cx='50' cy='41' r='3'/><circle cx='70' cy='41' r='3'/></svg>",
+gelombang:"<svg xmlns='http://www.w3.org/2000/svg' width='60' height='24' viewBox='0 0 60 24'><path d='M0 12Q15 -2 30 12T60 12' fill='none' stroke='#000' stroke-width='3'/><circle cx='15' cy='20' r='2'/><circle cx='45' cy='4' r='2'/></svg>",
+sulur:"<svg xmlns='http://www.w3.org/2000/svg' width='90' height='40' viewBox='0 0 90 40'><path d='M0 20Q22 4 45 20T90 20' fill='none' stroke='#000' stroke-width='2'/><path d='M22 12c-2-8 4-11 8-9 1 6-2 10-8 9zM68 28c2 8-4 11-8 9-1-6 2-10 8-9zM45 20c-3-9 3-14 9-12 0 7-4 12-9 12zM45 20c3 9-3 14-9 12 0-7 4-12 9-12z'/></svg>",
+berlian:"<svg xmlns='http://www.w3.org/2000/svg' width='520' height='28' viewBox='0 0 520 28'><path d='M0 14H228M292 14H520' stroke='#000' stroke-width='1.5' fill='none'/><path d='M260 2 274 14 260 26 246 14Z'/><path d='M236 14l6-4 6 4-6 4zM284 14l-6-4-6 4 6 4z'/></svg>"};
+ if(P.t==='gambar'){if(!/^https:\/\/[^\s"')]+$/.test(P.img||''))return;bd.style.setProperty('--dvi','url("'+P.img+'")')}else{if(!SV[P.t])return;bd.style.setProperty('--dvm','url("data:image/svg+xml,'+encodeURIComponent(SV[P.t])+'")')}
+ bd.dataset.dv=P.t;bd.dataset.dvs=P.h||'sedang'}
+function fx(D){dividers(D);
 const M={gunungan:'<path d="M50 4C62 34 92 56 90 92c-2 20-20 26-34 26v18H44v-18C30 118 12 112 10 92 8 56 38 34 50 4Zm0 30c-6 16-24 34-24 54 0 12 10 20 24 20s24-8 24-20c0-20-18-38-24-54Zm-3 24h6v46h-6ZM34 76l16 12 16-12v8L50 96 34 84Z" fill-rule="evenodd"/>',
 daun:'<path d="M48 140C46 90 50 50 70 8c6 30 0 46-12 60 16-6 28-4 38 4-14 14-30 14-42 8 12 8 18 20 18 34-14-4-22-12-20-28ZM48 100C24 98 10 84 4 62c22-2 38 10 44 30Z"/>',
 bunga:'<path d="M47 140V70h6v70Z"/><g transform="translate(50 45)"><ellipse ry="18" cy="-22" rx="12"/><ellipse ry="18" cy="-22" rx="12" transform="rotate(72)"/><ellipse ry="18" cy="-22" rx="12" transform="rotate(144)"/><ellipse ry="18" cy="-22" rx="12" transform="rotate(216)"/><ellipse ry="18" cy="-22" rx="12" transform="rotate(288)"/><circle r="9"/></g><path d="M50 110c-20 2-32-8-36-22 20-2 32 6 36 22Z"/>',
@@ -291,8 +299,10 @@ const[m,l]=T[D.tema]||T.sage;document.body.classList.add('l-'+l);
 if(D.hias!==false){const cu=D.lux&&/^https:\/\/[^\s"'<>]+$/.test(D.lux.orn||'')?'<img src="'+D.lux.orn+'" alt="" loading="lazy">':'<svg viewBox="0 0 100 140" fill="currentColor">'+M[m]+'</svg>';
  const E={dino:'🦕',angkasa:'🚀',unicorn:'🦄',samudra:'🐠',sakura:'🌸'}[D.tema];
  const isi=E&&cu[1]!=='i'?'<span class="em">'+E+'</span>':cu;
- if(HP.includes('samping')&&!EX){if(D.lux)D.lux={...D.lux,orn:''};
-  ['ki','ka'].forEach(c=>{const d=document.createElement('div');d.className='hs '+c;d.setAttribute('aria-hidden','true');d.innerHTML=isi;document.body.appendChild(d)})}
+ const H=D.hi||{},bd=document.body;bd.dataset.hm=H.g||'goyang';bd.dataset.hs=H.m||'diam';bd.dataset.ht=H.t||'bawah';bd.style.setProperty('--hv',{pelan:'8s',cepat:'2.5s'}[H.c]||'5s');bd.style.setProperty('--hsz',{kecil:.7,besar:1.5}[H.u]||1);
+ const intipHal=()=>{const hs=[...document.querySelectorAll('.hs')];let last=null;const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.target!==last){last=e.target;hs.forEach(h=>{h.classList.remove('go');void h.offsetWidth;h.classList.add('go')})}}),{rootMargin:'-45% 0px -45% 0px'});const w=()=>document.querySelectorAll('.cover,.sec').forEach(x=>{if(!x.dataset.w){x.dataset.w='1';io2.observe(x)}});w();[800,2500].forEach(t=>setTimeout(w,t))};
+ if(HP.includes('samping')){if(D.lux)D.lux={...D.lux,orn:''};
+  ['ki','ka'].forEach(c=>{const d=document.createElement('div');d.className='hs '+c;d.setAttribute('aria-hidden','true');d.innerHTML=isi;document.body.appendChild(d)});if(H.m==='halaman')intipHal()}
  const HT={sampul:()=>[G('cover')],pembuka:()=>[G('isi')],mempelai:()=>q('#mp .card'),kisah:()=>q('#cs .card'),akad:()=>q('#acr .ev:first-child'),resepsi:()=>q('#acr .ev:not(:first-child)'),rundown:()=>q('#rdl .card'),dress:()=>q('#sd .card'),rsvp:()=>[G('rn')&&G('rn').closest('.card')],amplop:()=>[G('ah')&&G('ah').closest('.card')],kado:()=>q('#sk .card'),live:()=>q('#sl .card'),penutup:()=>[G('penutup')&&G('penutup').closest('section')],kotak:()=>q('.card,.ev')};
  window.targetDekor=k=>(HT[k]?HT[k]():[]).filter(Boolean);
  const dp=HP.filter(k=>k!=='samping'&&HT[k]),co={diag:['tl','br'],four:['tl','tr','bl','br'],top:['tl','tr'],tl:['tl']}[D.hs]||['tl','br'];
@@ -335,8 +345,7 @@ const opt=(u,w)=>{u=String(u||'');return /res\.cloudinary\.com\/[^/]+\/image\/up
 const mus=u=>/res\.cloudinary\.com\/[^/]+\/video\/upload\/(?![a-z]{1,3}_[^/]*\/)/.test(u||'')?u.replace('/upload/','/upload/br_128k/'):u;
 fx(D);
 if(D.lux&&ok(D.lux.bg)){const c=$('cover');c.style.backgroundImage='linear-gradient(color-mix(in srgb,var(--bg) 35%,transparent),color-mix(in srgb,var(--bg) 35%,transparent)),url("'+opt(D.lux.bg,1200)+'")';c.style.backgroundSize='cover';c.style.backgroundPosition='center'}
-if(D.lux&&ok(D.lux.orn)){['tl','br'].forEach(p=>$('cover').insertAdjacentHTML('afterbegin','<img class="orn '+p+'" src="'+esc(opt(D.lux.orn,700))+'" alt="">'))}
-if(D.lux&&ok(D.lux.pola))document.body.style.backgroundImage='url("'+opt(D.lux.pola,500)+'")';
+if(D.lux&&ok(D.lux.orn)&&!(Array.isArray(D.hp)&&D.hp.length)){['tl','br'].forEach(p=>$('cover').insertAdjacentHTML('afterbegin','<img class="orn '+p+'" src="'+esc(opt(D.lux.orn,700))+'" alt="">'))}
 if(ok(D.vid)&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){const c=$('cover'),cl=/res\.cloudinary\.com\/[^/]+\/video\/upload\/(?![a-z]{1,3}_[^/]*\/)/.test(D.vid),src=cl?D.vid.replace('/upload/','/upload/f_mp4,vc_h264,q_auto:eco,w_720/'):D.vid,poster=cl?D.vid.replace('/upload/','/upload/so_0,f_jpg,w_600/').replace(/\.[A-Za-z0-9]+$/,'.jpg'):'';
  const v=document.createElement('video');v.id='vid';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='metadata';if(poster)v.poster=poster;v.src=src;v.onerror=()=>{if(v.src!==D.vid){v.onerror=()=>v.remove();v.src=D.vid}else v.remove()};
  c.insertAdjacentElement('afterbegin',v);c.classList.add('hasv');v.play().catch(()=>{});new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()}).observe(c)}
@@ -358,6 +367,16 @@ const acr=()=>{$('acr').innerHTML=D.acara.map((a,i)=>'<div class="ev rev"><div c
 const fs=(D.foto||[]).filter(ok).slice(0,12);
 $('gl').innerHTML=fs.map((f,i)=>'<div class="tile" style="transition-delay:'+i*70+'ms"><img src="'+esc(opt(f,500))+'" alt="Foto '+(i+1)+'" loading="lazy" decoding="async"></div>').join('');
 if(!fs.length)$('gl').closest('section').classList.add('hide');
+if(D.vi&&D.vi.on&&ok(D.vi.src)){const v=$('vdi'),cl=/res\.cloudinary\.com\/[^/]+\/video\/upload\/(?![a-z]{1,3}_[^/]*\/)/.test(D.vi.src);
+ $('vdh').textContent=D.vi.jd||'Video';$('svd').classList.remove('hide');
+ v.src=cl?D.vi.src.replace('/upload/','/upload/f_mp4,vc_h264,q_auto,w_960/'):D.vi.src;
+ if(cl)v.poster=D.vi.src.replace('/upload/','/upload/so_0,f_jpg,w_720/').replace(/\.[A-Za-z0-9]+$/,'.jpg');
+ v.onerror=()=>{if(v.src!==D.vi.src)v.src=D.vi.src};
+ const lanjut=()=>{if(au&&!muted&&!(!v.paused&&!v.muted))au.play().catch(()=>{})};
+ v.addEventListener('play',()=>{if(!v.muted&&au)au.pause()});
+ v.addEventListener('volumechange',()=>{if(!v.paused&&!v.muted){if(au)au.pause()}else lanjut()});
+ ['pause','ended'].forEach(e=>v.addEventListener(e,lanjut));
+ if(D.vi.auto&&!matchMedia('(prefers-reduced-motion:reduce)').matches){v.muted=true;v.loop=true;v.preload='metadata';new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:.4}).observe(v)}}
 $('gl').onclick=e=>{if(e.target.tagName==='IMG'){$('lb').firstChild.src=e.target.src;$('lb').classList.remove('hide')}};$('lb').onclick=()=>$('lb').classList.add('hide');
 {const K=D.kredit||{},n='Dibuat oleh '+(K.n||'Pran Project');$('kredit').innerHTML=/^https?:\/\/[^\s"']+$/.test(K.u||'')?'<a href="'+esc(K.u)+'" target="_blank" rel="noopener" style="color:inherit">'+esc(n)+'</a>':esc(n)}
 const lg=(k,t)=>ok((D.logo||{})[k])?'<img src="'+esc(opt(D.logo[k],100))+'" alt="'+t+'" style="width:30px;height:30px;object-fit:contain;display:block">':t;
@@ -485,5 +504,40 @@ ver(D.versi);
 html body #cd{width:100%!important;max-width:420px;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;justify-items:stretch;text-align:center!important;position:relative;left:auto;right:auto;z-index:3;opacity:1!important;visibility:visible!important}
 html body #cd>div{min-width:0;text-align:center}
 html body #cd>.card{grid-column:1/-1}
+</style>
+<style id="hias">
+body{--hv:5s;--hsz:1}
+.hs{width:calc(min(30vw,150px)*var(--hsz));animation:none}
+.hd{animation:none}
+.hs>*,.hd>*{animation:var(--hmn,none) var(--hv) ease-in-out infinite alternate;transform-origin:50% 100%}
+body[data-hm=goyang]{--hmn:hm-goyang}body[data-hm=melayang]{--hmn:hm-melayang}body[data-hm=datar]{--hmn:hm-datar}body[data-hm=denyut]{--hmn:hm-denyut}body[data-hm=kedip]{--hmn:hm-kedip}body[data-hm=ayun]{--hmn:hm-ayun}
+body[data-hm=putar] .hs>*,body[data-hm=putar] .hd>*{animation:hm-putar calc(var(--hv)*3) linear infinite;transform-origin:50% 50%}
+body[data-hm=ayun] .hs>*,body[data-hm=ayun] .hd>*{transform-origin:50% 0}
+body[data-hm=diam] .hs>*,body[data-hm=diam] .hd>*{animation:none}
+@keyframes hm-goyang{from{rotate:-6deg}to{rotate:6deg}}
+@keyframes hm-melayang{from{translate:0 0}to{translate:0 -14px}}
+@keyframes hm-datar{from{translate:-10px 0}to{translate:10px 0}}
+@keyframes hm-denyut{from{scale:1}to{scale:1.18}}
+@keyframes hm-kedip{from{opacity:1}to{opacity:.25}}
+@keyframes hm-ayun{from{rotate:-14deg}to{rotate:14deg}}
+@keyframes hm-putar{to{rotate:360deg}}
+body[data-ht=tengah] .hs{bottom:auto;top:calc(50% - 90px)}
+body[data-ht=atas] .hs{bottom:auto;top:72px}
+body[data-hs=intip] .hs.ki{animation:intipL calc(var(--hv)*3) ease-in-out infinite}
+body[data-hs=intip] .hs.ka{animation:intipR calc(var(--hv)*3) ease-in-out -1.5s infinite}
+@keyframes intipL{0%,100%{translate:-105% 0}30%,70%{translate:0 0}}
+@keyframes intipR{0%,100%{translate:105% 0}30%,70%{translate:0 0}}
+body[data-hs=halaman] .hs.ki{translate:-115% 0}body[data-hs=halaman] .hs.ka{translate:115% 0}
+body[data-hs=halaman] .hs.go.ki{animation:masukL 5s ease-in-out both}
+body[data-hs=halaman] .hs.go.ka{animation:masukR 5s ease-in-out both}
+@keyframes masukL{0%,100%{translate:-115% 0}16%,80%{translate:0 0}}
+@keyframes masukR{0%,100%{translate:115% 0}16%,80%{translate:0 0}}
+@media(prefers-reduced-motion:reduce){.hs,.hs>*,.hd>*{animation:none!important}body[data-hs] .hs{translate:none!important}}
+body[data-dvs=kecil]{--dvh:28px}body[data-dvs=sedang]{--dvh:48px}body[data-dvs=besar]{--dvh:76px}
+body[data-dv] .sec:not(.hide){position:relative}
+body[data-dv] .sec:not(.hide)::before{content:"";display:block;position:absolute;left:50%;top:0;width:100vw;height:var(--dvh,48px);margin:0;translate:-50% -50%;background:var(--ac);opacity:.85;pointer-events:none;z-index:1;-webkit-mask:var(--dvm) repeat-x center/auto 100%;mask:var(--dvm) repeat-x center/auto 100%}
+body[data-dv=rumbai] .sec:not(.hide)::before{top:-1px;translate:-50% 0}
+body[data-dv=berlian] .sec:not(.hide)::before{width:min(88vw,520px);height:auto;aspect-ratio:520/28;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+body[data-dv=gambar] .sec:not(.hide)::before{background:var(--dvi) repeat-x center/auto 100%;-webkit-mask:none;mask:none;opacity:1}
 </style>
 </body></html>

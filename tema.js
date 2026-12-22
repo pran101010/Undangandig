@@ -11,7 +11,7 @@ const O={
  muncul:['Gerak saat digulir',{'':'Naik',zoom:'Zoom',kiri:'Dari kiri',pudar:'Pudar',diam:'Tanpa gerak'}],
  gulir:['Cara gulir',{'':'Bebas',snap:'Per bagian'}],
  cepat:['Kecepatan gulir otomatis',{'':'Normal',1:'Pelan',4:'Cepat'}],
- bawaan:['Ornamen bawaan tema',{'':'Tampilkan',off:'Sembunyikan'}],
+ bawaan:['Hiasan pojok sampul bawaan tema',{'':'Tampilkan',off:'Sembunyikan'}],
  hujan:['Efek jatuh',{'':'Sesuai tema',off:'Mati','🌸':'Bunga','❄':'Salju','❤':'Hati','✦':'Bintang'}]};
 const TLAB={'':'Sampul saja',semua:'Semua halaman (layar penuh)',kotak:'Semua kotak',pembuka:'Bagian pembuka',mempelai:'Kotak Mempelai',akad:'Kotak Akad',resepsi:'Kotak Resepsi dan acara lain',kisah:'Kotak Kisah cinta',rundown:'Kotak Rundown',dress:'Kotak Dress code',rsvp:'Kotak Konfirmasi hadir',amplop:'Kotak Amplop digital',penutup:'Bagian penutup'};
 const IMG={cover:'Background sampul',hal:'Background halaman',orn:'Hiasan PNG pojok'};
@@ -39,7 +39,7 @@ function css(g){let s='',v='';
  if(g.muncul==='diam')s+='.rev{opacity:1!important;transform:none!important;transition:none!important}';
  if(g.gulir==='snap')s+='html{scroll-snap-type:y proximity}.cover,.sec{scroll-snap-align:start}';
  if(url(g.hal))s+=`body{background:url("${g.hal}") center/cover fixed!important}`;
- if(g.bawaan==='off')s+='.orn.cn,.hs,.hd{display:none!important}';
+ if(g.bawaan==='off')s+='.orn.cn{display:none!important}';
  if(g.hujan==='off')s+='.pts{display:none}';else if(g.hujan&&O.hujan[1][g.hujan])s+=`.pts b::before{content:"${g.hujan}"!important}`;
  return s}
 const svg=p=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${p}</svg>`)}")`;
@@ -209,7 +209,7 @@ const daftar=()=>{asli();Object.assign(TH,ORI);Object.keys(TH).filter(k=>k.start
 window.temaMuat=async()=>{try{if(FB.cloud){const d=await ref().get();T=d.exists?d.data().list||[]:[]}else T=JSON.parse(localStorage.getItem('tema-kustom')||'[]')}catch(e){toast('Gagal memuat tema')}daftar()};
 const simpan=async L=>{if(FB.cloud)await ref().set({list:L});else localStorage.setItem('tema-kustom',JSON.stringify(L));T=L;daftar()};
 const INFO={nama:'Nama di daftar tema. Maks. 25 huruf.',base:'Tema awal yang akan diubah.',bg:'Warna dasar halaman.',ink:'Warna semua teks. Pilih yang kontras dengan latar.',ac:'Warna tombol, garis, dan angka hiasan.',on:'Warna huruf di dalam tombol.',
-fj:'Dipakai pada nama dan judul bagian.',fi:'Dipakai pada paragraf dan keterangan.',uj:'Besar judul.',ui:'Besar paragraf.',jam:'Kotak hari, jam, menit, detik.',acara:'Kotak di bagian Waktu dan tempat.',amplop:'Kartu rekening di Amplop digital.',galeri:'Susunan foto di Galeri.',tombol:'Berlaku untuk semua tombol.',muncul:'Gerak tiap bagian saat tamu menggulir.',gulir:'Bebas, atau berhenti di tiap bagian.',cepat:'Kecepatan saat gulir otomatis.',bawaan:'Hiasan asli dari tema dasar.',
+fj:'Dipakai pada nama dan judul bagian.',fi:'Dipakai pada paragraf dan keterangan.',uj:'Besar judul.',ui:'Besar paragraf.',jam:'Kotak hari, jam, menit, detik.',acara:'Kotak di bagian Waktu dan tempat.',amplop:'Kartu rekening di Amplop digital.',galeri:'Susunan foto di Galeri.',tombol:'Berlaku untuk semua tombol.',muncul:'Gerak tiap bagian saat tamu menggulir.',gulir:'Bebas, atau berhenti di tiap bagian.',cepat:'Kecepatan saat gulir otomatis.',bawaan:'Hiasan pojok sampul asli tema dasar. Ornamen bergerak diatur di menu Ornamen pada form undangan.',
 cover:'Latar halaman sampul. Ukuran 1080×1920 px.',hal:'Latar isi undangan. Ukuran 1080×1920 px.',orn:'Hiasan di pojok. PNG transparan 600×600 px.'};
 const INFO_O={j:'Gambar hiasan yang dipakai.',src:'PNG transparan, sekitar 600×600 px.',p:'Letak hiasan di layar.',s:'Geser kanan untuk memperbesar.',x:'Geser mendatar.',y:'Geser tegak.',r:'Kemiringan.',f:'Mencerminkan gambar.',t:'Bagian undangan tempat hiasan muncul.',g:'Animasi hiasan.',d:'Makin besar, makin lambat.',k:'Seberapa jauh bergerak.'};
 const beri=(el,t)=>{if(el&&t)el.insertAdjacentHTML('beforebegin','<small class="mut" style="display:block">'+t+'</small>')};
@@ -252,6 +252,6 @@ window.temaEditor=()=>{
   if(a==='tHapus'&&id){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Yakin?';return}
    try{await simpan(T.filter(t=>t.id!==id));if(!ORI[id])theme='putih';id='';themes();pv();ed.classList.add('hide')}catch(x){toast('Gagal menghapus')}}};
  const F_ISI=x=>{const d={nama:'Budi & Sinta',tanggal:'2027-02-14',mulai:'10:00',tempat:'Gedung Melati',alamat:'Bandung',rekening:'BCA|1234567890|Budi Santoso'};
-  for(const k of [...Object.keys(d),'cover','galeri','foto1','foto2','musik','acara2']){const el=$('f_'+k);x[k]=(el&&el.value.trim())||d[k]||''}};
+  const fm=window.readForm?window.readForm():{};Object.keys(fm).forEach(k=>{if(k!=='tema'&&k!=='gaya')x[k]=fm[k]});for(const k of [...Object.keys(d),'cover','galeri','foto1','foto2','musik','acara2']){x[k]=x[k]||d[k]||''}};
  temaMuat()};
 })();
