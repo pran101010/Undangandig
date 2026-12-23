@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gambar Iklan Tema</title>
+<style>
+body{margin:0;padding:16px;font:16px system-ui;text-align:center}
+input,select,button{font:inherit;padding:12px;margin:4px 0;width:100%;max-width:420px;box-sizing:border-box}
+#hasil{max-width:100%;width:420px;border:1px solid #ccc;margin-top:12px}
+iframe{position:fixed;left:-9999px;top:0;width:390px;height:780px;border:0}
+</style>
+</head>
+<body>
+<h2>Gambar Iklan Tema</h2>
+<input id="slug" placeholder="Slug undangan, misal: pras-febi">
+<select id="tema"></select>
+<button id="buat">Buat gambar</button>
+<button id="png" disabled>Unduh PNG</button>
+<button id="jpg" disabled>Unduh JPG</button>
+<p id="info"></p>
+<canvas id="hasil" width="1200" height="1200"></canvas>
+<iframe id="f" title="Halaman undangan"></iframe>
+<script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.6/dist/index.js"></script>
+<script>
+const K=["beludru", "carrara", "putih", "sage", "malam", "langit", "mawar", "zaitun", "lavender", "senja", "bunga", "vintage", "jawa", "pesta", "bali", "minang", "laut", "film", "aesthetic", "galaksi", "retro", "kristal", "dino", "angkasa", "unicorn", "samudra", "istana", "marmer", "lentera", "berlian", "aurora", "sakura"],$=id=>document.getElementById(id),tunggu=ms=>new Promise(r=>setTimeout(r,ms));
+K.forEach((k,i)=>$('tema').add(new Option((i+1)+'. '+k[0].toUpperCase()+k.slice(1),k)));
+$('slug').value=new URLSearchParams(location.search).get('u')||'';
+$('buat').onclick=async()=>{
+ const u=$('slug').value.trim(),t=$('tema').value;
+ if(!u){$('info').textContent='Isi slug dulu.';return}
+ $('buat').disabled=$('png').disabled=$('jpg').disabled=true;$('info').textContent='Memuat tema...';
+ try{
+  const f=$('f');
+  await new Promise(r=>{f.onload=r;f.src='index-tamu.html?u='+encodeURIComponent(u)+'&tema='+t+'&to=Nama+Tamu'});
+  await tunggu(4000);
+  const d=f.contentDocument,s=d.createElement('style');
+  s.textContent='.gb,.segel{display:none!important}*{animation:none!important;transition:none!important}';
+  d.head.appendChild(s);await d.fonts.ready;await tunggu(500);
+  const el=d.getElementById('cover');
+  const foto=await modernScreenshot.domToCanvas(el,{width:390,height:780,scale:2,backgroundColor:f.contentWindow.getComputedStyle(d.body).backgroundColor});
+  const c=$('hasil'),g=c.getContext('2d');
+  g.fillStyle='#1f3d33';g.fillRect(0,0,1200,1200);
+  g.fillStyle='#f7efdd';g.textAlign='center';g.font='bold 52px serif';g.fillText('Undangan Digital',600,80);
+  g.fillStyle='#111';g.fillRect(343,118,514,994);
+  g.drawImage(foto,355,130,490,970);
+  g.fillStyle='#d9b56a';g.font='bold 40px sans-serif';g.fillText('Tema '+$('tema').selectedOptions[0].text,600,1170);
+  $('png').disabled=$('jpg').disabled=false;$('info').textContent='Selesai.';
+ }catch(e){$('info').textContent='Gagal: '+e.message}
+ $('buat').disabled=false;
+};
+const unduh=(tipe,ext)=>$('hasil').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='iklan-'+$('tema').value+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},tipe,.92);
+$('png').onclick=()=>unduh('image/png','png');
+$('jpg').onclick=()=>unduh('image/jpeg','jpg');
+</script>
+</body>
+</html>
