@@ -34,7 +34,9 @@ $('slug').value=new URLSearchParams(location.search).get('u')||'';
   for(let i=0;i<40;i++){w=$('m').contentWindow;if(w.FB&&w.FB.auth&&w.FB.auth.currentUser&&w.temaMuat)break;await tunggu(500)}
   if(!(w.FB&&w.FB.auth&&w.FB.auth.currentUser))throw new Error('Masuk dulu di web master (browser yang sama), lalu muat ulang halaman ini.');
   await w.temaMuat();
-  const M=(await w.FB.db.collection('setting').doc('temamenu').get()).data()||{},TH=w.eval('TH');
+  let M={};
+  try{M=(await w.FB.db.collection('setting').doc('temamenu').get()).data()||{}}catch(e){$('info').textContent='Daftar tema dimuat, tapi pengaturan sembunyikan/ganti nama tidak bisa dibaca (izin ditolak).'}
+  const TH=w.eval('TH');
   L=Object.keys(TH).filter(k=>!(M.hide||[]).includes(k)).map(k=>({tema:k,nama:(M.nama||{})[k]||TH[k].n0||TH[k].n,gaya:TH[k].gaya||null}));
   $('tema').innerHTML='';
   L.forEach((t,i)=>$('tema').add(new Option((i+1)+'. '+t.nama,i)));
