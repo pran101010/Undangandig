@@ -58,6 +58,9 @@ $('buat').onclick=async()=>{
   const img=[...d.images];img.forEach(i=>i.loading='eager');
   await Promise.race([Promise.all(img.map(i=>i.decode().catch(()=>{}))),tunggu(10000)]);
   await Promise.race([d.fonts.ready,tunggu(5000)]);await tunggu(500);
+  // tema tertentu menyembunyikan isi sampai digulir; paksa tampil langsung di elemennya
+  d.querySelectorAll('.rev,.gal .tile').forEach(e=>{e.classList.add('in');for(const [k,v] of [['transition','none'],['animation','none'],['opacity','1'],['transform','none'],['translate','none'],['scale','none'],['filter','none'],['clip-path','none']])e.style.setProperty(k,v,'important')});
+  await tunggu(800);
   const bg=w.getComputedStyle(d.body).backgroundColor;
   const bagian=[...d.querySelectorAll('body>section,body>footer')].filter(e=>e.offsetHeight>20);
   if(!bagian.length)throw new Error('Halaman undangan tidak termuat. Cek slug.');
@@ -72,11 +75,19 @@ $('buat').onclick=async()=>{
    }catch(e){lewat++}
   }
   if(!hasil.length)throw new Error('Semua bagian gagal diambil di HP ini.');
+  // ornamen yang menempel di layar berada di luar bagian halaman: ambil terpisah
+  $('info').textContent='Mengambil ornamen...';
+  const orn=[...d.body.children].filter(e=>{const c=w.getComputedStyle(e);return c.position==='fixed'&&c.display!=='none'&&!e.matches('nav,button,a,iframe,video,#vid,#vtint,.gb,.segel,.awal,.hide')&&!e.querySelector('button,a,input')});
+  let lapis=null,ornGagal=false;
+  if(orn.length)try{
+   lapis=await Promise.race([modernScreenshot.domToCanvas(d.body,{width:390,height:780,scale:1.5,timeout:6000,style:{background:'transparent'},filter:n=>n===d.body||orn.some(o=>o.contains(n))}),tunggu(25000).then(()=>{throw new Error('lambat')})]);
+  }catch(e){ornGagal=true}
   const foto=d.createElement('canvas');
   foto.width=585;foto.height=Math.round(hasil.reduce((n,x)=>n+x.height*585/x.width,0));
   const fg=foto.getContext('2d');let y=0;
   fg.fillStyle=bg;fg.fillRect(0,0,foto.width,foto.height);
   for(const x of hasil){const t=x.height*585/x.width;fg.drawImage(x,0,y,585,t);y+=t}
+  if(lapis)for(let t=0;t<foto.height;t+=1170)fg.drawImage(lapis,0,t,585,1170);
   const sk=1.5,H=foto.height/sk;
   const c=$('hasil'),g=c.getContext('2d');
   if($('bentuk').value==='panjang'){c.width=foto.width;c.height=foto.height;g.drawImage(foto,0,0)}
@@ -86,7 +97,7 @@ $('buat').onclick=async()=>{
    for(let i=0;i<n;i++)g.drawImage(foto,0,i*h*sk,390*sk,h*sk,x0+i*(390*z+20),30,390*z,h*z);
    g.fillStyle='#d9b56a';g.textAlign='center';g.font='bold 64px sans-serif';g.fillText('Tema: '+t.nama,1000,1960);
   }
-  $('png').disabled=$('jpg').disabled=false;$('info').textContent=lewat?'Selesai, tapi '+lewat+' bagian dilewati.':'Selesai.';
+  $('png').disabled=$('jpg').disabled=false;$('info').textContent=(lewat?'Selesai, tapi '+lewat+' bagian dilewati.':'Selesai.')+(ornGagal?' Ornamen layar gagal diambil.':'');
  }catch(e){$('info').textContent='Gagal: '+e.message}
  $('buat').disabled=false;
 };
