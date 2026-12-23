@@ -49,7 +49,7 @@ $('buat').onclick=async()=>{
  $('buat').disabled=$('png').disabled=$('jpg').disabled=true;$('info').textContent='Memuat semua halaman...';
  try{
   const f=$('f');window.IKLAN=JSON.parse(JSON.stringify(t));
-  await new Promise(r=>{f.onload=r;f.src='index-tamu.html?u='+encodeURIComponent(u)+'&to=Nama+Tamu&n='+Date.now()});
+  await Promise.race([new Promise(r=>{f.onload=r;f.src='index-tamu.html?u='+encodeURIComponent(u)+'&to=Nama+Tamu&n='+Date.now()}),tunggu(15000)]);
   await tunggu(5000);
   const d=f.contentDocument,w=f.contentWindow,s=d.createElement('style');
   s.textContent='.gb,.segel,.awal{display:none!important}*{animation:none!important;transition:none!important}.rev,.gal .tile{opacity:1!important;transform:none!important}.cover{min-height:780px!important}.cover>h1,.cover>#tglc,.cover>.eyebrow{width:100%!important}.gcard{min-width:270px}';
@@ -57,9 +57,27 @@ $('buat').onclick=async()=>{
   d.querySelectorAll('body *').forEach(e=>{if(w.getComputedStyle(e).position==='fixed'&&(e.matches('nav,button,a')||e.querySelector('button,a')))e.style.display='none'});
   const img=[...d.images];img.forEach(i=>i.loading='eager');
   await Promise.race([Promise.all(img.map(i=>i.decode().catch(()=>{}))),tunggu(10000)]);
-  await d.fonts.ready;await tunggu(500);
-  const H=d.body.scrollHeight,sk=Math.min(2,Math.sqrt(12e6/(390*H)));
-  const foto=await modernScreenshot.domToCanvas(d.body,{width:390,height:H,scale:sk,backgroundColor:w.getComputedStyle(d.body).backgroundColor});
+  await Promise.race([d.fonts.ready,tunggu(5000)]);await tunggu(500);
+  const bg=w.getComputedStyle(d.body).backgroundColor;
+  const bagian=[...d.querySelectorAll('body>section,body>footer')].filter(e=>e.offsetHeight>20);
+  if(!bagian.length)throw new Error('Halaman undangan tidak termuat. Cek slug.');
+  const hasil=[];let lewat=0;
+  for(let i=0;i<bagian.length;i++){
+   $('info').textContent='Mengambil bagian '+(i+1)+' dari '+bagian.length+'...';
+   try{
+    const x=await Promise.race([
+     modernScreenshot.domToCanvas(bagian[i],{scale:1.5,backgroundColor:bg,timeout:6000,filter:n=>!['IFRAME','VIDEO','AUDIO','SCRIPT'].includes(n.nodeName)}),
+     tunggu(25000).then(()=>{throw new Error('lambat')})]);
+    hasil.push(x);
+   }catch(e){lewat++}
+  }
+  if(!hasil.length)throw new Error('Semua bagian gagal diambil di HP ini.');
+  const foto=d.createElement('canvas');
+  foto.width=585;foto.height=Math.round(hasil.reduce((n,x)=>n+x.height*585/x.width,0));
+  const fg=foto.getContext('2d');let y=0;
+  fg.fillStyle=bg;fg.fillRect(0,0,foto.width,foto.height);
+  for(const x of hasil){const t=x.height*585/x.width;fg.drawImage(x,0,y,585,t);y+=t}
+  const sk=1.5,H=foto.height/sk;
   const c=$('hasil'),g=c.getContext('2d');
   if($('bentuk').value==='panjang'){c.width=foto.width;c.height=foto.height;g.drawImage(foto,0,0)}
   else{
@@ -68,7 +86,7 @@ $('buat').onclick=async()=>{
    for(let i=0;i<n;i++)g.drawImage(foto,0,i*h*sk,390*sk,h*sk,x0+i*(390*z+20),30,390*z,h*z);
    g.fillStyle='#d9b56a';g.textAlign='center';g.font='bold 64px sans-serif';g.fillText('Tema: '+t.nama,1000,1960);
   }
-  $('png').disabled=$('jpg').disabled=false;$('info').textContent='Selesai.';
+  $('png').disabled=$('jpg').disabled=false;$('info').textContent=lewat?'Selesai, tapi '+lewat+' bagian dilewati.':'Selesai.';
  }catch(e){$('info').textContent='Gagal: '+e.message}
  $('buat').disabled=false;
 };
