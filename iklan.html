@@ -8,48 +8,69 @@
 body{margin:0;padding:16px;font:16px system-ui;text-align:center}
 input,select,button{font:inherit;padding:12px;margin:4px 0;width:100%;max-width:420px;box-sizing:border-box}
 #hasil{max-width:100%;width:420px;border:1px solid #ccc;margin-top:12px}
-iframe{position:fixed;left:-9999px;top:0;width:390px;height:780px;border:0}
+iframe{position:fixed;opacity:0;pointer-events:none;z-index:-1;left:-9999px;top:0;width:390px;height:780px;border:0}
 </style>
 </head>
 <body>
 <h2>Gambar Iklan Tema</h2>
 <input id="slug" placeholder="Slug undangan, misal: pras-febi">
-<select id="tema"></select>
-<button id="buat">Buat gambar</button>
+<select id="tema"><option>Memuat tema dari web master...</option></select>
+<select id="bentuk"><option value="kotak">Persegi (Shopee): semua halaman berjajar</option><option value="panjang">Panjang: halaman utuh</option></select>
+<button id="buat" disabled>Buat gambar</button>
 <button id="png" disabled>Unduh PNG</button>
 <button id="jpg" disabled>Unduh JPG</button>
 <p id="info"></p>
-<canvas id="hasil" width="1200" height="1200"></canvas>
+<canvas id="hasil" width="1" height="1"></canvas>
 <iframe id="f" title="Halaman undangan"></iframe>
+<iframe id="m" title="Web master" src="index.html"></iframe>
 <script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.6/dist/index.js"></script>
 <script>
-const K=["beludru", "carrara", "putih", "sage", "malam", "langit", "mawar", "zaitun", "lavender", "senja", "bunga", "vintage", "jawa", "pesta", "bali", "minang", "laut", "film", "aesthetic", "galaksi", "retro", "kristal", "dino", "angkasa", "unicorn", "samudra", "istana", "marmer", "lentera", "berlian", "aurora", "sakura"],$=id=>document.getElementById(id),tunggu=ms=>new Promise(r=>setTimeout(r,ms));
-K.forEach((k,i)=>$('tema').add(new Option((i+1)+'. '+k[0].toUpperCase()+k.slice(1),k)));
+const $=id=>document.getElementById(id),tunggu=ms=>new Promise(r=>setTimeout(r,ms));
+let L=[];
 $('slug').value=new URLSearchParams(location.search).get('u')||'';
-$('buat').onclick=async()=>{
- const u=$('slug').value.trim(),t=$('tema').value;
- if(!u){$('info').textContent='Isi slug dulu.';return}
- $('buat').disabled=$('png').disabled=$('jpg').disabled=true;$('info').textContent='Memuat tema...';
+(async()=>{
  try{
-  const f=$('f');
-  await new Promise(r=>{f.onload=r;f.src='index-tamu.html?u='+encodeURIComponent(u)+'&tema='+t+'&to=Nama+Tamu'});
-  await tunggu(4000);
-  const d=f.contentDocument,s=d.createElement('style');
-  s.textContent='.gb,.segel{display:none!important}*{animation:none!important;transition:none!important}';
-  d.head.appendChild(s);await d.fonts.ready;await tunggu(500);
-  const el=d.getElementById('cover');
-  const foto=await modernScreenshot.domToCanvas(el,{width:390,height:780,scale:2,backgroundColor:f.contentWindow.getComputedStyle(d.body).backgroundColor});
+  let w;
+  for(let i=0;i<40;i++){w=$('m').contentWindow;if(w.FB&&w.FB.auth&&w.FB.auth.currentUser&&w.temaMuat)break;await tunggu(500)}
+  if(!(w.FB&&w.FB.auth&&w.FB.auth.currentUser))throw new Error('Masuk dulu di web master (browser yang sama), lalu muat ulang halaman ini.');
+  await w.temaMuat();
+  const M=(await w.FB.db.collection('setting').doc('temamenu').get()).data()||{},TH=w.eval('TH');
+  L=Object.keys(TH).filter(k=>!(M.hide||[]).includes(k)).map(k=>({tema:k,nama:(M.nama||{})[k]||TH[k].n0||TH[k].n,gaya:TH[k].gaya||null}));
+  $('tema').innerHTML='';
+  L.forEach((t,i)=>$('tema').add(new Option((i+1)+'. '+t.nama,i)));
+  $('buat').disabled=false;
+ }catch(e){$('info').textContent=e.message}
+})();
+$('buat').onclick=async()=>{
+ const u=$('slug').value.trim(),t=L[$('tema').value];
+ if(!u){$('info').textContent='Isi slug dulu.';return}
+ $('buat').disabled=$('png').disabled=$('jpg').disabled=true;$('info').textContent='Memuat semua halaman...';
+ try{
+  const f=$('f');window.IKLAN=JSON.parse(JSON.stringify(t));
+  await new Promise(r=>{f.onload=r;f.src='index-tamu.html?u='+encodeURIComponent(u)+'&to=Nama+Tamu&n='+Date.now()});
+  await tunggu(5000);
+  const d=f.contentDocument,w=f.contentWindow,s=d.createElement('style');
+  s.textContent='.gb,.segel,.awal{display:none!important}*{animation:none!important;transition:none!important}.rev,.gal .tile{opacity:1!important;transform:none!important}.cover{min-height:780px!important}.cover>h1,.cover>#tglc,.cover>.eyebrow{width:100%!important}.gcard{min-width:270px}';
+  d.head.appendChild(s);d.body.classList.remove('lock');
+  d.querySelectorAll('body *').forEach(e=>{if(w.getComputedStyle(e).position==='fixed'&&(e.matches('nav,button,a')||e.querySelector('button,a')))e.style.display='none'});
+  const img=[...d.images];img.forEach(i=>i.loading='eager');
+  await Promise.race([Promise.all(img.map(i=>i.decode().catch(()=>{}))),tunggu(10000)]);
+  await d.fonts.ready;await tunggu(500);
+  const H=d.body.scrollHeight,sk=Math.min(2,Math.sqrt(12e6/(390*H)));
+  const foto=await modernScreenshot.domToCanvas(d.body,{width:390,height:H,scale:sk,backgroundColor:w.getComputedStyle(d.body).backgroundColor});
   const c=$('hasil'),g=c.getContext('2d');
-  g.fillStyle='#1f3d33';g.fillRect(0,0,1200,1200);
-  g.fillStyle='#f7efdd';g.textAlign='center';g.font='bold 52px serif';g.fillText('Undangan Digital',600,80);
-  g.fillStyle='#111';g.fillRect(343,118,514,994);
-  g.drawImage(foto,355,130,490,970);
-  g.fillStyle='#d9b56a';g.font='bold 40px sans-serif';g.fillText('Tema '+$('tema').selectedOptions[0].text,600,1170);
+  if($('bentuk').value==='panjang'){c.width=foto.width;c.height=foto.height;g.drawImage(foto,0,0)}
+  else{
+   c.width=c.height=2000;g.fillStyle='#1f3d33';g.fillRect(0,0,2000,2000);
+   const n=Math.max(1,Math.round(Math.sqrt(H/390))),h=H/n,z=Math.min((1960-20*(n-1))/(390*n),1820/h),x0=(2000-(390*z*n+20*(n-1)))/2;
+   for(let i=0;i<n;i++)g.drawImage(foto,0,i*h*sk,390*sk,h*sk,x0+i*(390*z+20),30,390*z,h*z);
+   g.fillStyle='#d9b56a';g.textAlign='center';g.font='bold 64px sans-serif';g.fillText('Tema: '+t.nama,1000,1960);
+  }
   $('png').disabled=$('jpg').disabled=false;$('info').textContent='Selesai.';
  }catch(e){$('info').textContent='Gagal: '+e.message}
  $('buat').disabled=false;
 };
-const unduh=(tipe,ext)=>$('hasil').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='iklan-'+$('tema').value+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},tipe,.92);
+const unduh=(tipe,ext)=>$('hasil').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='iklan-'+L[$('tema').value].nama.replace(/\W+/g,'-')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},tipe,.92);
 $('png').onclick=()=>unduh('image/png','png');
 $('jpg').onclick=()=>unduh('image/jpeg','jpg');
 </script>
