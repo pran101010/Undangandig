@@ -6,102 +6,52 @@
 <title>Gambar Iklan Tema</title>
 <style>
 body{margin:0;padding:16px;font:16px system-ui;text-align:center}
-input,select,button{font:inherit;padding:12px;margin:4px 0;width:100%;max-width:420px;box-sizing:border-box}
-#hasil{max-width:100%;width:420px;border:1px solid #ccc;margin-top:12px}
-iframe{position:fixed;opacity:0;pointer-events:none;z-index:-1;left:-9999px;top:0;width:390px;height:780px;border:0}
+input,button,label{display:block;font:inherit;padding:12px;margin:8px auto;width:100%;max-width:420px;box-sizing:border-box}
+label{border:1px dashed #888;border-radius:6px}
+canvas{max-width:100%;width:420px;border:1px solid #ccc;margin-top:12px}
 </style>
 </head>
 <body>
-<h2>Gambar Iklan Tema</h2>
-<input id="slug" placeholder="Slug undangan, misal: pras-febi">
-<select id="tema"><option>Memuat tema dari web master...</option></select>
-<select id="bentuk"><option value="kotak">Persegi (Shopee): semua halaman berjajar</option><option value="panjang">Panjang: halaman utuh</option></select>
-<button id="buat" disabled>Buat gambar</button>
+<h2>Gambar Iklan</h2>
+<input id="slug" placeholder="Slug, misal: pras-elfebi">
+<button id="buka">1. Buka undangan, lalu screenshot panjang</button>
+<label>2. Pilih hasil screenshot<input id="ss" type="file" accept="image/*" multiple></label>
+<input id="teks" placeholder="Tulisan bawah (opsional), misal: Tema Ratu Zamrud">
 <button id="png" disabled>Unduh PNG</button>
 <button id="jpg" disabled>Unduh JPG</button>
 <p id="info"></p>
-<canvas id="hasil" width="1" height="1"></canvas>
-<iframe id="f" title="Halaman undangan"></iframe>
-<iframe id="m" title="Web master" src="index.html"></iframe>
-<script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.6/dist/index.js"></script>
+<canvas id="hasil" width="2000" height="2000"></canvas>
 <script>
-const $=id=>document.getElementById(id),tunggu=ms=>new Promise(r=>setTimeout(r,ms));
-let L=[];
-$('slug').value=new URLSearchParams(location.search).get('u')||'';
-(async()=>{
- try{
-  let w;
-  for(let i=0;i<40;i++){w=$('m').contentWindow;if(w.FB&&w.FB.auth&&w.FB.auth.currentUser&&w.temaMuat)break;await tunggu(500)}
-  if(!(w.FB&&w.FB.auth&&w.FB.auth.currentUser))throw new Error('Masuk dulu di web master (browser yang sama), lalu muat ulang halaman ini.');
-  await w.temaMuat();
-  let M={};
-  try{M=(await w.FB.db.collection('setting').doc('temamenu').get()).data()||{}}catch(e){$('info').textContent='Daftar tema dimuat, tapi pengaturan sembunyikan/ganti nama tidak bisa dibaca (izin ditolak).'}
-  const TH=w.eval('TH');
-  L=Object.keys(TH).filter(k=>!(M.hide||[]).includes(k)).map(k=>({tema:k,nama:(M.nama||{})[k]||TH[k].n0||TH[k].n,gaya:TH[k].gaya||null}));
-  $('tema').innerHTML='';
-  L.forEach((t,i)=>$('tema').add(new Option((i+1)+'. '+t.nama,i)));
-  $('buat').disabled=false;
- }catch(e){$('info').textContent=e.message}
-})();
-$('buat').onclick=async()=>{
- const u=$('slug').value.trim(),t=L[$('tema').value];
+const $=id=>document.getElementById(id);
+let gbr=[];
+$('slug').value=localStorage.getItem('iklan-slug')||'';
+$('buka').onclick=()=>{
+ const u=$('slug').value.trim();
  if(!u){$('info').textContent='Isi slug dulu.';return}
- $('buat').disabled=$('png').disabled=$('jpg').disabled=true;$('info').textContent='Memuat semua halaman...';
- try{
-  const f=$('f');window.IKLAN=JSON.parse(JSON.stringify(t));
-  await Promise.race([new Promise(r=>{f.onload=r;f.src='index-tamu.html?u='+encodeURIComponent(u)+'&to=Nama+Tamu&n='+Date.now()}),tunggu(15000)]);
-  await tunggu(5000);
-  const d=f.contentDocument,w=f.contentWindow,s=d.createElement('style');
-  s.textContent='.gb,.segel,.awal{display:none!important}*{animation:none!important;transition:none!important}.rev,.gal .tile{opacity:1!important;transform:none!important}.cover{min-height:780px!important}.cover>h1,.cover>#tglc,.cover>.eyebrow{width:100%!important}.gcard{min-width:270px}';
-  d.head.appendChild(s);d.body.classList.remove('lock');
-  d.querySelectorAll('body *').forEach(e=>{if(w.getComputedStyle(e).position==='fixed'&&(e.matches('nav,button,a')||e.querySelector('button,a')))e.style.display='none'});
-  const img=[...d.images];img.forEach(i=>i.loading='eager');
-  await Promise.race([Promise.all(img.map(i=>i.decode().catch(()=>{}))),tunggu(10000)]);
-  await Promise.race([d.fonts.ready,tunggu(5000)]);await tunggu(500);
-  // tema tertentu menyembunyikan isi sampai digulir; paksa tampil langsung di elemennya
-  d.querySelectorAll('.rev,.gal .tile').forEach(e=>{e.classList.add('in');for(const [k,v] of [['transition','none'],['animation','none'],['opacity','1'],['transform','none'],['translate','none'],['scale','none'],['filter','none'],['clip-path','none']])e.style.setProperty(k,v,'important')});
-  await tunggu(800);
-  const bg=w.getComputedStyle(d.body).backgroundColor;
-  const bagian=[...d.querySelectorAll('body>section,body>footer')].filter(e=>e.offsetHeight>20);
-  if(!bagian.length)throw new Error('Halaman undangan tidak termuat. Cek slug.');
-  const hasil=[];let lewat=0;
-  for(let i=0;i<bagian.length;i++){
-   $('info').textContent='Mengambil bagian '+(i+1)+' dari '+bagian.length+'...';
-   try{
-    const x=await Promise.race([
-     modernScreenshot.domToCanvas(bagian[i],{scale:1.5,backgroundColor:bg,timeout:6000,filter:n=>!['IFRAME','VIDEO','AUDIO','SCRIPT'].includes(n.nodeName)}),
-     tunggu(25000).then(()=>{throw new Error('lambat')})]);
-    hasil.push(x);
-   }catch(e){lewat++}
-  }
-  if(!hasil.length)throw new Error('Semua bagian gagal diambil di HP ini.');
-  // ornamen yang menempel di layar berada di luar bagian halaman: ambil terpisah
-  $('info').textContent='Mengambil ornamen...';
-  const orn=[...d.body.children].filter(e=>{const c=w.getComputedStyle(e);return c.position==='fixed'&&c.display!=='none'&&!e.matches('nav,button,a,iframe,video,#vid,#vtint,.gb,.segel,.awal,.hide')&&!e.querySelector('button,a,input')});
-  let lapis=null,ornGagal=false;
-  if(orn.length)try{
-   lapis=await Promise.race([modernScreenshot.domToCanvas(d.body,{width:390,height:780,scale:1.5,timeout:6000,style:{background:'transparent'},filter:n=>n===d.body||orn.some(o=>o.contains(n))}),tunggu(25000).then(()=>{throw new Error('lambat')})]);
-  }catch(e){ornGagal=true}
-  const foto=d.createElement('canvas');
-  foto.width=585;foto.height=Math.round(hasil.reduce((n,x)=>n+x.height*585/x.width,0));
-  const fg=foto.getContext('2d');let y=0;
-  fg.fillStyle=bg;fg.fillRect(0,0,foto.width,foto.height);
-  for(const x of hasil){const t=x.height*585/x.width;fg.drawImage(x,0,y,585,t);y+=t}
-  if(lapis)for(let t=0;t<foto.height;t+=1170)fg.drawImage(lapis,0,t,585,1170);
-  const sk=1.5,H=foto.height/sk;
-  const c=$('hasil'),g=c.getContext('2d');
-  if($('bentuk').value==='panjang'){c.width=foto.width;c.height=foto.height;g.drawImage(foto,0,0)}
-  else{
-   c.width=c.height=2000;g.fillStyle='#1f3d33';g.fillRect(0,0,2000,2000);
-   const n=Math.max(1,Math.round(Math.sqrt(H/390))),h=H/n,z=Math.min((1960-20*(n-1))/(390*n),1820/h),x0=(2000-(390*z*n+20*(n-1)))/2;
-   for(let i=0;i<n;i++)g.drawImage(foto,0,i*h*sk,390*sk,h*sk,x0+i*(390*z+20),30,390*z,h*z);
-   g.fillStyle='#d9b56a';g.textAlign='center';g.font='bold 64px sans-serif';g.fillText('Tema: '+t.nama,1000,1960);
-  }
-  $('png').disabled=$('jpg').disabled=false;$('info').textContent=(lewat?'Selesai, tapi '+lewat+' bagian dilewati.':'Selesai.')+(ornGagal?' Ornamen layar gagal diambil.':'');
- }catch(e){$('info').textContent='Gagal: '+e.message}
- $('buat').disabled=false;
+ localStorage.setItem('iklan-slug',u);
+ open('index-tamu.html?u='+encodeURIComponent(u)+'&to=Nama+Tamu','_blank');
 };
-const unduh=(tipe,ext)=>$('hasil').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='iklan-'+L[$('tema').value].nama.replace(/\W+/g,'-')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},tipe,.92);
+function susun(){
+ if(!gbr.length)return;
+ const W=gbr[0].width,H=gbr.reduce((n,i)=>n+i.height*W/i.width,0);
+ const panjang=document.createElement('canvas'),sk=Math.min(1,720/W);
+ panjang.width=W*sk;panjang.height=H*sk;
+ const p=panjang.getContext('2d');let y=0;
+ for(const i of gbr){const t=i.height*panjang.width/i.width;p.drawImage(i,0,y,panjang.width,t);y+=t}
+ const g=$('hasil').getContext('2d'),teks=$('teks').value.trim(),ruang=teks?1840:1940;
+ g.fillStyle='#1f3d33';g.fillRect(0,0,2000,2000);
+ const n=Math.max(1,Math.round(Math.sqrt(panjang.height/panjang.width))),h=panjang.height/n;
+ const z=Math.min((1940-20*(n-1))/(panjang.width*n),ruang/h),lw=panjang.width*z,x0=(2000-(lw*n+20*(n-1)))/2,y0=30+(ruang-h*z)/2;
+ for(let i=0;i<n;i++)g.drawImage(panjang,0,i*h,panjang.width,h,x0+i*(lw+20),y0,lw,h*z);
+ if(teks){g.fillStyle='#d9b56a';g.textAlign='center';g.font='bold 64px sans-serif';g.fillText(teks,1000,1955,1900)}
+ $('png').disabled=$('jpg').disabled=false;
+}
+$('ss').onchange=async e=>{
+ try{gbr=await Promise.all([...e.target.files].map(f=>createImageBitmap(f)));susun();$('info').textContent='Selesai.'}
+ catch(err){$('info').textContent='Gambar tidak bisa dibaca.'}
+};
+$('teks').oninput=susun;
+const unduh=(tipe,ext)=>$('hasil').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='iklan.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},tipe,.92);
 $('png').onclick=()=>unduh('image/png','png');
 $('jpg').onclick=()=>unduh('image/jpeg','jpg');
 </script>
