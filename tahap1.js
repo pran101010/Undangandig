@@ -97,12 +97,12 @@ const ringan=(u,w)=>u&&!/f_auto/.test(u)?u.replace('/image/upload/','/image/uplo
 SK.push('eksLogo','eksKet');
 const ek=el('<div class="card"><h3>Undangan eksklusif</h3><label>Logo eksklusif (tampil di pojok)<input id="ekU" placeholder="https://res.cloudinary.com/..."><input id="ekL" type="file" accept="image/*"></label><p class="mut" id="ekI"></p><label>Keterangan saat diminta PIN<textarea id="ekK" placeholder="Ini undangan eksklusif untuk teman dekat dan tamu yang dihormati pengundang."></textarea></label><button type="button" class="sm" id="ekS" style="margin-top:8px">Simpan eksklusif</button></div>');
 $('sf').after(ek);
-const isiEk=()=>{$('ekK').value=S.eksKet||'';$('ekU').value=S.eksLogo||'';$('ekI').textContent=S.eksLogo?'Logo sudah terpasang.':'Belum ada logo.'};
+const isiEk=()=>{$('ekK').value=S.eksKet||'';$('ekU').value=S.eksLogo||'';$('ekI').innerHTML=S.eksLogo?'Logo sudah terpasang.<br><img src="'+esc(S.eksLogo)+'" alt="Logo" style="max-height:72px;max-width:100%">':'Belum ada logo.'};
 $('tabs').addEventListener('click',isiEk);isiEk();
 $('ekL').onchange=()=>uploadLogo($('ekL'),$('ekU'),200);
 $('ekS').onclick=async()=>{const f=$('ekL').files[0],u=$('ekU').value.trim();if(u&&!u.startsWith('https://res.cloudinary.com/'))return toast('Link logo harus dari Cloudinary');if(!f)S.eksLogo=u;if(f){const c=cld();if(!c.cn||!c.up)return toast('Isi dan simpan setting Cloudinary dulu');try{toast('Mengupload logo...');S.eksLogo=await upOne(f,c)}catch(e){return toast('Gagal upload: '+e.message)}}
  S.eksLogo=ringan(S.eksLogo,200);S.eksKet=$('ekK').value.trim();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}
- if(FB.cloud)try{await setRef().set({eksLogo:S.eksLogo||'',eksKet:S.eksKet},{merge:true})}catch(e){return toast('Gagal simpan: '+(e.code||e.message))}
+ if(FB.cloud)try{const v={eksLogo:S.eksLogo||'',eksKet:S.eksKet};await setRef().set(v,{merge:true});await FB.db.collection('situs').doc('eksklusif').set(v)}catch(e){return toast('Gagal simpan: '+(e.code||e.message))}
  $('ekL').value='';isiEk();toast('Tersimpan')};
 
 // Daftar bank

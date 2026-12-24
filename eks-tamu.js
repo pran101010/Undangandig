@@ -9,13 +9,13 @@ const gaya=buat('style','',document.head,`#eksSec .card{text-align:center;white-
 #eksSec button.g,#eksPin button.g{background:transparent;color:var(--ac)}
 #eksSec input,#eksPin input{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--ac);background:var(--bg,#fff);color:var(--ink,#222);text-align:center;margin-top:10px}`);
 if(!document.getElementById('eks3js')){const j=buat('script','',document.head);j.id='eks3js';j.src='/eks3.js'}
-let lolos=false,isiData,ref,id,sec;
+let pub={},lolos=false,isiData,ref,id,sec;
 const logo=buat('button','position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:100000;border:0;background:none;padding:0;cursor:pointer');
 logo.setAttribute('aria-label','Menu eksklusif');
-const gambar=()=>{logo.textContent='';const u=data().eksLogo;if(/^https:\/\//.test(u||'')){const i=buat('img','display:block;max-width:72px;max-height:72px',logo);i.src=u;i.alt='Eksklusif'}else buat('span','display:block;padding:8px 14px;border-radius:99px;background:var(--ac,#14211d);color:var(--on,#fff);font:700 13px system-ui',logo,'★ Eksklusif')};
+const gambar=()=>{logo.textContent='';const u=pub.eksLogo||data().eksLogo;if(/^https:\/\//.test(u||'')){const i=buat('img','display:block;max-width:72px;max-height:72px',logo);i.src=u;i.alt='Eksklusif'}else buat('span','display:block;padding:8px 14px;border-radius:99px;background:var(--ac,#14211d);color:var(--on,#fff);font:700 13px system-ui',logo,'★ Eksklusif')};
 gambar();
-// Di jaringan lambat data undangan datang belakangan: ambil sendiri, lalu pasang logonya
-try{if(FB.ok&&U)FB.db.collection('undangan').doc(U).get().then(x=>{if(x.exists){Object.assign(data(),x.data().inv);gambar()}}).catch(()=>{})}catch(e){}
+// Logo dan keterangan dibaca langsung dari Setting panel (dokumen publik situs/eksklusif)
+try{if(FB.ok)FB.db.collection('situs').doc('eksklusif').get().then(x=>{if(x.exists){pub=x.data();gambar()}}).catch(()=>{})}catch(e){}
 function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec.id='eksSec';document.getElementById('isi').after(sec);
  buat('h2','',sec,'Khusus untuk '+(d.nama||N));
  const kartu=(j,t)=>{const c=buat('div','',sec);c.className='card';buat('h3','',c,j);if(t)buat('div','',c,t);return c};
@@ -30,7 +30,7 @@ function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec
 function mintaPin(){if(document.getElementById('eksPin'))return;
  const l=buat('div','position:fixed;inset:0;z-index:100001;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px'),
   k=buat('div','max-width:360px;width:100%;background:var(--bg2,#fff);color:var(--ink,#222);border-radius:24px;padding:24px;text-align:center',l);l.id='eksPin';
- buat('h3','',k,'Undangan eksklusif');buat('p','margin:0;white-space:pre-line',k,data().eksKet||'Ini undangan eksklusif untuk teman dekat dan tamu yang dihormati pengundang. Masukkan PIN Anda.');
+ buat('h3','',k,'Undangan eksklusif');buat('p','margin:0;white-space:pre-line',k,pub.eksKet||data().eksKet||'Ini undangan eksklusif untuk teman dekat dan tamu yang dihormati pengundang. Masukkan PIN Anda.');
  const pin=buat('input','text-transform:uppercase',k);pin.placeholder='PIN 6 karakter';pin.maxLength=6;
  const ok=buat('button','',k,'Masuk'),batal=buat('button','',k,'Batal'),info=buat('p','margin:8px 0 0',k);batal.className='g';batal.onclick=()=>l.remove();
  ok.onclick=async()=>{if(lolos){l.remove();document.getElementById('open').click();return}
