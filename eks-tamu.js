@@ -12,7 +12,10 @@ if(!document.getElementById('eks3js')){const j=buat('script','',document.head);j
 let pub={},lolos=false,isiData,ref,id,sec;
 const logo=buat('button','position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:100000;border:0;background:none;padding:0;cursor:pointer');
 logo.setAttribute('aria-label','Menu eksklusif');
-const gambar=()=>{logo.textContent='';const u=pub.eksLogo||data().eksLogo;if(/^https:\/\//.test(u||'')){const i=buat('img','display:block;max-width:72px;max-height:72px',logo);i.src=u;i.alt='Eksklusif'}else buat('span','display:block;padding:8px 14px;border-radius:99px;background:var(--ac,#14211d);color:var(--on,#fff);font:700 13px system-ui',logo,'★ Eksklusif')};
+// Tombol "Buka undangan" di sampul diganti logo eksklusif dari panel master
+buat('style','',document.head,`#open.eksBtn{display:block!important;width:min(260px,70vw)!important;height:104px!important;padding:0!important;margin-left:auto!important;margin-right:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--eksImg) center/contain no-repeat!important;font-size:0!important;color:transparent!important;cursor:pointer}#open.eksBtn::before,#open.eksBtn::after{content:none!important}`);
+const tombol=u=>{const b=document.getElementById('open');if(!b)return;const i=new Image();i.onload=()=>{b.style.setProperty('--eksImg','url('+JSON.stringify(u)+')');b.classList.add('eksBtn');b.setAttribute('aria-label','Buka undangan')};i.src=u};
+const gambar=()=>{logo.textContent='';const u=pub.eksLogo||data().eksLogo;if(/^https:\/\//.test(u||'')){tombol(u);const i=buat('img','display:block;max-width:72px;max-height:72px',logo);i.src=u;i.alt='Eksklusif'}else buat('span','display:block;padding:8px 14px;border-radius:99px;background:var(--ac,#14211d);color:var(--on,#fff);font:700 13px system-ui',logo,'★ Eksklusif')};
 gambar();
 // Cadangan: logo yang ikut tersimpan di undangan
 try{if(FB.ok&&U)FB.db.collection('undangan').doc(U).get().then(x=>{if(x.exists){inv=x.data().inv||{};gambar()}}).catch(()=>{})}catch(e){}
