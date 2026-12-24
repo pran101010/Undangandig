@@ -13,7 +13,9 @@ let lolos=false,isiData,ref,id,sec;
 const logo=buat('button','position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:100000;border:0;background:none;padding:0;cursor:pointer');
 logo.setAttribute('aria-label','Menu eksklusif');
 const gambar=()=>{logo.textContent='';const u=data().eksLogo;if(/^https:\/\//.test(u||'')){const i=buat('img','display:block;max-width:72px;max-height:72px',logo);i.src=u;i.alt='Eksklusif'}else buat('span','display:block;padding:8px 14px;border-radius:99px;background:var(--ac,#14211d);color:var(--on,#fff);font:700 13px system-ui',logo,'★ Eksklusif')};
-gambar();[800,2000,4000].forEach(t=>setTimeout(gambar,t));
+gambar();
+// Di jaringan lambat data undangan datang belakangan: ambil sendiri, lalu pasang logonya
+try{if(FB.ok&&U)FB.db.collection('undangan').doc(U).get().then(x=>{if(x.exists){Object.assign(data(),x.data().inv);gambar()}}).catch(()=>{})}catch(e){}
 function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec.id='eksSec';document.getElementById('isi').after(sec);
  buat('h2','',sec,'Khusus untuk '+(d.nama||N));
  const kartu=(j,t)=>{const c=buat('div','',sec);c.className='card';buat('h3','',c,j);if(t)buat('div','',c,t);return c};
