@@ -91,6 +91,17 @@ window.readForm=()=>({...bacaAsli(),fitur:{...F_}});
 // Data dari "Tempel data pembeli" otomatis menyalakan fiturnya
 document.addEventListener('click',e=>{if(e.target.id==='dpI')setTimeout(()=>{const b=tebak(bacaAsli());Object.keys(b).forEach(k=>{if(b[k])F_[k]=true});terapkan()},0)},true);
 
+// Logo dan keterangan eksklusif
+SK.push('eksLogo','eksKet');
+const ek=el('<div class="card"><h3>Undangan eksklusif</h3><label>Logo eksklusif (tampil di pojok)<input id="ekL" type="file" accept="image/*"></label><p class="mut" id="ekI"></p><label>Keterangan saat diminta PIN<textarea id="ekK" placeholder="Ini undangan eksklusif untuk teman dekat dan tamu yang dihormati pengundang."></textarea></label><button type="button" class="sm" id="ekS" style="margin-top:8px">Simpan eksklusif</button></div>');
+$('sf').after(ek);
+const isiEk=()=>{$('ekK').value=S.eksKet||'';$('ekI').textContent=S.eksLogo?'Logo sudah terpasang.':'Belum ada logo.'};
+$('tabs').addEventListener('click',isiEk);isiEk();
+$('ekS').onclick=async()=>{const f=$('ekL').files[0];if(f){const c=cld();if(!c.cn||!c.up)return toast('Isi dan simpan setting Cloudinary dulu');try{toast('Mengupload logo...');S.eksLogo=await upOne(f,c)}catch(e){return toast('Gagal upload: '+e.message)}}
+ S.eksKet=$('ekK').value.trim();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}
+ if(FB.cloud)try{await setRef().set({eksLogo:S.eksLogo||'',eksKet:S.eksKet},{merge:true})}catch(e){return toast('Gagal simpan: '+(e.code||e.message))}
+ $('ekL').value='';isiEk();toast('Tersimpan')};
+
 // Daftar bank
 const AWAL=['BCA','Mandiri','BNI','BRI','BSI','DANA','OVO','GoPay'].map(n=>({n,logo:''}));
 const bank=()=>{try{const L=JSON.parse(S.bank);if(Array.isArray(L))return L}catch(e){}return AWAL};

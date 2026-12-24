@@ -20,4 +20,5 @@ function tampil(d,hadir){bagian('Tugas kamu',d.tugas);bagian('Dress code',d.dres
  const st=el('p','',s),tulis=h=>st.textContent=h?'Kamu menjawab: Hadir':'Kamu menjawab: Tidak hadir';
  [['Hadir',true],['Tidak hadir',false]].forEach(([t,h])=>{const b=el('button',t,s);if(!h)b.className='g';b.onclick=()=>hadir.set({h}).then(()=>tulis(h),()=>st.textContent='Gagal mengirim. Coba lagi.')});
  hadir.get().then(x=>{if(x.exists)tulis(x.data().h)}).catch(()=>{})}
+try{const p=sessionStorage.getItem('eksPin');if(p){pin.value=p;go.click()}}catch(e){}
 </script></body></html>
