@@ -91,14 +91,16 @@ window.readForm=()=>({...bacaAsli(),fitur:{...F_}});
 // Data dari "Tempel data pembeli" otomatis menyalakan fiturnya
 document.addEventListener('click',e=>{if(e.target.id==='dpI')setTimeout(()=>{const b=tebak(bacaAsli());Object.keys(b).forEach(k=>{if(b[k])F_[k]=true});terapkan()},0)},true);
 
+// Cloudinary mengecilkan logo otomatis supaya ringan
+const ringan=(u,w)=>u&&!/f_auto/.test(u)?u.replace('/image/upload/','/image/upload/f_auto,q_auto,c_limit,w_'+w+'/'):u||'';
 // Logo dan keterangan eksklusif
 SK.push('eksLogo','eksKet');
-const ek=el('<div class="card"><h3>Undangan eksklusif</h3><label>Logo eksklusif (tampil di pojok)<input id="ekL" type="file" accept="image/*"></label><p class="mut" id="ekI"></p><label>Keterangan saat diminta PIN<textarea id="ekK" placeholder="Ini undangan eksklusif untuk teman dekat dan tamu yang dihormati pengundang."></textarea></label><button type="button" class="sm" id="ekS" style="margin-top:8px">Simpan eksklusif</button></div>');
+const ek=el('<div class="card"><h3>Undangan eksklusif</h3><label>Logo eksklusif (tampil di pojok)<input id="ekU" placeholder="https://res.cloudinary.com/..."><input id="ekL" type="file" accept="image/*"></label><p class="mut" id="ekI"></p><label>Keterangan saat diminta PIN<textarea id="ekK" placeholder="Ini undangan eksklusif untuk teman dekat dan tamu yang dihormati pengundang."></textarea></label><button type="button" class="sm" id="ekS" style="margin-top:8px">Simpan eksklusif</button></div>');
 $('sf').after(ek);
-const isiEk=()=>{$('ekK').value=S.eksKet||'';$('ekI').textContent=S.eksLogo?'Logo sudah terpasang.':'Belum ada logo.'};
+const isiEk=()=>{$('ekK').value=S.eksKet||'';$('ekU').value=S.eksLogo||'';$('ekI').textContent=S.eksLogo?'Logo sudah terpasang.':'Belum ada logo.'};
 $('tabs').addEventListener('click',isiEk);isiEk();
-$('ekS').onclick=async()=>{const f=$('ekL').files[0];if(f){const c=cld();if(!c.cn||!c.up)return toast('Isi dan simpan setting Cloudinary dulu');try{toast('Mengupload logo...');S.eksLogo=await upOne(f,c)}catch(e){return toast('Gagal upload: '+e.message)}}
- S.eksKet=$('ekK').value.trim();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}
+$('ekS').onclick=async()=>{const f=$('ekL').files[0],u=$('ekU').value.trim();if(u&&!u.startsWith('https://res.cloudinary.com/'))return toast('Link logo harus dari Cloudinary');if(!f)S.eksLogo=u;if(f){const c=cld();if(!c.cn||!c.up)return toast('Isi dan simpan setting Cloudinary dulu');try{toast('Mengupload logo...');S.eksLogo=await upOne(f,c)}catch(e){return toast('Gagal upload: '+e.message)}}
+ S.eksLogo=ringan(S.eksLogo,200);S.eksKet=$('ekK').value.trim();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}
  if(FB.cloud)try{await setRef().set({eksLogo:S.eksLogo||'',eksKet:S.eksKet},{merge:true})}catch(e){return toast('Gagal simpan: '+(e.code||e.message))}
  $('ekL').value='';isiEk();toast('Tersimpan')};
 
@@ -106,15 +108,15 @@ $('ekS').onclick=async()=>{const f=$('ekL').files[0];if(f){const c=cld();if(!c.c
 const AWAL=['BCA','Mandiri','BNI','BRI','BSI','DANA','OVO','GoPay'].map(n=>({n,logo:''}));
 const bank=()=>{try{const L=JSON.parse(S.bank);if(Array.isArray(L))return L}catch(e){}return AWAL};
 SK.push('bank');
-const kartu=el('<div class="card"><h3>Daftar bank</h3><div></div><label>Nama bank / e-wallet<input id="bkN"></label><label>Logo (kosongkan jika logo otomatis)<input id="bkL" type="file" accept="image/*"></label><button type="button" class="sm" id="bkT" style="margin-top:8px">Tambah bank</button></div>');
+const kartu=el('<div class="card"><h3>Daftar bank</h3><div></div><label>Nama bank / e-wallet<input id="bkN"></label><label>Logo (kosongkan jika logo otomatis)<input id="bkU" placeholder="https://res.cloudinary.com/..."><input id="bkL" type="file" accept="image/*"></label><button type="button" class="sm" id="bkT" style="margin-top:8px">Tambah bank</button></div>');
 $('sf').after(kartu);
 const daftar=kartu.children[1];
 function gambar(){daftar.innerHTML=bank().map((b,i)=>'<div class="gr"><span>'+(b.logo?'<img src="'+esc(b.logo)+'" alt="" style="height:20px;vertical-align:middle;margin-right:8px">':'')+esc(b.n)+'</span><button type="button" class="sm ghost" data-x="'+i+'">Hapus</button></div>').join('')}
 async function simpan(L){S.bank=JSON.stringify(L);gambar();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}if(FB.cloud)try{await setRef().set({bank:S.bank},{merge:true});toast('Daftar bank tersimpan')}catch(e){toast('Gagal simpan bank: '+(e.code||e.message))}}
 daftar.onclick=e=>{const b=e.target.closest('[data-x]');if(b&&confirm('Hapus bank ini dari daftar?'))simpan(bank().filter((_,i)=>i!==+b.dataset.x))};
-$('bkT').onclick=async()=>{const n=$('bkN').value.replace(/\|/g,'/').trim(),f=$('bkL').files[0];if(!n)return toast('Isi nama bank dulu');let logo='';
+$('bkT').onclick=async()=>{const n=$('bkN').value.replace(/\|/g,'/').trim(),f=$('bkL').files[0];if(!n)return toast('Isi nama bank dulu');let logo=$('bkU').value.trim();if(logo&&!logo.startsWith('https://res.cloudinary.com/'))return toast('Link logo harus dari Cloudinary');
  if(f){const c=cld();if(!c.cn||!c.up)return toast('Isi dan simpan setting Cloudinary dulu');try{toast('Mengupload logo...');logo=await upOne(f,c)}catch(e){return toast('Gagal upload: '+e.message)}}
- await simpan([...bank().filter(b=>b.n.toLowerCase()!==n.toLowerCase()),{n,logo}]);$('bkN').value=$('bkL').value=''};
+ await simpan([...bank().filter(b=>b.n.toLowerCase()!==n.toLowerCase()),{n,logo:ringan(logo,240)}]);$('bkN').value=$('bkU').value=$('bkL').value=''};
 $('tabs').addEventListener('click',gambar);gambar();
 function pasang(){$('fields').querySelectorAll('.kol:not([data-bank])').forEach(r=>{
  if(!r.textContent.includes('Upload logo'))return;r.dataset.bank=1;
