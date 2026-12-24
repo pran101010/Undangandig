@@ -471,13 +471,17 @@ const paint=()=>{const k=X.kado||{};$('sl').classList.toggle('hide',!ok(X.live))
 $('kc').onclick=()=>{const k=X.kado||{},t=[k.nama,k.alamat,k.hp].filter(Boolean).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('kc').textContent='Tersalin',()=>$('kc').textContent='Salin manual dari teks di atas')};
 if(FB.ok&&U)FB.db.collection('undangan').doc(U).collection('ekstra').doc('info').onSnapshot(s=>{if(s.exists)X={...X,...s.data()};paint()},()=>{})}
 {/* Galeri tamu: 1 foto per tamu, diunggah ke Cloudinary */
-const force=new URLSearchParams(window.QS||location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtN=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?v:d},gtJ=gtN(D.gtj,2),gtH=gtN(D.gth,14),gtStart=force||now>=T-gtJ*36e5,gtOpen=gtStart&&(force||now<=EN+gtH*864e5);
+const force=new URLSearchParams(window.QS||location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtN=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?v:d},gtJ=gtN(D.gtj,4),gtH=gtN(D.gth,14),gtStart=force||now>=T-gtJ*36e5,gtOpen=gtStart&&(force||now<=EN+gtH*864e5);
 const gtCL=(()=>{const c=(window.CONFIG&&CONFIG.cloudinary)||{},d=D.cld||{};return{cn:c.cloudName||d.cn||'',up:c.uploadPreset||d.up||''}})();
 const gtRe=/^https:\/\/res\.cloudinary\.com\/[^\s"')]+$/,known=tamu!=='Tamu undangan',gtFlag='tg:'+(U||'demo');
 let GT=[],gtFile=null;
 const gtTiles=()=>{$('tgl').innerHTML=GT.filter(p=>!p.x&&gtRe.test(p.s||'')).map((p,i)=>'<div class="tile" style="transition-delay:'+Math.min(i,8)*70+'ms"><img src="'+esc(opt(p.s,500))+'" data-f="'+esc(opt(p.s,1100))+'" alt="Foto dari '+esc(p.n||'tamu')+'" title="'+esc(p.n||'')+'" loading="lazy" decoding="async"></div>').join('');$('tgl').classList.add('in');$('tgm').classList.toggle('hide',$('tgl').children.length>0)};
 const gtSmall=f=>new Promise(res=>{const u=URL.createObjectURL(f),i=new Image();setTimeout(()=>res(f),6000);i.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.85)};i.onerror=()=>{URL.revokeObjectURL(u);res(f)};i.src=u});
 const gtDone=m=>{$('tgx').innerHTML='<p style="margin:0">'+m+'</p>'};
+if(gtOn&&!gtStart){
+ $('tgs').classList.remove('hide');['tgx','tgl','tgm'].forEach(i=>$(i).classList.add('hide'));
+ $('tgt').textContent='Galeri tamu tampil '+gtJ+' jam sebelum acara dimulai.';
+}
 if(gtOn&&gtStart){
  $('tgs').classList.remove('hide');
  $('tgl').onclick=e=>{if(e.target.tagName==='IMG'){$('lb').firstChild.src=e.target.dataset.f||e.target.src;$('lb').classList.remove('hide')}};

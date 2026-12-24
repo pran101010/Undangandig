@@ -10,7 +10,7 @@ const kolom=(label,o,k,tag='input',ph='',p=cur)=>{const l=el('label',label,p);l.
 const css=document.createElement('style');css.textContent='.eg{border-top:1px solid #8884;padding:4px 0}.eg>summary{padding:12px 0;font-weight:700;cursor:pointer}.eg button{margin:8px 8px 0 0}.eg small{display:block;opacity:.75}';document.head.appendChild(css);
 el('h3','Eksklusif teman dekat');el('p','Isi dari nomor 1, lalu tekan Simpan. Yang tidak dipakai boleh dikosongkan.');
 const grup=(judul,ket,p=box)=>{const g=el('details','',p);g.className='eg';el('summary',judul,g);el('small',ket,g);return g};
-const g1=grup('1. Daftar teman','Tambah nama, Simpan, lalu Kirim WA.'),g2=grup('2. Dress code dan jadwal','Pakaian dan urutan acara di hari H.'),g3=grup('3. Acara khusus teman','Contoh: makan bersama sehari setelahnya.'),g4=grup('4. Mini quiz','5 pertanyaan tentang kalian.'),g5=grup('5. Live chat','Buka saat ingin mulai mengobrol.');g1.open=true;
+const g1=grup('1. Daftar teman','Tambah nama, Simpan, lalu Kirim WA.'),g2=grup('2. Dress code dan jadwal','Pakaian dan urutan acara di hari H.'),g3=grup('3. Acara khusus teman','Contoh: makan bersama sehari setelahnya.'),g4=grup('4. Mini quiz','1 sampai 5 pertanyaan tentang kalian.'),g5=grup('5. Live chat','Buka saat ingin mulai mengobrol.');g1.open=true;
 cur=g2;
 kolom('Dress code',D,'dress','textarea');kolom('Rundown hari H (urutan acara teman)',D,'rundown','textarea','06.00 Kumpul di rumah\n08.00 Dampingi akad');
 cur=g3;[['Nama acara','nama'],['Hari dan jam','waktu'],['Tempat','tempat'],['Link Google Maps','peta']].forEach(([l,k])=>kolom(l,D.acara,k));
@@ -40,12 +40,13 @@ el('button','Tambah teman').onclick=()=>{const n=baru.value.replace(/[\/|?#]/g,'
 cur=box;const simpan=el('button','Simpan');simpan.style.cssText='display:block;width:100%;margin-top:14px;font-weight:700;position:sticky;bottom:12px';const info=el('p');
 simpan.onclick=async()=>{simpan.disabled=true;info.textContent='Menyimpan...';
  try{await masuk();const b=FB.db.batch();D.room=D.room||acak();
-  const lengkap=D.quiz.every(q=>q.q.trim()&&Object.values(q.a).every(a=>a.trim()));
-  const soal=lengkap?D.quiz.map(q=>({q:q.q,a:[q.a[0],q.a[1],q.a[2]]})):[];
-  for(const t of D.teman){t.id=await hash(U+'|'+t.n.toLowerCase()+'|'+t.pin);t.p=t.p||acak();b.set(ref.collection('eksKunci').doc(t.id),{k:D.quiz.map(q=>+q.k),hadiah:D.hadiah||''});
+  const isi=D.quiz.filter(q=>q.q.trim()&&Object.values(q.a).every(a=>a.trim()));
+  const soal=isi.map(q=>({q:q.q,a:[q.a[0],q.a[1],q.a[2]]}));
+  const kunci=[0,1,2,3,4].map(i=>isi[i]?+isi[i].k:9); // 9 = tidak ada soal
+  for(const t of D.teman){t.id=await hash(U+'|'+t.n.toLowerCase()+'|'+t.pin);t.p=t.p||acak();b.set(ref.collection('eksKunci').doc(t.id),{k:kunci,hadiah:D.hadiah||''});
    b.set(ref.collection('eks').doc(t.id),{p:t.p,room:D.room,soal,nama:t.n,tugas:t.tugas||'',dress:D.dress||'',rundown:D.rundown||'',acara:D.acara})}
   const kini=D.teman.map(t=>t.id);lama.filter(id=>!kini.includes(id)).forEach(id=>b.delete(ref.collection('eks').doc(id)));
-  b.set(ref.collection('eksAdmin').doc('data'),D);await b.commit();lama=kini;info.textContent=lengkap?'Tersimpan.':'Tersimpan. Quiz belum tampil karena 5 soal belum lengkap.'}
+  b.set(ref.collection('eksAdmin').doc('data'),D);await b.commit();lama=kini;info.textContent='Tersimpan. '+(isi.length?'Quiz tampil '+isi.length+' soal.':'Quiz tidak tampil (belum ada soal lengkap).')}
  catch(e){info.textContent='Gagal menyimpan: '+(e.code||e.message)}simpan.disabled=false};
 // Tampilan dashboard: angka ringkas + kartu menu
 const gaya=document.createElement('style');gaya.textContent=`
@@ -59,7 +60,7 @@ const G=[g1,g2,g3,g4,g5],angka=el('div','',box);angka.className='es';
 const menu=el('div','',box);menu.className='em';
 const balik=el('button','‹ Menu',box),judul=el('h3','',box);
 const buka1=i=>{G.forEach((g,n)=>{g.hidden=n!==i;g.open=n===i});menu.hidden=angka.hidden=i>=0;balik.hidden=judul.hidden=i<0;judul.textContent=i<0?'':G[i].querySelector('summary').textContent.slice(3)};
-[['👥','Teman','Nama, tugas, kirim WA'],['👗','Dress code','Pakaian dan jadwal'],['🍽️','Acara khusus','Waktu dan tempat'],['🏆','Mini quiz','5 soal dan skor'],['💬','Live chat','Buka atau tutup']].forEach(([ik,n,k],i)=>{const b=el('button','',menu);b.type='button';el('span',ik,b);el('b',n,b);el('small',k,b);b.onclick=()=>buka1(i)});
+[['👥','Teman','Nama, tugas, kirim WA'],['👗','Dress code','Pakaian dan jadwal'],['🍽️','Acara khusus','Waktu dan tempat'],['🏆','Mini quiz','Soal dan skor'],['💬','Live chat','Buka atau tutup']].forEach(([ik,n,k],i)=>{const b=el('button','',menu);b.type='button';el('span',ik,b);el('b',n,b);el('small',k,b);b.onclick=()=>buka1(i)});
 balik.onclick=()=>buka1(-1);
 [angka,menu,balik,judul,...G,info.previousSibling,info].forEach(e=>box.appendChild(e));
 box.querySelector(':scope>p').textContent='Pilih menu, isi, lalu tekan Simpan.';
