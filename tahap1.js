@@ -22,32 +22,69 @@ function terapkan(){
  if(j&&j.value!=='Pernikahan')['m2','ortu2','ig2','tt2','foto2'].forEach(n=>geser(n,false));
  else['m2','ortu2','foto2'].forEach(n=>geser(n,true));
 }
-const temaAsli=window.themes;
-window.themes=()=>{temaAsli();const G=[...new Set(Object.values(TH).map(t=>t.g||'Tema sendiri'))];
- if(!G.includes(grup))grup=TH[theme].g||'Tema sendiri';
- kat.innerHTML=G.map(g=>'<button type="button" data-g="'+esc(g)+'" aria-pressed="'+(g===grup)+'">'+esc(g)+'</button>').join('');
- $('themes').querySelectorAll('.tg0').forEach(e=>e.remove());
- $('themes').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('off',(TH[b.dataset.t].g||'Tema sendiri')!==grup))};
-function pergi(n){step=n;
- [h2,mut,kat,$('themes'),$('tfoto'),$('pv')].forEach(e=>e.classList.toggle('off',n!==0));
- acr.classList.toggle('off',n!==1);fit.classList.toggle('off',n!==2);
- const tempel=$('fields').previousElementSibling;
- [$('fields'),$('save').parentElement].forEach(e=>e.classList.toggle('off',n!==3));
- [...form.children].forEach(e=>{if(e.querySelector('#dpT')||e.textContent==='Tempel data pembeli')e.classList.toggle('off',n!==3)});
- next.classList.toggle('off',n===3);
+let kelola=false;
+// Kategori: Silver, Gold, Diamond + tambahan sendiri. Pindahan disimpan di S.kat
+const katData=()=>{let d={};try{d=JSON.parse(S.kat)||{}}catch(e){}return{tambah:d.tambah||[],peta:d.peta||{}}};
+const semuaKat=()=>['Silver','Gold','Diamond',...katData().tambah];
+const gol=k=>{const d=katData();if(semuaKat().includes(d.peta[k]))return d.peta[k];
+ const t=TH[k],s=t.g||((String(t.n0||t.n||'').match(/\(([^)]+)\)\s*$/)||[])[1]||'');
+ return /VIP|Platinum|Sultan|Eksklusif|Luxury/.test(s)?'Diamond':/Premium|Adat|Vintage/.test(s)?'Gold':'Silver'};
+SK.push('kat');
+async function simpanKat(d){S.kat=JSON.stringify(d);saringTema();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}if(FB.cloud)try{await setRef().set({kat:S.kat},{merge:true})}catch(e){toast('Gagal simpan kategori: '+(e.code||e.message))}}
+const tombolKelola=el('<div class="row" style="margin-top:14px"><button type="button" class="ghost">Kelola tema</button></div>');
+form.appendChild(tombolKelola);
+function saringTema(){const G=semuaKat(),keys=Object.keys(TH),d=katData();
+ if(!G.includes(grup))grup='';
+ const tb=(a,t)=>'<button type="button" '+a+'>'+t+'</button>';
+ let h;
+ if(!grup)h=G.map(g=>tb('data-g="'+esc(g)+'" style="flex:1 1 100%;padding:18px"',esc(g)+'<br><small>'+keys.filter(k=>gol(k)===g).length+' tema</small>')).join('')+tb('data-baru','+ Tambah kategori');
+ else{h=tb('data-g=""','Kembali ke kategori')+'<h3 style="width:100%">Tema '+esc(grup)+'</h3>';
+  if(TH[theme]&&gol(theme)===grup)h+='<label style="width:100%;margin:0">Pindahkan "'+esc(TH[theme].nm||TH[theme].n)+'" ke<select data-pindah>'+G.map(g=>'<option'+(g===grup?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label>';
+  if(d.tambah.includes(grup)&&!keys.some(k=>gol(k)===grup))h+='<p class="mut" style="width:100%">Belum ada tema. Pilih tema di kategori lain, lalu pindahkan ke sini.</p>'+tb('data-hapus','Hapus kategori ini')}
+ kat.innerHTML=h;
+ const sembunyi=!kelola&&(step!==0||!grup);[$('themes'),$('pv')].forEach(e=>e.classList.toggle('off',sembunyi));
+ next.classList.toggle('off',step===3||(step===0&&!grup));
+ $('themes').querySelectorAll('.tg0').forEach(e=>e.classList.add('off'));
+ $('themes').querySelectorAll('[data-t]').forEach(c=>{c.classList.toggle('off',!kelola&&gol(c.dataset.t)!==grup);
+  c.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/\s*\((Platinum|Eksklusif|Luxury|Spek Sultan)\)/,'')})});
+ // Kategori/favorit lama milik editor tema disembunyikan agar tidak dobel
+ form.querySelectorAll(':scope>.row button').forEach(x=>{if(x.textContent==='+ Kategori')x.parentElement.style.display='none';if(x.textContent==='☆ Favorit')x.style.display='none'})}
+new MutationObserver(saringTema).observe($('themes'),{childList:true});
+// Tiap langkah hanya menampilkan bagiannya sendiri; alat edit tema disembunyikan di balik "Kelola tema"
+function tampil(){const n=step,top=form.querySelector(':scope>.top'),simpanBaris=$('save').parentElement;
+ [...form.children].forEach(e=>{let on;
+  if(e===top||e===bar)on=true;
+  else if(e===next)on=n<3;
+  else if(e===acr)on=n===1;
+  else if(e===fit)on=n===2;
+  else if(e===kat)on=n===0&&!kelola;
+  else if([h2,mut,$('themes'),$('pv'),tombolKelola].includes(e))on=n===0;
+  else if(e===$('fields')||e===simpanBaris||e===$('err')||e.querySelector('#dpT')||e.textContent==='Tempel data pembeli')on=n===3;
+  else on=n===0&&kelola;
+  e.classList.toggle('off',!on)});
+ tombolKelola.firstElementChild.textContent=kelola?'Selesai kelola tema':'Kelola tema';
+ saringTema()}
+function pergi(n){step=n;kelola=false;tampil();
  bar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  if(n===1){const s=$('f_jenis');acr.lastElementChild.innerHTML=[...s.options].map(o=>'<button type="button" data-j="'+o.value+'" aria-pressed="'+(o.value===s.value)+'">'+o.value+'</button>').join('')}
  if(n===2){fit.querySelectorAll('.sw').forEach(e=>e.remove());FT.forEach(([k,l])=>fit.append(el('<label class="sw">'+l+'<input type="checkbox" data-f="'+k+'"'+(F_[k]?' checked':'')+'></label>')))}
  if(n===3)terapkan();
  scrollTo(0,0)}
+// Kembali ke filter "Semua" milik editor tema agar daftar tidak kosong
+const semua=()=>{const b=[...form.querySelectorAll(':scope>.row button')].find(x=>x.textContent==='Semua');if(b)b.click()};
+tombolKelola.onclick=()=>{kelola=!kelola;if(!kelola)semua();tampil()};
 bar.onclick=e=>{const b=e.target.closest('[data-l]');if(b)pergi(+b.dataset.l)};
 next.onclick=()=>pergi(step+1);
-kat.onclick=e=>{const b=e.target.closest('[data-g]');if(b){grup=b.dataset.g;themes()}};
+kat.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=katData();
+ if(b.dataset.g!==undefined){grup=b.dataset.g;saringTema()}
+ else if('baru' in b.dataset){const n=(prompt('Nama kategori baru')||'').trim().slice(0,25);if(!n)return;if(semuaKat().some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Kategori sudah ada');d.tambah.push(n);simpanKat(d);toast('Kategori ditambahkan')}
+ else if('hapus' in b.dataset){d.tambah=d.tambah.filter(x=>x!==grup);grup='';simpanKat(d)}};
+kat.onchange=e=>{if(!e.target.matches('[data-pindah]'))return;const d=katData(),g=e.target.value;d.peta[theme]=g;grup=g;simpanKat(d);toast('Tema dipindahkan ke '+g)};
 acr.onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const s=$('f_jenis');s.value=b.dataset.j;s.dispatchEvent(new Event('change',{bubbles:true}));pv();pergi(1)};
 fit.onchange=e=>{const k=e.target.dataset.f;if(k)F_[k]=e.target.checked};
 $('fields').addEventListener('change',()=>{if(step===3)terapkan()});
 const bukaAsli=window.open_;
-window.open_=i=>{grup='';bukaAsli(i);F_=i<0?tebak({}):{...tebak(cur),...cur.fitur};pergi(i<0?0:3)};
+window.open_=i=>{grup='';bukaAsli(i);semua();F_=i<0?tebak({}):{...tebak(cur),...cur.fitur};pergi(i<0?0:3)};
 const bacaAsli=window.readForm;
 window.readForm=()=>({...bacaAsli(),fitur:{...F_}});
 // Data dari "Tempel data pembeli" otomatis menyalakan fiturnya
