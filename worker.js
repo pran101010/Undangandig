@@ -6,26 +6,23 @@ const BUKAN_ACARA = ["www", "toko", "admin", "poroskaki", "dashboardpran"]; // s
 // pras-febi.pranproject.my.id/Wido -> undangan "pras-febi" untuk tamu "Wido"
 async function subUndangan(request, env, url, slug) {
   const path = url.pathname;
+  // /eksklusif/Nama = undangan yang sama + menu eksklusif
   const eks = path.match(/^\/eksklusif(?:\/([^/]*))?\/?$/i);
-  if (eks) {
-    let n = (eks[1] || "").replace(/\+/g, " ");
-    try { n = decodeURIComponent(n); } catch (e) {}
-    const qs = JSON.stringify("?" + new URLSearchParams({ u: slug, to: n })).replace(/</g, "\\u003c");
-    const res = await env.ASSETS.fetch(new Request(new URL("/eksklusif.html", url)));
-    const html = (await res.text()).replace('<meta charset="utf-8">', (x) => x + `<script>window.QS=${qs}</script>`);
-    return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  if (/\.(js|css|html|png|jpe?g|webp|gif|svg|ico|json|txt|mp3|mp4|woff2?)$/i.test(path)) {
+    // file yang diminta dari dalam /eksklusif/ diambil dari folder utama
+    if (path.startsWith("/eksklusif/")) return env.ASSETS.fetch(new Request(new URL(path.slice(10) + url.search, url), request));
+    return env.ASSETS.fetch(request);
   }
-  if (/\.(js|css|html|png|jpe?g|webp|gif|svg|ico|json|txt|mp3|mp4|woff2?)$/i.test(path)) return env.ASSETS.fetch(request);
   const t = new URL("/index-tamu.html", url);
   t.search = url.search;
   t.searchParams.set("u", slug);
-  let nama = path.slice(1).replace(/\/$/, "").replace(/\+/g, " ");
+  let nama = (eks ? eks[1] || "" : path.slice(1)).replace(/\/$/, "").replace(/\+/g, " ");
   try { nama = decodeURIComponent(nama); } catch (e) {}
   if (nama) t.searchParams.set("to", nama);
   const req = new Request(t, { method: request.method });
   const res = await onRequest({ request: req, next: () => env.ASSETS.fetch(req) });
   const qs = JSON.stringify(t.search).replace(/</g, "\\u003c");
-  const html = (await res.text()).replace(/<meta charset="?utf-8"?>/i, (x) => x + `<script>window.QS=${qs}</script>`);
+  const html = (await res.text()).replace(/<meta charset="?utf-8"?>/i, (x) => x + `<script>window.QS=${qs}</script>` + (eks ? `<script src="/eks-tamu.js" defer></script>` : ""));
   const h = new Headers(res.headers);
   h.delete("content-length");
   h.delete("etag");
