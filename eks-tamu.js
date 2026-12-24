@@ -2,7 +2,7 @@
 (()=>{
 const Q=new URLSearchParams(window.QS||location.search),U=Q.get('u')||'',N=(Q.get('to')||'').trim();
 const buat=(t,css,p=document.body,x='')=>{const e=document.createElement(t);if(css)e.style.cssText=css;e.textContent=x;p.appendChild(e);return e};
-const data=()=>typeof D==='undefined'?{}:D;
+let inv={};const data=()=>inv;
 // Semua warna mengikuti tema undangan
 const gaya=buat('style','',document.head,`#eksSec .card{text-align:center;white-space:pre-line;overflow-wrap:anywhere}#eksSec h3,#eksPin h3{margin:0 0 10px;color:var(--ac)}
 #eksSec button,#eksPin button{font:inherit;font-weight:700;padding:11px 20px;margin:6px 4px;border-radius:99px;border:1px solid var(--ac);background:var(--ac);color:var(--on);cursor:pointer}
@@ -14,6 +14,8 @@ const logo=buat('button','position:fixed;top:calc(12px + env(safe-area-inset-top
 logo.setAttribute('aria-label','Menu eksklusif');
 const gambar=()=>{logo.textContent='';const u=pub.eksLogo||data().eksLogo;if(/^https:\/\//.test(u||'')){const i=buat('img','display:block;max-width:72px;max-height:72px',logo);i.src=u;i.alt='Eksklusif'}else buat('span','display:block;padding:8px 14px;border-radius:99px;background:var(--ac,#14211d);color:var(--on,#fff);font:700 13px system-ui',logo,'★ Eksklusif')};
 gambar();
+// Cadangan: logo yang ikut tersimpan di undangan
+try{if(FB.ok&&U)FB.db.collection('undangan').doc(U).get().then(x=>{if(x.exists){inv=x.data().inv||{};gambar()}}).catch(()=>{})}catch(e){}
 // Logo dan keterangan dibaca langsung dari Setting panel (dokumen publik situs/eksklusif)
 try{if(FB.ok)FB.db.collection('situs').doc('eksklusif').get().then(x=>{if(x.exists){pub=x.data();gambar()}}).catch(()=>{})}catch(e){}
 function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec.id='eksSec';document.getElementById('isi').after(sec);
