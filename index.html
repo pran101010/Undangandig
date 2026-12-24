@@ -179,8 +179,8 @@ const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\
 const L_=t=>(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
 const gtN=(v,d,mx)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?Math.min(v,mx):d};
 const MV={Goyang:'goyang',Melayang:'melayang',Berputar:'putar','Kiri-kanan':'datar',Denyut:'denyut',Kedip:'kedip',Ayunan:'ayun',Diam:'diam'},PB={'Tirai rumbai':'rumbai',Gelombang:'gelombang','Sulur daun':'sulur','Garis berlian':'berlian','Gambar sendiri':'gambar'};
-const saring=x=>{const f=x.fitur;if(!f)return x;const y={...x},K={ig:['ig1','ig2'],tt:['tt1','tt2'],acara2:['acara2','foto_resepsi'],galeri:['galeri'],rundown:['rundown'],live:['live'],kado:['kado_nama','kado_alamat','kado_hp'],amplop:['rekening','qris']};Object.entries(K).forEach(([k,a])=>{if(f[k]===false)a.forEach(n=>y[n]='')});['galtamu','video_on','video_isi_on','cerita_on'].forEach(k=>{if(f[k]===false)y[k]=false});return y};
-const toInv=x=>toInvAsli(saring(x));
+const saring=x=>{const f=x.fitur;if(!f)return x;const y={...x,dress_on:false},K={ig:['ig1','ig2'],tt:['tt1','tt2'],acara2:['acara2','foto_resepsi'],galeri:['galeri'],rundown:['rundown'],live:['live'],kado:['kado_nama','kado_alamat','kado_hp'],amplop:['rekening','qris']};Object.entries(K).forEach(([k,a])=>{if(f[k]===false)a.forEach(n=>y[n]='')});['galtamu','video_on','video_isi_on','cerita_on'].forEach(k=>{if(f[k]===false)y[k]=false});return y};
+const toInv=x=>({...toInvAsli(saring(x)),eks:!!(x.fitur&&x.fitur.eksklusif)});
 const toInvAsli=x=>{const[a,b]=(x.nama||'').split(/\s*&\s*/),iso=(t)=>x.tanggal+'T'+(t||'10:00')+':00+07:00',tg=new Date(x.tanggal+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const A=[{n:'',iso:iso(x.mulai),e:x.selesai?iso(x.selesai):'',t:tg,j:x.mulai?'Pukul '+x.mulai+' s/d '+(x.selesai||'selesai')+' WIB':x.jam||'',p:x.tempat||'',a:x.alamat||'',m:x.peta||''}];
  for(const L2 of L_(x.acara2)){const[n,ms,sl,j,p,al,m]=L2.split('|').map(z=>z.trim());A.push({n:n||'Resepsi',iso:iso(ms),e:sl?iso(sl):'',t:tg,j:ms?'Pukul '+ms+' s/d '+(sl||'selesai')+' WIB':j||'',p:p||'',a:al||'',m:m||''})}

@@ -168,4 +168,5 @@ if(CLOUD){
 Object.entries({"fLink": "Link undangan dari penyedia. Dipakai untuk membuat link tiap tamu.", "fPar": "Bentuk akhir link. Biarkan /?to= jika ragu.", "fPeng": "Mengisi [pengundang] pada pesan WhatsApp.", "nNm": "Tampil di sampul undangan tamu dan pada [nama] di pesan.", "nWa": "Jika diisi, pesan bisa langsung dikirim ke nomor ini.", "gNames": "Untuk banyak tamu sekaligus: satu baris satu tamu.", "gMsg": "Isi pesan WhatsApp yang diterima tamu.", "pLive": "Jadi tombol siaran langsung di undangan tamu."}).forEach(([id,t])=>{const l=document.querySelector('label[for="'+id+'"]');if(l)l.insertAdjacentHTML('afterend','<small class="mut" style="display:block;margin:2px 0 6px">'+t+'</small>')});
 $('nAdd').onclick=()=>{const n=$('nNm').value.replace(/[|\n]/g,' ').trim(),w=$('nWa').value.replace(/[^0-9+]/g,'');if(!n){toast('Isi nama tamu dulu');$('nNm').focus();return}
  $('gNames').value=($('gNames').value.trim()+'\n'+n+(w?'|'+w:'')).trim();$('gGen').click();if(/^https?:/.test($('fLink').value.trim())){$('nNm').value=$('nWa').value=''}else toast('Isi link undangan dulu (diawali https://)')};
-</script></body></html>
+</script><script src="eks-pemilik.js"></script>
+</body></html>

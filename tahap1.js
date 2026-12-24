@@ -1,6 +1,6 @@
 // Tahap 1: alur 4 langkah, on/off fitur, daftar bank
 (()=>{
-const FT=[['ig','Instagram mempelai',['ig1','ig2']],['tt','TikTok mempelai',['tt1','tt2']],['acara2','Resepsi dan acara lain',['acara2','foto_resepsi']],['galeri','Galeri foto',['galeri']],['galtamu','Galeri tamu',['ftamu_jam','ftamu_hari'],'galtamu'],['rundown','Rundown acara',['rundown']],['live','Link siaran langsung',['live']],['video_on','Video di latar sampul',['video','video_full'],'video_on'],['video_isi_on','Video di isi undangan',['video_isi_judul','video_isi','video_isi_auto'],'video_isi_on'],['cerita_on','Kisah cinta',['cerita'],'cerita_on'],['kado','Kirim kado',['kado_nama','kado_alamat','kado_hp']],['amplop','Amplop digital',['rekening','qris']],['eksklusif','Eksklusif (menu pemilik menyusul di tahap 2)',[]]];
+const FT=[['ig','Instagram mempelai',['ig1','ig2']],['tt','TikTok mempelai',['tt1','tt2']],['acara2','Resepsi dan acara lain',['acara2','foto_resepsi']],['galeri','Galeri foto',['galeri']],['galtamu','Galeri tamu',['ftamu_jam','ftamu_hari'],'galtamu'],['rundown','Rundown acara',['rundown']],['live','Link siaran langsung',['live']],['video_on','Video di latar sampul',['video','video_full'],'video_on'],['video_isi_on','Video di isi undangan',['video_isi_judul','video_isi','video_isi_auto'],'video_isi_on'],['cerita_on','Kisah cinta',['cerita'],'cerita_on'],['kado','Kirim kado',['kado_nama','kado_alamat','kado_hp']],['amplop','Amplop digital',['rekening','qris']],['eksklusif','Eksklusif (dress code, tugas teman, acara khusus)',[]]];
 const st=document.createElement('style');
 st.textContent='.off{display:none!important}.lk{display:flex;gap:6px;margin:12px 0}.lk button{flex:1;padding:8px 4px;font-size:.82rem;background:var(--card);color:var(--ink);border-color:var(--line)}.lk button[aria-pressed=true],.pil button[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}.pil{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pil button{background:var(--card);color:var(--ink);border-color:var(--line)}.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.sw input{width:22px;height:22px;flex:none}';
 document.head.appendChild(st);
@@ -18,6 +18,7 @@ function terapkan(){
  FT.forEach(([k,,f,c])=>{if(c){const e=$('f_'+c);if(e&&e.checked!==F_[k]){e.checked=F_[k];e.dispatchEvent(new Event('change',{bubbles:true}))}}});
  atur();
  FT.forEach(([k,,f,c])=>{f.forEach(n=>geser(n,F_[k]));if(c)geser(c,false)});
+ ['dress_on','dress','dress_foto'].forEach(n=>geser(n,false));
  const j=$('f_jenis');geser('jenis',false);
  if(j&&j.value!=='Pernikahan')['m2','ortu2','ig2','tt2','foto2'].forEach(n=>geser(n,false));
  else['m2','ortu2','foto2'].forEach(n=>geser(n,true));

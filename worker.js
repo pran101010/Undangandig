@@ -6,6 +6,15 @@ const BUKAN_ACARA = ["www", "toko", "admin", "poroskaki", "dashboardpran"]; // s
 // pras-febi.pranproject.my.id/Wido -> undangan "pras-febi" untuk tamu "Wido"
 async function subUndangan(request, env, url, slug) {
   const path = url.pathname;
+  const eks = path.match(/^\/eksklusif(?:\/([^/]*))?\/?$/i);
+  if (eks) {
+    let n = (eks[1] || "").replace(/\+/g, " ");
+    try { n = decodeURIComponent(n); } catch (e) {}
+    const qs = JSON.stringify("?" + new URLSearchParams({ u: slug, to: n })).replace(/</g, "\\u003c");
+    const res = await env.ASSETS.fetch(new Request(new URL("/eksklusif.html", url)));
+    const html = (await res.text()).replace('<meta charset="utf-8">', (x) => x + `<script>window.QS=${qs}</script>`);
+    return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  }
   if (/\.(js|css|html|png|jpe?g|webp|gif|svg|ico|json|txt|mp3|mp4|woff2?)$/i.test(path)) return env.ASSETS.fetch(request);
   const t = new URL("/index-tamu.html", url);
   t.search = url.search;
