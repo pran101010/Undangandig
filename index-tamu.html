@@ -292,7 +292,10 @@ rumbai:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='48' viewBox='
 gelombang:"<svg xmlns='http://www.w3.org/2000/svg' width='60' height='24' viewBox='0 0 60 24'><path d='M0 12Q15 -2 30 12T60 12' fill='none' stroke='#000' stroke-width='3'/><circle cx='15' cy='20' r='2'/><circle cx='45' cy='4' r='2'/></svg>",
 sulur:"<svg xmlns='http://www.w3.org/2000/svg' width='90' height='40' viewBox='0 0 90 40'><path d='M0 20Q22 4 45 20T90 20' fill='none' stroke='#000' stroke-width='2'/><path d='M22 12c-2-8 4-11 8-9 1 6-2 10-8 9zM68 28c2 8-4 11-8 9-1-6 2-10 8-9zM45 20c-3-9 3-14 9-12 0 7-4 12-9 12zM45 20c3 9-3 14-9 12 0-7 4-12 9-12z'/></svg>",
 berlian:"<svg xmlns='http://www.w3.org/2000/svg' width='520' height='28' viewBox='0 0 520 28'><path d='M0 14H228M292 14H520' stroke='#000' stroke-width='1.5' fill='none'/><path d='M260 2 274 14 260 26 246 14Z'/><path d='M236 14l6-4 6 4-6 4zM284 14l-6-4-6 4 6 4z'/></svg>"};
- if(P.t==='gambar'){if(!/^https:\/\/[^\s"')]+$/.test(P.img||''))return;bd.style.setProperty('--dvi','url("'+P.img+'")')}else{if(!SV[P.t])return;bd.style.setProperty('--dvm','url("data:image/svg+xml,'+encodeURIComponent(SV[P.t])+'")')}
+ if(P.t==='video'){if(!/^https:\/\/[^\s"'<>]+$/.test(P.vid||''))return;const src=kecil(P.vid).replace(',w_400/',',w_800/');
+  const pasang=()=>document.querySelectorAll('.sec:not(.hide)').forEach(s=>{if(s.querySelector(':scope>video.dvv'))return;const v=document.createElement('video');v.className='ov dvv';v.muted=v.loop=v.autoplay=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.src=src;s.appendChild(v)});
+  new MutationObserver(pasang).observe(bd,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});setTimeout(pasang,0)}
+ else if(P.t==='gambar'){if(!/^https:\/\/[^\s"')]+$/.test(P.img||''))return;bd.style.setProperty('--dvi','url("'+P.img+'")')}else{if(!SV[P.t])return;bd.style.setProperty('--dvm','url("data:image/svg+xml,'+encodeURIComponent(SV[P.t])+'")')}
  bd.dataset.dv=P.t;bd.dataset.dvs=P.h||'sedang'}
 function fx(D){dividers(D);
 const M={gunungan:'<path d="M50 4C62 34 92 56 90 92c-2 20-20 26-34 26v18H44v-18C30 118 12 112 10 92 8 56 38 34 50 4Zm0 30c-6 16-24 34-24 54 0 12 10 20 24 20s24-8 24-20c0-20-18-38-24-54Zm-3 24h6v46h-6ZM34 76l16 12 16-12v8L50 96 34 84Z" fill-rule="evenodd"/>',
@@ -569,6 +572,8 @@ body[data-hs=halaman] .hs.go.ka{animation:masukR 5s ease-in-out both}
 @media(prefers-reduced-motion:reduce){.hs,.hs>*,.hd>*{animation:none!important}body[data-hs] .hs{translate:none!important}}
 body[data-dvs=kecil]{--dvh:28px}body[data-dvs=sedang]{--dvh:48px}body[data-dvs=besar]{--dvh:76px}
 body[data-dv] .sec:not(.hide){position:relative}
+body[data-dv=video] .sec:not(.hide)::before{display:none}
+.sec>video.dvv{position:absolute!important;left:50%;top:0;width:100vw;max-width:none;height:var(--dvh,48px);margin:0;translate:-50% -50%;object-fit:cover;pointer-events:none}
 body[data-dv] .sec:not(.hide)::before{content:"";display:block;position:absolute;left:50%;top:0;width:100vw;height:var(--dvh,48px);margin:0;translate:-50% -50%;background:var(--ac);opacity:.85;pointer-events:none;z-index:1;-webkit-mask:var(--dvm) repeat-x center/auto 100%;mask:var(--dvm) repeat-x center/auto 100%}
 body[data-dv=rumbai] .sec:not(.hide)::before{top:-1px;translate:-50% 0}
 body[data-dv=berlian] .sec:not(.hide)::before{width:min(88vw,520px);height:auto;aspect-ratio:520/28;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
