@@ -403,9 +403,9 @@ else if(!ok(D.qris))$('rks').closest('section').classList.add('hide');
 const salin=(x,b,l)=>(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>{b.textContent='Tersalin';setTimeout(()=>{b.textContent=l},1800)},()=>{b.textContent='Salin manual: '+x});
 const lbx=u=>{$('lb').firstChild.src=opt(u,900);$('lb').classList.remove('hide')};
 const dlu=u=>/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)?u.replace('/upload/','/upload/fl_attachment/'):u;
-$('rks').innerHTML=D.rek.map((r,i)=>'<div class="rk">'+bank(r)+'<b class="no">'+esc(r.no)+'</b><span class="mut">'+esc(r.an)+'</span><button class="btn cp" data-a="no" data-i="'+i+'">Salin</button></div>').join('')
- +(ok(D.qris)?'<div class="rq"><img src="'+esc(opt(D.qris,600))+'" alt="Kode QRIS" data-a="qq"><a class="btn ghost" href="'+esc(dlu(D.qris))+'" target="_blank" rel="noopener" download>Simpan QRIS</a></div>':'');
-$('rks').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;if(a==='no')salin(D.rek[i].no,b,'Salin');if(a==='qr')lbx(D.rek[i].qr);if(a==='qq')lbx(D.qris)};
+$('rks').innerHTML=D.rek.map((r,i)=>'<div class="rk">'+bank(r)+'<div class="rkt"><b class="no">'+esc(r.no)+'</b><span class="mut">'+esc(r.an)+'</span></div><button class="btn cp" data-a="no" data-i="'+i+'">Salin</button></div>').join('')
+ +(ok(D.qris)?'<div class="rq"><button type="button" class="btn" data-a="tq">Tampilkan QRIS</button><div class="rqi hide"><img src="'+esc(opt(D.qris,600))+'" alt="Kode QRIS" data-a="qq"><a class="btn ghost" href="'+esc(dlu(D.qris))+'" target="_blank" rel="noopener" download>Simpan QRIS</a></div></div>':'');
+$('rks').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;if(a==='no')salin(D.rek[i].no,b,'Salin');if(a==='qr')lbx(D.rek[i].qr);if(a==='qq')lbx(D.qris);if(a==='tq'){const h=b.nextElementSibling.classList.toggle('hide');b.textContent=h?'Tampilkan QRIS':'Sembunyikan QRIS'}};
 function ver(v){D.versi=v;const t=TX();document.querySelectorAll('[data-k]').forEach(e=>{if(t[e.dataset.k])e.textContent=t[e.dataset.k]});$('salam').textContent=t.salam;$('pembuka').textContent=D.pembuka||t.pb;$('penutup').textContent=D.penutup||t.pt;$('pen').textContent=t.pen;$('kutip').innerHTML=t.qt?'“'+esc(t.qt)+'”'+(t.qs?'<br><small>'+esc(t.qs)+'</small>':''):'';$('ah').textContent=t.ah;$('at').textContent=t.at;acr();document.querySelectorAll('#sv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 let M=[{n:'Rina',h:1,u:'Selamat menempuh hidup baru, semoga samawa dan selalu bahagia.'},{n:'Keluarga Pak Hadi',h:1,u:'Barakallahu lakuma, kami pasti hadir.'}];
 const HLBL={1:'Hadir',0:'Tidak hadir',2:'Ragu-ragu'};
@@ -562,5 +562,15 @@ body[data-dv] .sec:not(.hide)::before{content:"";display:block;position:absolute
 body[data-dv=rumbai] .sec:not(.hide)::before{top:-1px;translate:-50% 0}
 body[data-dv=berlian] .sec:not(.hide)::before{width:min(88vw,520px);height:auto;aspect-ratio:520/28;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 body[data-dv=gambar] .sec:not(.hide)::before{background:var(--dvi) repeat-x center/auto 100%;-webkit-mask:none;mask:none;opacity:1}
+</style>
+<style>
+#rks .rk{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;margin:8px auto!important;padding:10px 12px!important;text-align:left!important}
+#rks .rk>.bk{width:64px!important;min-width:0!important;max-width:64px!important;height:26px!important;padding:0!important;margin:0!important;object-fit:contain!important;font-size:.75rem!important}
+#rks .rkt{display:flex;flex-direction:column;min-width:0}
+#rks .rk .no{font-size:1.05rem!important;margin:0!important;overflow-wrap:anywhere}
+#rks .rkt .mut{font-size:.85rem!important;margin:0!important}
+#rks .rk .btn{width:auto!important;margin:0!important;padding:8px 12px!important;font-size:.75rem!important;letter-spacing:0!important;box-shadow:none!important}
+#rks .rqi{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+#rks .rqi.hide{display:none!important}
 </style>
 </body></html>
