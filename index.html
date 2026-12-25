@@ -136,10 +136,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!
 document.addEventListener('change',async e=>{const inp=e.target.closest('[data-upf]');if(!inp)return;const k=inp.dataset.upf,fs=[...inp.files],st=$('us_'+k),el=$('f_'+k),c=cld();if(!fs.length)return;const urls=[];let err='';
  for(let i=0;i<fs.length;i++){st.textContent=' Mengupload '+(i+1)+'/'+fs.length+'...';try{urls.push(await upOne(fs[i],c,{cover:9/16,foto1:1,foto2:1,galeri:3/4,foto_akad:4/3,foto_resepsi:4/3,dress_foto:4/3,lux_bg:9/16,og_img:1.91,qris:1}[k]))}catch(x){err=x.message;break}}
  inp.value='';
- if(urls.length){if(UP[k][1]){const cur=el.value.split('\n').map(s=>s.trim()).filter(Boolean).concat(urls);el.value=cur.slice(0,12).join('\n');if(cur.length>12)toast('Maksimal 12 foto, sisanya dibuang')}else el.value=urls[0];toast(urls.length+' file terupload')}
+ if(urls.length){if(UP[k][1]){const cur=el.value.split('\n').map(s=>s.trim()).filter(Boolean).concat(urls),max=k==='galeri'?Math.max(8,cur.length-urls.length):12;el.value=cur.slice(0,max).join('\n');if(cur.length>max)toast('Maksimal '+max+' foto, sisanya dibuang')}else el.value=urls[0];toast(urls.length+' file terupload')}
  st.textContent=err?' Gagal: '+err:(urls.length?' Selesai':'')});
 function pv(){const t=TH[theme],g=k=>($('f_'+k)||{}).value||'';$('pv').style.cssText=`background-color:${t.bg};color:${t.ink}${(coverURL||tfoto(theme))?`;background-image:linear-gradient(${t.bg}cc,${t.bg}cc),url(${coverURL||tfoto(theme)})`:''}`;$('pv').innerHTML=`<p>Undangan ${esc(g('jenis').toLowerCase())}</p><b>${esc(g('nama')||'Nama undangan')}</b><p>${fmt(g('tanggal'))}</p><p>Kepada Yth. Tamu undangan</p><span style="background:${t.ac};color:${t.on}">Buka undangan</span>`}
-function open_(i){edit=i;cur=i>=0?{ftamu_jam:2,ftamu_hari:14,...D[i]}:{ftamu_jam:2,ftamu_hari:14,jenis:'Pernikahan',...dflt('islam')};if(cur.hias==='Tidak pakai'){cur.hias='Bentuk bawaan tema';cur.hias_pos=''}else if(cur.hias!=='Gambar sendiri'&&cur.hias!=='Bentuk bawaan tema')cur.hias=cur.lux_orn?'Gambar sendiri':'Bentuk bawaan tema';if(i<0)cur.video_isi_auto=true;
+function open_(i){edit=i;cur=i>=0?{ftamu_jam:2,ftamu_hari:14,...D[i]}:{ftamu_jam:2,ftamu_hari:14,jenis:'Pernikahan',...dflt('islam'),...((window.PRE||{}).data||{})};if(cur.hias==='Tidak pakai'){cur.hias='Bentuk bawaan tema';cur.hias_pos=''}else if(cur.hias!=='Gambar sendiri'&&cur.hias!=='Bentuk bawaan tema')cur.hias=cur.lux_orn?'Gambar sendiri':'Bentuk bawaan tema';if(i<0)cur.video_isi_auto=true;
  theme=cur.tema||'putih';coverURL='';if(!TH[theme])TH[theme]={...TH.putih,n:'Tema lama',gaya:cur.gaya};$('fTitle').textContent=i>=0?'Ubah undangan':'Undangan baru';$('err').textContent='';themes();fields();atur();pv();show('vForm');scrollTo(0,0)}
 $('add').onclick=()=>open_(-1);$('back').onclick=$('dBack').onclick=()=>{list();show('vList')};
 $('themes').onclick=e=>{const b=e.target.closest('[data-t]');if(b){theme=b.dataset.t;themes();pv()}};
@@ -264,7 +264,7 @@ Object.entries(HINT).forEach(([k,t])=>info(k,t));start();temaEditor();
 </script><script>/* minta & tempel data pembeli */
 (()=>{const W=[['Nama panggilan (contoh Budi & Sinta)','nama'],['Nama lengkap mempelai 1','m1'],['Orang tua mempelai 1','ortu1'],['Nama lengkap mempelai 2','m2'],['Orang tua mempelai 2','ortu2'],['Tanggal (contoh 23-12-2026)','tanggal'],['Jam (contoh Akad 10.00, resepsi 12.00)','jam'],['Nama tempat','tempat'],['Alamat','alamat'],['Link Google Maps','peta']],
 O=[['Instagram mempelai 1','ig1'],['Instagram mempelai 2','ig2'],['Nama bank','bank'],['Nomor rekening','norek'],['Atas nama','an'],['Teks dress code (contoh: sage, krem)','dress'],['Kisah cinta (contoh: 2020, Bertemu, di kampus)','cerita']],X=[['Tampilkan kisah cinta','cerita_on'],['Tampilkan dress code','dress_on'],['Video di sampul','video_on'],['Video di isi undangan','video_isi_on'],['Galeri foto dari tamu','galtamu']],P=[...W,...O,...X];
-const FOTO='Kirim juga foto lewat WA ini (lebih bagus kirim sebagai Dokumen agar tidak pecah):\n1. Foto sampul (tegak)\n2. Foto mempelai 1\n3. Foto mempelai 2\n4. Foto galeri, maksimal 12\n5. Gambar QRIS (jika ada)';
+const FOTO='Kirim juga foto lewat WA ini (lebih bagus kirim sebagai Dokumen agar tidak pecah):\n1. Foto sampul (tegak)\n2. Foto mempelai 1\n3. Foto mempelai 2\n4. Foto galeri, maksimal 8\n5. Gambar QRIS (jika ada)';
 const teks=()=>'Halo, mohon isi data undangan ini. Salin pesan ini, isi setelah tanda titik dua, lalu kirim balik.\n\n== WAJIB ==\n'+W.map(p=>p[0]+': ').join('\n')+'\n\n== BOLEH DIKOSONGKAN ==\n'+O.map(p=>p[0]+': ').join('\n')+'\n\n== FITUR (jawab Ya / Tidak) ==\n'+X.map(p=>p[0]+': ').join('\n')+'\n\n'+FOTO+'\n6. Video (jika memilih Ya)';
 const tombol=(l,fn)=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=l;b.onclick=fn;return b};
 $('add').before(tombol('Minta data pembeli',()=>window.open('https://wa.me/?text='+encodeURIComponent(teks()),'_blank')));
@@ -284,5 +284,5 @@ box.querySelector('#dpI').onclick=()=>{const D={};let k='';for(let l of $('dpT')
  if(gagal.length)alert('Isi manual:\n'+gagal.join('\n'));toast(n?n+' isian terisi, cek lalu simpan':'Data tidak terbaca')};
 })();
 </script>
-<script src="tahap1.js"></script>
+<script src="tahap1.js"></script><script src="tahap4.js"></script>
 </body></html>

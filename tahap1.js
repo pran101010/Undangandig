@@ -1,28 +1,19 @@
 // Tahap 1: alur 4 langkah, on/off fitur, daftar bank
 (()=>{
-const FT=[['ig','Instagram mempelai',['ig1','ig2']],['tt','TikTok mempelai',['tt1','tt2']],['acara2','Resepsi dan acara lain',['acara2','foto_resepsi']],['galeri','Galeri foto',['galeri']],['galtamu','Galeri tamu',['ftamu_jam','ftamu_hari'],'galtamu'],['rundown','Rundown acara',['rundown']],['live','Link siaran langsung',['live']],['video_on','Video di latar sampul',['video','video_full'],'video_on'],['video_isi_on','Video di isi undangan',['video_isi_judul','video_isi','video_isi_auto'],'video_isi_on'],['cerita_on','Kisah cinta',['cerita'],'cerita_on'],['kado','Kirim kado',['kado_nama','kado_alamat','kado_hp']],['amplop','Amplop digital',['rekening','qris']],['eksklusif','Eksklusif (dress code, tugas teman, acara khusus)',[]]];
+const FT=['latar','galeri','musik','teaser','ornamen','cerita','rundown','live','dress','amplop','mundur','galtamu','eksklusif'];
 const st=document.createElement('style');
 st.textContent='.off{display:none!important}.lk{display:flex;gap:6px;margin:12px 0}.lk button{flex:1;padding:8px 4px;font-size:.82rem;background:var(--card);color:var(--ink);border-color:var(--line)}.lk button[aria-pressed=true],.pil button[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}.pil{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pil button{background:var(--card);color:var(--ink);border-color:var(--line)}.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.sw input{width:22px;height:22px;flex:none}';
 document.head.appendChild(st);
 const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
 const form=$('vForm'),h2=form.querySelector(':scope>h2'),mut=h2.nextElementSibling;
 h2.textContent='Pilih tema';
-const bar=el('<div class="lk">'+['Tema','Acara','Fitur','Isi data'].map((t,i)=>'<button type="button" data-l="'+i+'">'+(i+1)+'. '+t+'</button>').join('')+'</div>');
+const bar=el('<div class="lk">'+['Tema','Acara','','Isi data'].map((t,i)=>t?'<button type="button" data-l="'+i+'">'+(i<2?i+1:3)+'. '+t+'</button>':'<button type="button" style="display:none"></button>').join('')+'</div>');
 const kat=el('<div class="pil"></div>'),acr=el('<div><h2>Jenis acara</h2><div class="pil"></div></div>'),fit=el('<div><h2>Fitur yang ditampilkan</h2></div>'),next=el('<div class="row" style="margin-top:24px"><button type="button">Lanjut</button></div>');
 h2.before(bar);mut.after(kat);$('fields').before(acr,fit);$('save').parentElement.before(next);
 let step=0,grup='',F_={};
 const isi=(x,k)=>!!String(x[k]||'').trim();
-const tebak=x=>Object.fromEntries(FT.map(([k,,f,c])=>[k,c?!!x[c]:f.some(n=>isi(x,n))]));
-const geser=(k,on)=>{let e=document.querySelector('label[for="f_'+k+'"]');while(e){e.classList.toggle('off',!on);e=e.nextElementSibling;if(e&&e.matches('label[for^="f_"]'))break}};
-function terapkan(){
- FT.forEach(([k,,f,c])=>{if(c){const e=$('f_'+c);if(e&&e.checked!==F_[k]){e.checked=F_[k];e.dispatchEvent(new Event('change',{bubbles:true}))}}});
- atur();
- FT.forEach(([k,,f,c])=>{f.forEach(n=>geser(n,F_[k]));if(c)geser(c,false)});
- ['dress_on','dress','dress_foto'].forEach(n=>geser(n,false));
- const j=$('f_jenis');geser('jenis',false);
- if(j&&j.value!=='Pernikahan')['m2','ortu2','ig2','tt2','foto2'].forEach(n=>geser(n,false));
- else['m2','ortu2','foto2'].forEach(n=>geser(n,true));
-}
+const tebak=x=>({latar:!!x.video_on||isi(x,'lux_bg'),galeri:isi(x,'galeri'),musik:isi(x,'musik'),teaser:!!x.video_isi_on,ornamen:!!x.nama&&(x.hias_pos!==''||!!x.pembatas&&x.pembatas!=='Tidak ada'),cerita:!!x.cerita_on,rundown:isi(x,'rundown'),live:isi(x,'live'),dress:!!x.dress_on,amplop:isi(x,'rekening')||isi(x,'qris'),mundur:x.mundur!==false,galtamu:!!x.galtamu,eksklusif:!!(x.fitur&&x.fitur.eksklusif)});
+const terapkan=()=>window.susun(F_);
 let kelola=false;
 // Kategori: Silver, Gold, Diamond + tambahan sendiri. Pindahan disimpan di S.kat
 const katData=()=>{let d={};try{d=JSON.parse(S.kat)||{}}catch(e){}return{tambah:d.tambah||[],peta:d.peta||{}}};
@@ -68,26 +59,23 @@ function tampil(){const n=step,top=form.querySelector(':scope>.top'),simpanBaris
 function pergi(n){step=n;kelola=false;tampil();
  bar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  if(n===1){const s=$('f_jenis');acr.lastElementChild.innerHTML=[...s.options].map(o=>'<button type="button" data-j="'+o.value+'" aria-pressed="'+(o.value===s.value)+'">'+o.value+'</button>').join('')}
- if(n===2){fit.querySelectorAll('.sw').forEach(e=>e.remove());FT.forEach(([k,l])=>fit.append(el('<label class="sw">'+l+'<input type="checkbox" data-f="'+k+'"'+(F_[k]?' checked':'')+'></label>')))}
  if(n===3)terapkan();
  scrollTo(0,0)}
 // Kembali ke filter "Semua" milik editor tema agar daftar tidak kosong
 const semua=()=>{const b=[...form.querySelectorAll(':scope>.row button')].find(x=>x.textContent==='Semua');if(b)b.click()};
 tombolKelola.onclick=()=>{kelola=!kelola;if(!kelola)semua();tampil()};
 bar.onclick=e=>{const b=e.target.closest('[data-l]');if(b)pergi(+b.dataset.l)};
-next.onclick=()=>pergi(step+1);
+next.onclick=()=>pergi(step===1?3:step+1);
 kat.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=katData();
  if(b.dataset.g!==undefined){grup=b.dataset.g;saringTema()}
  else if('baru' in b.dataset){const n=(prompt('Nama kategori baru')||'').trim().slice(0,25);if(!n)return;if(semuaKat().some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Kategori sudah ada');d.tambah.push(n);simpanKat(d);toast('Kategori ditambahkan')}
  else if('hapus' in b.dataset){d.tambah=d.tambah.filter(x=>x!==grup);grup='';simpanKat(d)}};
 kat.onchange=e=>{if(!e.target.matches('[data-pindah]'))return;const d=katData(),g=e.target.value;d.peta[theme]=g;grup=g;simpanKat(d);toast('Tema dipindahkan ke '+g)};
 acr.onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const s=$('f_jenis');s.value=b.dataset.j;s.dispatchEvent(new Event('change',{bubbles:true}));pv();pergi(1)};
-fit.onchange=e=>{const k=e.target.dataset.f;if(k)F_[k]=e.target.checked};
-$('fields').addEventListener('change',()=>{if(step===3)terapkan()});
 const bukaAsli=window.open_;
-window.open_=i=>{grup='';bukaAsli(i);semua();F_=i<0?tebak({}):{...tebak(cur),...cur.fitur};pergi(i<0?0:3)};
+window.open_=i=>{grup='';bukaAsli(i);semua();const p=i<0&&window.PRE;F_=p?{...p.fitur}:i<0?tebak({}):{...tebak(cur),...(cur.fitur&&'mundur' in cur.fitur?cur.fitur:{})};pergi(i<0&&!p?0:3)};
 const bacaAsli=window.readForm;
-window.readForm=()=>({...bacaAsli(),fitur:{...F_}});
+window.readForm=()=>window.bersihkan(bacaAsli(),{...F_});
 // Data dari "Tempel data pembeli" otomatis menyalakan fiturnya
 document.addEventListener('click',e=>{if(e.target.id==='dpI')setTimeout(()=>{const b=tebak(bacaAsli());Object.keys(b).forEach(k=>{if(b[k])F_[k]=true});terapkan()},0)},true);
 
