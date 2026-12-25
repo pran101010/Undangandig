@@ -13,7 +13,7 @@ const WAJIB=[['1. Sampul dan nama tamu','cover nama','Nama tamu terisi otomatis 
  ['4. Konfirmasi hadir','','Otomatis, tidak perlu diisi.']];
 const OPS=[['latar','Sampul latar belakang','lux_bg foto_full video video_full video_on','Tidak dicentang: bawaan tema.'],
  ['galeri','Galeri foto (maks. 8)','galeri'],['musik','Musik','musik'],['teaser','Video teaser','video_isi_judul video_isi video_isi_auto video_isi_on'],
- ['ornamen','Ornamen','j1 hias_pos hias lux_orn lux_orn_vid hias_gerak hias_cepat hias_ukuran hias_sudut j2 hias_samping hias_tinggi j3 pembatas pembatas_vid pembatas_img pembatas_tinggi'],
+ ['ornamen','Ornamen','j1 hias_pos hias lux_orn lux_orn_vid hias_gerak hias_cepat hias_ukuran hias_sudut j2 hias_samping hias_tinggi j3 pembatas pembatas_vid pembatas_img pembatas_tinggi j4 kb_semua kb_mempelai kb_kisah kb_akad kb_resepsi kb_rundown kb_dress kb_rsvp kb_amplop kb_kado kb_live kb_penutup'],
  ['cerita','Kisah cinta','cerita cerita_on'],['rundown','Rundown acara','rundown'],['live','Siaran langsung','live'],
  ['dress','Dress code','dress dress_foto dress_on'],['amplop','Amplop digital','rekening qris'],
  ['mundur','Hitung mundur',''],['galtamu','Galeri tamu','ftamu_jam ftamu_hari galtamu'],['eksklusif','Undangan eksklusif','']];
@@ -54,7 +54,7 @@ window.bersihkan=(o,f)=>{const k=(...a)=>a.forEach(x=>o[x]='');const video=$('jL
  o.mundur=!!f.mundur;o.galtamu=!!f.galtamu;o.fitur=f;return o};
 
 // ---- Tema tersimpan (Firebase: setting/tpl_..., hanya admin) ----
-const IKUT=/^(tema|gaya|jenis|versi|tx_.*|lux_bg|foto_full|video|video_on|video_full|musik|hias.*|lux_orn|lux_orn_vid|pembatas.*|galtamu|ftamu_.*|mundur)$/;
+const IKUT=/^(tema|gaya|jenis|versi|tx_.*|lux_bg|foto_full|video|video_on|video_full|musik|hias.*|lux_orn|lux_orn_vid|pembatas.*|kb_.*|galtamu|ftamu_.*|mundur)$/;
 let T=[];try{T=JSON.parse(localStorage.getItem('tema-simpan'))||[]}catch(e){}
 const kartu=buat('<div class="card"><h3>Tema tersimpan</h3><div></div></div>'),isiK=kartu.lastElementChild;
 $('list').before(kartu);

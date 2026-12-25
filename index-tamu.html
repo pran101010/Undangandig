@@ -297,7 +297,17 @@ berlian:"<svg xmlns='http://www.w3.org/2000/svg' width='520' height='28' viewBox
   new MutationObserver(pasang).observe(bd,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});setTimeout(pasang,0)}
  else if(P.t==='gambar'){if(!/^https:\/\/[^\s"')]+$/.test(P.img||''))return;bd.style.setProperty('--dvi','url("'+P.img+'")')}else{if(!SV[P.t])return;bd.style.setProperty('--dvm','url("data:image/svg+xml,'+encodeURIComponent(SV[P.t])+'")')}
  bd.dataset.dv=P.t;bd.dataset.dvs=P.h||'sedang'}
-function fx(D){dividers(D);
+function bentuk(D){const K=D.kb||{},q=s=>[...document.querySelectorAll(s)],near=i=>{const e=document.getElementById(i);return e&&e.closest('.card')},
+HT={mempelai:()=>q('#mp .card'),kisah:()=>q('#cs .card'),akad:()=>q('#acr .ev:first-child'),resepsi:()=>q('#acr .ev:not(:first-child)'),rundown:()=>q('#rdl .card'),dress:()=>q('#sd .card'),rsvp:()=>[near('rn')],amplop:()=>[near('ah')],kado:()=>q('#sk .card'),live:()=>q('#sl .card'),penutup:()=>[near('penutup')]},
+N={'Kotak':'kotak','Membulat':'bulat','Kubah':'kubah','Kapsul':'kapsul','Bulat (oval)':'oval','Segitiga (atap)':'atap','Segi enam':'enam','Segi delapan':'delapan','Daun':'daun'},
+P={atap:'50% 0,100% 110px,100% 100%,0 100%',enam:'50% 0,100% 60px,100% calc(100% - 60px),50% 100%,0 calc(100% - 60px),0 60px',delapan:'32px 0,calc(100% - 32px) 0,100% 32px,100% calc(100% - 32px),calc(100% - 32px) 100%,32px 100%,0 calc(100% - 32px),0 32px'};
+if(!Object.values(K).some(v=>N[v]))return;
+const garis=(e,s)=>{const w=e.offsetWidth,h=e.offsetHeight;if(!w||!h)return;const pts=P[s].split(',').map(p=>p.trim().match(/calc\([^)]*\)|\S+/g).map((v,i)=>{const L=i?h:w,c=v.match(/calc\(100% - (\d+)px\)/);return c?L-c[1]:v.endsWith('%')?L*parseFloat(v)/100:parseFloat(v)}).join(',')).join(' ');
+ let g=e.querySelector(':scope>svg.kbg');if(!g){e.insertAdjacentHTML('beforeend','<svg class="kbg" aria-hidden="true"><polygon/></svg>');g=e.querySelector(':scope>svg.kbg')}g.setAttribute('viewBox','0 0 '+w+' '+h);g.firstChild.setAttribute('points',pts)},
+ro=new ResizeObserver(a=>a.forEach(({target:e})=>{const s=e.dataset.kb;if(P[s])garis(e,s)})),
+pasang=()=>Object.keys(HT).forEach(k=>{const s=N[K[k]];if(s)HT[k]().forEach(e=>{if(!e||e.dataset.kb)return;e.dataset.kb=s;if(P[s])e.style.setProperty('--kbp','polygon('+P[s]+')');ro.observe(e)})});
+new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});pasang()}
+function fx(D){dividers(D);bentuk(D);
 const M={gunungan:'<path d="M50 4C62 34 92 56 90 92c-2 20-20 26-34 26v18H44v-18C30 118 12 112 10 92 8 56 38 34 50 4Zm0 30c-6 16-24 34-24 54 0 12 10 20 24 20s24-8 24-20c0-20-18-38-24-54Zm-3 24h6v46h-6ZM34 76l16 12 16-12v8L50 96 34 84Z" fill-rule="evenodd"/>',
 daun:'<path d="M48 140C46 90 50 50 70 8c6 30 0 46-12 60 16-6 28-4 38 4-14 14-30 14-42 8 12 8 18 20 18 34-14-4-22-12-20-28ZM48 100C24 98 10 84 4 62c22-2 38 10 44 30Z"/>',
 bunga:'<path d="M47 140V70h6v70Z"/><g transform="translate(50 45)"><ellipse ry="18" cy="-22" rx="12"/><ellipse ry="18" cy="-22" rx="12" transform="rotate(72)"/><ellipse ry="18" cy="-22" rx="12" transform="rotate(144)"/><ellipse ry="18" cy="-22" rx="12" transform="rotate(216)"/><ellipse ry="18" cy="-22" rx="12" transform="rotate(288)"/><circle r="9"/></g><path d="M50 110c-20 2-32-8-36-22 20-2 32 6 36 22Z"/>',
@@ -570,6 +580,17 @@ body[data-hs=halaman] .hs.go.ka{animation:masukR 5s ease-in-out both}
 @keyframes masukL{0%,100%{translate:-115% 0}16%,80%{translate:0 0}}
 @keyframes masukR{0%,100%{translate:115% 0}16%,80%{translate:0 0}}
 @media(prefers-reduced-motion:reduce){.hs,.hs>*,.hd>*{animation:none!important}body[data-hs] .hs{translate:none!important}}
+[data-kb]{position:relative}
+[data-kb]:not([data-kb=kotak])>.hd{display:none}
+[data-kb=kotak]{border-radius:0!important}[data-kb=bulat]{border-radius:36px!important}
+[data-kb=kubah]{border-radius:50% 50% 16px 16px/170px 170px 16px 16px!important;padding-top:90px!important}
+[data-kb=kapsul]{border-radius:50%/110px!important;padding-top:80px!important;padding-bottom:80px!important}
+[data-kb=oval]{border-radius:50%!important;padding:22% 14%!important;min-height:min(88vw,420px)}
+[data-kb=daun]{border-radius:90px 12px!important;padding-top:48px!important;padding-bottom:48px!important}
+[data-kb=atap],[data-kb=enam],[data-kb=delapan]{clip-path:var(--kbp);border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
+[data-kb=atap]{padding-top:120px!important}[data-kb=enam]{padding-top:76px!important;padding-bottom:76px!important}
+[data-kb]::before{border-radius:inherit}
+[data-kb]>svg.kbg{position:absolute!important;inset:0;width:100%;height:100%;margin:0;pointer-events:none;fill:none;stroke:var(--ac);stroke-width:4}
 body[data-dvs=kecil]{--dvh:28px}body[data-dvs=sedang]{--dvh:48px}body[data-dvs=besar]{--dvh:76px}
 body[data-dv] .sec:not(.hide){position:relative}
 body[data-dv=video] .sec:not(.hide)::before{display:none}
