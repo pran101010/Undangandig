@@ -412,24 +412,28 @@ const HLBL={1:'Hadir',0:'Tidak hadir',2:'Ragu-ragu'};
 function msgs(){$('msgs').innerHTML=M.filter(m=>m.u&&!m.x).map(m=>'<div class="msg"><div class="av">'+esc((m.n||'?')[0].toUpperCase())+'</div><div><b>'+esc(m.n)+'</b> <small>'+(HLBL[m.h]||'')+'</small><p>'+esc(m.u)+'</p></div></div>').join('')}msgs();
 const sid=z=>z.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'tamu';
 const RC=()=>FB.db.collection('undangan').doc(U).collection('respon');
-async function sendR(n,u){const j=Math.max(1,+$('rj').value||1);if(!(FB.ok&&U)){M.unshift({n,h:hadir,u});msgs();return}
+async function sendR(n,u){const j=Math.max(1,+$('rj').value||1);if(!(FB.ok&&U)){M.unshift({n,h:hadir,u});msgs();simpan({n,h:hadir,j,u});return}
 const id=sid(n),t=Date.now(),h=hadir;let S2;
 try{await FB.db.runTransaction(async tx=>{const[a,b]=await Promise.all([tx.get(RC().doc(id)),tx.get(SR())]);const o=a.exists?a.data():{},S={hadir:0,ragu:0,tidak:0,resp:0,u:[],...(b.exists?b.data():{})};
 if(o.h!==undefined){S.resp--;if(o.h===1)S.hadir-=o.j||1;else if(o.h===2)S.ragu--;else S.tidak--}
 S.resp++;if(h===1)S.hadir+=j;else if(h===2)S.ragu++;else S.tidak++;
 ['hadir','ragu','tidak','resp'].forEach(k=>S[k]=Math.max(0,S[k]));
 S.u=S.u.filter(z=>z.id!==id);if(!o.x&&u)S.u.unshift({id,n,h,u,t});S.u=S.u.slice(0,NU);
-tx.set(RC().doc(id),{n,h,j,u,t},{merge:true});tx.set(SR(),S);S2=S});RG=S2;const mn=Math.min(...S2.u.map(z=>z.t),Infinity);M=S2.u.concat(M.filter(m=>(m.t||0)<mn));msgs();stat()}catch(e){$('rs').textContent='Gagal mengirim, coba lagi.'}}
+tx.set(RC().doc(id),{n,h,j,u,t},{merge:true});tx.set(SR(),S);S2=S});simpan({n,h,j,u});RG=S2;const mn=Math.min(...S2.u.map(z=>z.t),Infinity);M=S2.u.concat(M.filter(m=>(m.t||0)<mn));msgs();stat()}catch(e){$('rs').textContent=e&&e.code==='permission-denied'?'Konfirmasi Anda sudah tercatat. Hubungi pengundang untuk mengubahnya.':'Gagal mengirim, coba lagi.';$('kirim').disabled=e&&e.code==='permission-denied'}}
 const SR=()=>FB.db.collection('undangan').doc(U).collection('ekstra').doc('ringkas'),NU=30;let RG=null;
-$('msgs').insertAdjacentHTML('beforebegin','<p class="mut" id="rstat"></p>');
-const stat=()=>{$('rstat').textContent=RG?RG.hadir+' orang hadir · '+RG.resp+' tamu sudah merespons':''};
+
+const stat=()=>{};
 let MB=null,mDone=false;
 const more=()=>{if(!(FB.ok&&U)||mDone||MB||M.length<NU)return;MB=document.createElement('button');MB.type='button';MB.className='btn ghost sm';MB.textContent='Muat ucapan sebelumnya';
 MB.onclick=async()=>{const t=Math.min(...M.map(m=>m.t||Infinity));if(!isFinite(t)){MB.remove();return}MB.disabled=true;try{const z=await RC().orderBy('t','desc').startAfter(t).limit(20).get(),ds=z.docs.map(d=>d.data());M=M.concat(ds);msgs();if(ds.length<20){mDone=true;MB.remove();return}}catch(e){}MB.disabled=false};$('msgs').insertAdjacentElement('afterend',MB)};
 if(FB.ok&&U){M=[];SR().get().then(s=>{if(s.exists){RG=s.data();M=RG.u||[]}else return RC().orderBy('t','desc').limit(NU).get().then(z=>{M=z.docs.map(d=>d.data())})}).catch(()=>{}).then(()=>{msgs();stat();more()});if(tamu!=='Tamu undangan')RC().doc(sid(tamu)).set({n:tamu,b:Date.now()},{merge:true}).catch(()=>{})}
 let hadir=1;document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{hadir=+c.dataset.h;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));const rj=$('rj'),lb=rj.previousElementSibling;rj.style.display=lb.style.display=hadir===0?'none':'';lb.textContent=hadir===2?'Perkiraan jumlah tamu':'Jumlah tamu'});
+const kunci='rsvp:'+(U||'demo')+':'+sid(tamu);
+function kunciForm(d){$('rn').value=d.n;$('ru').value=d.u;$('rj').value=d.j;const c=document.querySelector('.chip[data-h="'+d.h+'"]');if(c)c.click();$('kirim').disabled=true;$('rs').textContent='Terima kasih, konfirmasi Anda sudah tersimpan.'}
+function simpan(d){try{localStorage.setItem(kunci,JSON.stringify(d))}catch(e){}kunciForm(d)}
+try{const d=JSON.parse(localStorage.getItem(kunci));if(d)kunciForm(d)}catch(e){}
 $('kirim').onclick=()=>{const n=$('rn').value.trim(),u=$('ru').value.trim();if(!n||!u){$('rs').textContent='Mohon isi nama dan ucapan.';return}
-sendR(n,u);$('ru').value='';$('rs').textContent='Terima kasih, ucapan Anda sudah terkirim.'};
+$('kirim').disabled=true;$('rs').textContent='Mengirim...';sendR(n,u)};
 
 let au=null,ctx=null,g=null,muted=false;
 const MI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',MO='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6m0-6 6 6"/></svg>';
@@ -500,7 +504,7 @@ if(gtOn&&gtStart){
    bt.disabled=true;
    try{
     const ref=FB.ok&&U?FB.db.collection('undangan').doc(U).collection('foto').doc(sid(nm)):null;
-    let have=false;try{have=!known&&!!localStorage.getItem(gtFlag)}catch(e){}
+    let have=false;try{have=!!localStorage.getItem(gtFlag)}catch(e){}
     if(!have&&ref)have=(await ref.get()).exists;
     if(have){gtDone('Anda sudah mengunggah foto. Maksimal 1 foto per tamu.');return}
     st.textContent='Menyiapkan foto...';const blob=await gtSmall(await aturFoto(gtFile,3/4));
