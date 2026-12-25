@@ -11,7 +11,7 @@ const WAJIB=[['1. Sampul dan nama tamu','cover nama','Nama tamu terisi otomatis 
  ['2. Mempelai','foto1 m1 ortu1 ig1 tt1 foto2 m2 ortu2 ig2 tt2',''],
  ['3. Waktu dan tempat','tanggal mulai selesai tempat alamat peta foto_akad jam acara2 foto_resepsi',''],
  ['4. Konfirmasi hadir','','Otomatis, tidak perlu diisi.']];
-const OPS=[['latar','Sampul latar belakang','lux_bg video video_full video_on','Tidak dicentang: bawaan tema.'],
+const OPS=[['latar','Sampul latar belakang','lux_bg foto_full video video_full video_on','Tidak dicentang: bawaan tema.'],
  ['galeri','Galeri foto (maks. 8)','galeri'],['musik','Musik','musik'],['teaser','Video teaser','video_isi_judul video_isi video_isi_auto video_isi_on'],
  ['ornamen','Ornamen','j1 hias_pos hias lux_orn hias_gerak hias_cepat hias_ukuran hias_sudut j2 hias_samping hias_tinggi j3 pembatas pembatas_img pembatas_tinggi'],
  ['cerita','Kisah cinta','cerita cerita_on'],['rundown','Rundown acara','rundown'],['live','Siaran langsung','live'],
@@ -23,7 +23,7 @@ function nyala(){
  const jl=$('jLatar'),video=jl&&jl.value==='video';
  Object.entries(PAKSA).forEach(([k,f])=>{const c=$('f_'+f);if(c)c.checked=k==='latar'?!!F[k]&&video:!!F[k]});
  atur();
- ambil('lux_bg').forEach(e=>e.classList.toggle('off',video));
+ ['lux_bg','foto_full'].forEach(k=>ambil(k).forEach(e=>e.classList.toggle('off',video)));
  ['video','video_full'].forEach(k=>ambil(k).forEach(e=>e.classList.toggle('off',!video)));
  const nikah=$('f_jenis').value==='Pernikahan';
  ['m2','ortu2','ig2','tt2','foto2'].forEach(k=>ambil(k).forEach(e=>e.classList.toggle('off',!nikah)));
@@ -44,15 +44,17 @@ window.susun=f=>{F=f;const root=$('fields');if(root.querySelector('.sec')){root.
 $('fields').addEventListener('change',e=>{const k=e.target.dataset.s;if(k){F[k]=e.target.checked;nyala()}else if(e.target.id==='jLatar')nyala()});
 // Yang tidak dicentang dikosongkan agar tidak tampil di undangan
 window.bersihkan=(o,f)=>{const k=(...a)=>a.forEach(x=>o[x]='');const video=$('jLatar')&&$('jLatar').value==='video';
- o.video_on=!!f.latar&&video;if(!f.latar)k('lux_bg','video');else if(video)k('lux_bg');else k('video');
+ o.video_on=!!f.latar&&video;if(!f.latar)k('lux_bg','video');else if(video)k('lux_bg');
+ if(!f.latar||video)o.foto_full=false;
+ else k('video');
  if(!f.galeri)k('galeri');if(!f.musik)k('musik');o.video_isi_on=!!f.teaser;if(!f.teaser)k('video_isi');
- if(!f.ornamen){k('hias_pos','lux_orn');o.pembatas='Tidak ada'}
+ if(!f.ornamen){k('hias_pos','lux_orn','lux_orn_vid');o.pembatas='Tidak ada'}
  o.cerita_on=!!f.cerita;if(!f.cerita)k('cerita');if(!f.rundown)k('rundown');if(!f.live)k('live');
  o.dress_on=!!f.dress;if(!f.dress)k('dress','dress_foto');if(!f.amplop)k('rekening','qris');
  o.mundur=!!f.mundur;o.galtamu=!!f.galtamu;o.fitur=f;return o};
 
 // ---- Tema tersimpan (Firebase: setting/tpl_..., hanya admin) ----
-const IKUT=/^(tema|gaya|jenis|versi|tx_.*|lux_bg|video|video_on|video_full|musik|hias.*|lux_orn|pembatas.*|galtamu|ftamu_.*|mundur)$/;
+const IKUT=/^(tema|gaya|jenis|versi|tx_.*|lux_bg|foto_full|video|video_on|video_full|musik|hias.*|lux_orn|lux_orn_vid|pembatas.*|galtamu|ftamu_.*|mundur)$/;
 let T=[];try{T=JSON.parse(localStorage.getItem('tema-simpan'))||[]}catch(e){}
 const kartu=buat('<div class="card"><h3>Tema tersimpan</h3><div></div></div>'),isiK=kartu.lastElementChild;
 $('list').before(kartu);
