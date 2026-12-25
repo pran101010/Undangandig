@@ -63,7 +63,7 @@ textarea{min-height:90px;resize:vertical}
 .chip{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--ac);background:transparent;color:var(--ink);font:700 .95rem 'Nunito Sans',sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ac);color:var(--on)}
 .chips{flex-wrap:wrap}.chip{padding:11px 4px;font-size:.88rem}
-.rq{margin:16px auto;padding:16px;border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.rq{margin:16px auto 0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .rq img{width:min(100%,260px);height:auto;background:#fff;padding:10px;border-radius:12px;cursor:zoom-in;display:block}
 #tgv{display:block;max-width:220px;width:100%;border-radius:12px;margin:10px auto}#tgv.hide{display:none}
 .msg{text-align:left;display:flex;gap:12px;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
@@ -81,8 +81,8 @@ textarea{min-height:90px;resize:vertical}
 body.lock .cover.scr{overflow-y:auto;max-height:100svh;justify-content:safe center}
 @supports (height:1svh){.arch{width:min(60vw,240px,calc(26svh*.75));margin-bottom:min(26px,2.2svh)}h1{font-size:clamp(1.9rem,min(17vw,7.5svh),5.4rem)}.cover{padding-top:calc(min(40px,3svh) + env(safe-area-inset-top,0px));padding-bottom:min(40px,3svh)}.gcard{margin:min(20px,1.8svh) 0 min(24px,2.2svh);padding:min(14px,1.4svh) 32px}}
 .av2{width:112px;height:112px}
-.rk{margin:16px auto;padding:16px;border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.rk .no{font:600 1.7rem var(--d);letter-spacing:.04em;word-break:break-all;line-height:1.2}
+.rk{margin:10px auto;padding:14px;border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.rk .no{font:600 1.4rem var(--d);letter-spacing:.04em;word-break:break-all;line-height:1.2}
 .bk{display:inline-flex;align-items:center;justify-content:center;min-width:92px;height:34px;padding:0 14px;border-radius:8px;font:800 .95rem/1 system-ui,sans-serif;letter-spacing:.02em}
 img.bk{height:36px;width:auto;max-width:150px;padding:0;background:none;object-fit:contain}
 .env{width:54px;height:54px;display:block;margin:0 auto 8px;color:var(--ac)}
@@ -403,9 +403,9 @@ else if(!ok(D.qris))$('rks').closest('section').classList.add('hide');
 const salin=(x,b,l)=>(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>{b.textContent='Tersalin';setTimeout(()=>{b.textContent=l},1800)},()=>{b.textContent='Salin manual: '+x});
 const lbx=u=>{$('lb').firstChild.src=opt(u,900);$('lb').classList.remove('hide')};
 const dlu=u=>/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)?u.replace('/upload/','/upload/fl_attachment/'):u;
-$('rks').innerHTML=D.rek.map((r,i)=>'<div class="rk">'+bank(r)+'<b class="no">'+esc(r.no)+'</b><span class="mut">a.n. '+esc(r.an)+'</span><div class="row"><button class="btn cp" data-a="no" data-i="'+i+'">Salin nomor</button>'+(ok(r.qr)?'<button class="btn ghost" data-a="qr" data-i="'+i+'">Lihat QR</button>':'')+'</div></div>').join('')
- +(ok(D.qris)?'<div class="rq"><span class="bk" style="background:var(--ac);color:var(--on)">QRIS</span><img src="'+esc(opt(D.qris,600))+'" alt="Kode QRIS" data-a="qq"><span class="mut">Scan dengan aplikasi bank atau e-wallet apa pun</span><div class="row"><button class="btn" data-a="qq">Perbesar</button><a class="btn ghost" href="'+esc(dlu(D.qris))+'" target="_blank" rel="noopener" download>Simpan gambar</a></div></div>':'');
-$('rks').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;if(a==='no')salin(D.rek[i].no,b,'Salin nomor');if(a==='qr')lbx(D.rek[i].qr);if(a==='qq')lbx(D.qris)};
+$('rks').innerHTML=D.rek.map((r,i)=>'<div class="rk">'+bank(r)+'<b class="no">'+esc(r.no)+'</b><span class="mut">'+esc(r.an)+'</span><button class="btn cp" data-a="no" data-i="'+i+'">Salin</button></div>').join('')
+ +(ok(D.qris)?'<div class="rq"><img src="'+esc(opt(D.qris,600))+'" alt="Kode QRIS" data-a="qq"><a class="btn ghost" href="'+esc(dlu(D.qris))+'" target="_blank" rel="noopener" download>Simpan QRIS</a></div>':'');
+$('rks').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;if(a==='no')salin(D.rek[i].no,b,'Salin');if(a==='qr')lbx(D.rek[i].qr);if(a==='qq')lbx(D.qris)};
 function ver(v){D.versi=v;const t=TX();document.querySelectorAll('[data-k]').forEach(e=>{if(t[e.dataset.k])e.textContent=t[e.dataset.k]});$('salam').textContent=t.salam;$('pembuka').textContent=D.pembuka||t.pb;$('penutup').textContent=D.penutup||t.pt;$('pen').textContent=t.pen;$('kutip').innerHTML=t.qt?'“'+esc(t.qt)+'”'+(t.qs?'<br><small>'+esc(t.qs)+'</small>':''):'';$('ah').textContent=t.ah;$('at').textContent=t.at;acr();document.querySelectorAll('#sv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 let M=[{n:'Rina',h:1,u:'Selamat menempuh hidup baru, semoga samawa dan selalu bahagia.'},{n:'Keluarga Pak Hadi',h:1,u:'Barakallahu lakuma, kami pasti hadir.'}];
 const HLBL={1:'Hadir',0:'Tidak hadir',2:'Ragu-ragu'};
