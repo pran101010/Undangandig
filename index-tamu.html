@@ -431,8 +431,9 @@ let hadir=1;document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{hadir=+
 const kunci='rsvp:'+(U||'demo')+':'+sid(tamu);
 function kunciForm(d){$('rn').value=d.n;$('ru').value=d.u;$('rj').value=d.j;const c=document.querySelector('.chip[data-h="'+d.h+'"]');if(c)c.click();$('kirim').disabled=true;$('rs').textContent='Terima kasih, konfirmasi Anda sudah tersimpan.'}
 function simpan(d){try{localStorage.setItem(kunci,JSON.stringify(d))}catch(e){}kunciForm(d)}
-try{const d=JSON.parse(localStorage.getItem(kunci));if(d)kunciForm(d)}catch(e){}
-$('kirim').onclick=()=>{const n=$('rn').value.trim(),u=$('ru').value.trim();if(!n||!u){$('rs').textContent='Mohon isi nama dan ucapan.';return}
+const IKLAN=new URLSearchParams(window.QS||location.search).has('iklan')||new URLSearchParams(location.search).has('iklan');
+try{const d=JSON.parse(localStorage.getItem(kunci));if(d&&!IKLAN)kunciForm(d)}catch(e){}
+$('kirim').onclick=()=>{if(IKLAN){$('rs').textContent='Terima kasih, konfirmasi Anda sudah tersimpan.';return}const n=$('rn').value.trim(),u=$('ru').value.trim();if(!n||!u){$('rs').textContent='Mohon isi nama dan ucapan.';return}
 $('kirim').disabled=true;$('rs').textContent='Mengirim...';sendR(n,u)};
 
 let au=null,ctx=null,g=null,muted=false;
