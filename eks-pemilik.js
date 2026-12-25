@@ -26,14 +26,16 @@ sakelar.onclick=async()=>{if(!D.room)return alert('Tekan Simpan dulu.');try{awai
 el('button','Lihat pesan').onclick=()=>{if(!D.room||stop)return;const P=ref.collection('eksRoom').doc(D.room).collection('pesan');
  stop=P.orderBy('w','desc').limit(30).onSnapshot(z=>{pesan.textContent='';z.docs.slice().reverse().forEach(a=>{const m=a.data(),r=el('div',m.n+': '+m.t+' ',pesan);el('button','Hapus',r).onclick=()=>P.doc(a.id).delete()})},e=>pesan.textContent='Gagal: '+e.code)};
 const acak=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-cur=g1;const daftar=el('div');
+cur=g1;D.wa=D.wa||'Hai [nama]! 🤍\n\nAda kabar bahagia, dan kamu termasuk orang terdekat yang ingin kami ajak merayakannya.\n\nIni undangan khusus untukmu:\n[link]\nPIN: [pin]\n\nPIN ini hanya untukmu, ya. Kami tunggu kehadiranmu!';
+kolom('Pesan WhatsApp (bisa diubah). [nama], [link], [pin] terisi otomatis.',D,'wa','textarea');cur.lastChild.lastChild.rows=10;
+const daftar=el('div');
 const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',pinBaru=()=>Array.from(crypto.getRandomValues(new Uint32Array(6)),n=>A[n%A.length]).join('');
 const link=n=>{const x=encodeURIComponent(n).replace(/%20/g,'+');return location.hostname.endsWith('pranproject.my.id')?'https://'+U+'.pranproject.my.id/eksklusif/'+x:location.origin+'/eksklusif.html?u='+U+'&to='+x};
 const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let jawab=0,ringkas=()=>{};
 function gambar(){ringkas();daftar.textContent='';el('p',D.teman.length+' dari 20 teman',daftar);D.teman.forEach((t,i)=>{const r=el('div','',daftar);r.style.cssText='border-bottom:1px solid #8886;padding:10px 0';
  el('b',t.n,r);el('div','PIN '+t.pin+(t.id in H?' · '+(H[t.id]?'Hadir':'Tidak hadir'):''),r);kolom('Tugas',t,'tugas','input','mis. pegang cincin',r);
- el('button','Kirim WA',r).onclick=()=>{if(!t.id)return alert('Tekan Simpan dulu.');window.open('https://wa.me/?text='+encodeURIComponent('Hai '+t.n+', ini undangan khusus untukmu:\n'+link(t.n)+'\nPIN: '+t.pin))};
+ el('button','Kirim WA',r).onclick=()=>{if(!t.id)return alert('Tekan Simpan dulu.');window.open('https://wa.me/?text='+encodeURIComponent(D.wa.replace(/\[nama\]/g,()=>t.n).replace(/\[link\]/g,()=>link(t.n)).replace(/\[pin\]/g,()=>t.pin)))};
  el('button','Hapus',r).onclick=()=>{if(confirm('Hapus '+t.n+'?')){D.teman.splice(i,1);gambar()}}})}
 const baru=el('input');baru.placeholder='Nama teman';
 el('button','Tambah teman').onclick=()=>{const n=baru.value.replace(/[\/|?#]/g,' ').trim().slice(0,40);if(!n)return;if(D.teman.length>=20)return alert('Maksimal 20 teman.');if(D.teman.some(t=>t.n.toLowerCase()===n.toLowerCase()))return alert('Nama sudah ada.');D.teman.push({n,pin:pinBaru(),tugas:''});baru.value='';gambar()};
