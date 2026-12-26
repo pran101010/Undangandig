@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Isi data undangan</title>
+<style>body{margin:0;background:#f6f1e7;color:#2b2a26;font:16px/1.6 system-ui,sans-serif}main{max-width:460px;margin:auto;padding:24px 18px}h1,h2{color:#2f5d50;font-family:Georgia,serif}label{display:block;margin-top:12px;font-weight:600}input,textarea,select,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #c9bfa8;background:#fff;color:inherit}button{margin-top:24px;background:#2f5d50;color:#fff;font-weight:700;border:0}small{display:block}</style></head><body><main id="m"><h1>Isi data undangan</h1><p>Isian tersimpan otomatis di HP ini. Yang bertanda * wajib.</p><form id="f"></form><p id="info" role="status"></p></main>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="/config.js"></script><script src="/fb.js"></script>
+<script>
+// Label harus sama dengan yang dibaca tombol "Tempel data pembeli" di panel master
+const W=['Nama panggilan (contoh Budi & Sinta)','Nama lengkap mempelai 1','Orang tua mempelai 1','Nama lengkap mempelai 2','Orang tua mempelai 2','Tanggal (contoh 23-12-2026)','Jam (contoh Akad 10.00, resepsi 12.00)','Nama tempat','Alamat','Link Google Maps'],
+O=['Instagram mempelai 1','Instagram mempelai 2','Nama bank','Nomor rekening','Atas nama','Teks dress code (contoh: sage, krem)','Kisah cinta (contoh: 2020, Bertemu, di kampus)'],
+FOTO=[['cover','Foto sampul (tegak)'],['foto1','Foto mempelai 1'],['foto2','Foto mempelai 2'],['galeri','Foto galeri (maks. 8)'],['qris','Gambar QRIS']];
+const $=i=>document.getElementById(i),f=$('f'),KUNCI='formulir';
+let S={t:{},f:{}};try{S=JSON.parse(localStorage.getItem(KUNCI))||S}catch(e){}
+const simpan=()=>{try{localStorage.setItem(KUNCI,JSON.stringify(S))}catch(e){}};
+const el=(t,p,x)=>{const e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e};
+[...W,...O].forEach((l,i)=>{const b=el('label',f,l+(i<8?' *':'')),x=el(/Alamat|Kisah/.test(l)?'textarea':'input',b);x.value=S.t[l]||'';if(i<8)x.required=true;x.oninput=()=>{S.t[l]=x.value;simpan()}});
+el('h2',f,'Foto');let proses=0;
+FOTO.forEach(([k,l])=>{const b=el('label',f,l),x=el('input',b),ket=el('small',b,S.f[k]?'Sudah terupload':'');x.type='file';x.accept='image/*';x.multiple=k==='galeri';
+ x.onchange=async()=>{const c=CONFIG.cloudinary,fs=[...x.files].slice(0,8),U=[];if(!fs.length)return;proses++;
+  try{for(let i=0;i<fs.length;i++){ket.textContent='Mengupload '+(i+1)+'/'+fs.length+'...';const d=new FormData();d.append('file',fs[i]);d.append('upload_preset',c.uploadPreset);
+    const j=await(await fetch('https://api.cloudinary.com/v1_1/'+c.cloudName+'/image/upload',{method:'POST',body:d})).json();if(!j.secure_url)throw 0;U.push(j.secure_url.replace('/upload/','/upload/c_limit,w_1400,q_auto,f_auto/'))}
+   S.f[k]=U.join('\n');simpan();ket.textContent=U.length+' foto terupload'}catch(e){ket.textContent='Upload gagal. Pilih ulang fotonya.'}proses--}});
+const kirim=el('button',f,'Kirim data');
+f.onsubmit=async e=>{e.preventDefault();const info=$('info');if(proses)return info.textContent='Tunggu upload foto selesai.';
+ const teks=[...W,...O].map(l=>l+': '+(S.t[l]||'').trim()).join('\n'),tema=new URLSearchParams(location.search).get('tema')||'';
+ if(teks.length>4000)return info.textContent='Teks terlalu panjang. Persingkat kisah cinta.';
+ kirim.disabled=true;info.textContent='Mengirim...';
+ try{if(!FB.ok)throw 0;await FB.db.collection('pesanan').add({d:teks,f:JSON.stringify({...S.f,tema}),w:Date.now()});localStorage.removeItem(KUNCI);f.remove();info.textContent='Data terkirim. Terima kasih, kami segera memproses undangan Anda.'}
+ catch(x){kirim.disabled=false;info.textContent='Gagal mengirim. Coba lagi.'}};
+</script></body></html>

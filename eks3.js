@@ -17,7 +17,7 @@ if((d.soal||[]).length&&d.p){const s=bag('Mini quiz (sekali jawab)'),isi=E('div'
 if(d.room){const s=bag('Live chat'),tombol=E('button','Buka chat',s),kotak=E('div','',s);let stop,jeda=0;
  const tutup=()=>{if(stop)stop();stop=null;kotak.textContent='';tombol.textContent='Buka chat'};
  tombol.onclick=async()=>{if(stop)return tutup();
-  const st=(await C('eksStatus').doc('chat').get()).data();if(!st||!st.buka){kotak.textContent='Chat belum dibuka oleh pemilik acara.';return}
+  const st=(await C('eksStatus').doc('chat').get()).data();if(!st||!(st.buka||st.mulai<=Date.now())){kotak.textContent='Chat belum dibuka oleh pemilik acara.';return}
   kotak.textContent='';tombol.textContent='Tutup chat';const list=E('div','',kotak),i=E('input','',kotak);i.maxLength=200;i.placeholder='Tulis pesan';
   const P=C('eksRoom').doc(d.room).collection('pesan'),k=E('button','Kirim',kotak);
   k.onclick=()=>{const t=i.value.trim();if(!t||Date.now()-jeda<3000)return;jeda=Date.now();i.value='';P.add({n:d.nama,t,w:Date.now()}).catch(()=>{i.value=t;alert('Gagal. Chat mungkin sudah ditutup.')})};

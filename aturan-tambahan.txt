@@ -1,0 +1,34 @@
+// Tempel di dalam: match /databases/{database}/documents {
+// Letakkan tepat SEBELUM "match /setting/{id}". Aturan lama jangan dihapus.
+
+    match /pesanan/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['d','f','w'])
+        && request.resource.data.d is string && request.resource.data.d.size() <= 4000
+        && request.resource.data.f is string && request.resource.data.f.size() <= 4000
+        && request.resource.data.w is int;
+      allow read, delete: if admin();
+    }
+    match /undangan/{slug}/eksBuka/{id} {
+      allow create, update: if exists(/databases/$(database)/documents/undangan/$(slug)/eks/$(id))
+        && request.resource.data.keys().hasOnly(['w']) && request.resource.data.w is int;
+      allow list, delete: if owner(slug);
+    }
+    match /undangan/{slug}/eksAlbum/{room}/foto/{id} {
+      allow read: if true;
+      allow create: if room.size() == 32
+        && request.resource.data.keys().hasOnly(['n','s','w'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60
+        && request.resource.data.s is string
+        && request.resource.data.s.matches('^https://res\\.cloudinary\\.com/mhrjypib/.*')
+        && request.resource.data.w is int;
+      allow delete: if owner(slug);
+    }
+    // Chat terjadwal
+    match /undangan/{slug}/eksRoom/{room}/pesan/{m} {
+      allow read: if get(/databases/$(database)/documents/undangan/$(slug)/eksStatus/chat).data.get('mulai', 9999999999999) <= request.time.toMillis();
+      allow create: if get(/databases/$(database)/documents/undangan/$(slug)/eksStatus/chat).data.get('mulai', 9999999999999) <= request.time.toMillis()
+        && request.resource.data.keys().hasOnly(['n','t','w'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 60
+        && request.resource.data.t is string && request.resource.data.t.size() <= 200
+        && request.resource.data.w is int;
+    }

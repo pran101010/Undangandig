@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Undangan eksklusif</title>
 <style>body{margin:0;background:#14211d;color:#f3ead7;font:16px/1.6 system-ui,sans-serif}main{max-width:440px;margin:auto;padding:32px 18px}h1{font:600 1.8rem Georgia,serif;color:#e3c27a}section,.card{border-top:1px solid #3b4d46;padding:16px 0;white-space:pre-line;overflow-wrap:anywhere}h2{font-size:1rem;color:#e3c27a;margin:0 0 6px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #e3c27a;margin-top:8px}button{background:#e3c27a;color:#14211d;font-weight:700}button.g{background:none;color:#e3c27a}a{color:#e3c27a}</style></head><body><main id="m"></main>
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="/config.js"></script><script src="/fb.js"></script><script src="/eks3.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="/config.js"></script><script src="/fb.js"></script><script src="/eks3.js"></script><script src="/amplop.js"></script>
 <script>
 const Q=new URLSearchParams(window.QS||location.search),U=Q.get('u')||'',N=(Q.get('to')||'').trim(),m=document.getElementById('m');
 const el=(t,x,p=m)=>{const e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e};
@@ -11,10 +11,10 @@ const go=el('button','Buka',f),err=el('p','',f);
 go.onclick=async()=>{if(!FB.ok||!U||!N)return err.textContent='Link tidak lengkap. Minta link baru ke pemilik acara.';
  go.disabled=true;err.textContent='Memeriksa...';
  try{const id=await hash(U+'|'+N.toLowerCase()+'|'+pin.value.trim().toUpperCase()),ref=FB.db.collection('undangan').doc(U),d=await ref.collection('eks').doc(id).get();
-  if(!d.exists)err.textContent='PIN salah.';else{f.remove();tampil(d.data(),ref.collection('eksHadir').doc(id));if(window.tahap3)tahap3(d.data(),ref,id)}}
+  if(!d.exists)err.textContent='PIN salah.';else{f.remove();if(window.amplopRahasia)amplopRahasia(d.data(),N);tampil(d.data(),ref.collection('eksHadir').doc(id),id);if(window.albumRahasia&&d.data().room){albumRahasia(bagian('Album rahasia',' '),ref,d.data().room,d.data().nama||N);tandaiBuka(ref,id)}if(window.tahap3)tahap3(d.data(),ref,id)}}
  catch(e){err.textContent='Gagal tersambung. Coba lagi.'}go.disabled=false};
 const bagian=(j,t)=>{if(!t)return;const s=el('section');el('h2',j,s);el('div',t,s);return s};
-function tampil(d,hadir){bagian('Tugas kamu',d.tugas);bagian('Dress code',d.dress);bagian('Rundown hari H',d.rundown);
+function tampil(d,hadir,id){if(window.pesanPribadi&&(d.pesan||d.foto||d.video))pesanPribadi(d,bagian('Pesan untukmu',' '));if(window.tiketQR)tiketQR(bagian('Tiket kamu',' '),id);bagian('Tugas kamu',d.tugas);bagian('Dress code',d.dress);bagian('Rundown hari H',d.rundown);
  const a=d.acara||{},s=bagian(a.nama||'Acara khusus',[a.waktu,a.tempat].filter(Boolean).join('\n'));if(!s)return;
  if(/^https:\/\//.test(a.peta||'')){const l=el('a','Buka peta',s);l.href=a.peta}
  const st=el('p','',s),tulis=h=>st.textContent=h?'Kamu menjawab: Hadir':'Kamu menjawab: Tidak hadir';
