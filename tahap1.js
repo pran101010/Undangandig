@@ -12,7 +12,7 @@ const kat=el('<div class="pil"></div>'),acr=el('<div><h2>Jenis acara</h2><div cl
 h2.before(bar);mut.after(kat);$('fields').before(acr,fit);$('save').parentElement.before(next);
 let step=0,grup='',F_={};
 const isi=(x,k)=>!!String(x[k]||'').trim();
-const tebak=x=>({latar:!!x.video_on||isi(x,'lux_bg'),galeri:isi(x,'galeri'),musik:isi(x,'musik'),teaser:!!x.video_isi_on,ornamen:!!x.nama&&(!!x.orn_bebas||!!x.garis_samping&&x.garis_samping!=='Tidak ada'||x.hias_pos!==''||!!x.pembatas&&x.pembatas!=='Tidak ada'),cerita:!!x.cerita_on,rundown:isi(x,'rundown'),live:isi(x,'live'),dress:!!x.dress_on,amplop:isi(x,'rekening')||isi(x,'qris'),mundur:x.mundur!==false,galtamu:!!x.galtamu,eksklusif:!!(x.fitur&&x.fitur.eksklusif)});
+const tebak=x=>({latar:!!x.video_on||isi(x,'lux_bg'),galeri:isi(x,'galeri'),musik:isi(x,'musik'),teaser:!!x.video_isi_on,ornamen:!!x.nama&&(!!x.orn_bebas||!!x.garis_samping&&x.garis_samping!=='Tidak ada'||!!x.pembatas&&x.pembatas!=='Tidak ada'),cerita:!!x.cerita_on,rundown:isi(x,'rundown'),live:isi(x,'live'),dress:!!x.dress_on,amplop:isi(x,'rekening')||isi(x,'qris'),mundur:x.mundur!==false,galtamu:!!x.galtamu,eksklusif:!!(x.fitur&&x.fitur.eksklusif)});
 const terapkan=()=>window.susun(F_);
 let kelola=false;
 // Kategori: Silver, Gold, Diamond + tambahan sendiri. Pindahan disimpan di S.kat

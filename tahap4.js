@@ -13,7 +13,7 @@ const WAJIB=[['1. Sampul dan nama tamu','cover nama','Nama tamu terisi otomatis 
  ['4. Konfirmasi hadir','','Otomatis, tidak perlu diisi.']];
 const OPS=[['latar','Sampul latar belakang','lux_bg foto_full video video_full video_on','Tidak dicentang: bawaan tema.'],
  ['galeri','Galeri foto (maks. 8)','galeri'],['musik','Musik','musik'],['teaser','Video teaser','video_isi_judul video_isi video_isi_auto video_isi_on'],
- ['ornamen','Ornamen','orn_bebas garis_samping garis_img j3 pembatas pembatas_vid pembatas_img pembatas_tinggi orn_lanjut j1 hias_pos hias lux_orn lux_orn_vid hias_gerak hias_cepat hias_ukuran hias_sudut j2 hias_samping hias_tinggi j4 kb_semua kb_mempelai kb_kisah kb_akad kb_resepsi kb_rundown kb_dress kb_rsvp kb_amplop kb_kado kb_live kb_penutup'],
+ ['ornamen','Ornamen','orn_bebas garis_samping garis_img garis_mode garis_bentuk j3 pembatas pembatas_vid pembatas_img pembatas_tinggi orn_lanjut j4 kb_semua kb_mempelai kb_kisah kb_akad kb_resepsi kb_rundown kb_dress kb_rsvp kb_amplop kb_kado kb_live kb_penutup'],
  ['cerita','Kisah cinta','cerita cerita_on'],['rundown','Rundown acara','rundown'],['live','Siaran langsung','live'],
  ['dress','Dress code','dress dress_foto dress_on'],['amplop','Amplop digital','rekening qris'],
  ['mundur','Hitung mundur',''],['galtamu','Galeri tamu','ftamu_jam ftamu_hari galtamu'],['eksklusif','Undangan eksklusif','']];
