@@ -269,7 +269,7 @@ $('fields').addEventListener('change',atur);
 Object.entries(HINT).forEach(([k,t])=>info(k,t));start();temaEditor();
 </script><script>/* minta & tempel data pembeli */
 (()=>{const W=[['Nama panggilan (contoh Budi & Sinta)','nama'],['Nama lengkap mempelai 1','m1'],['Orang tua mempelai 1','ortu1'],['Nama lengkap mempelai 2','m2'],['Orang tua mempelai 2','ortu2'],['Tanggal (contoh 23-12-2026)','tanggal'],['Jam (contoh Akad 10.00, resepsi 12.00)','jam'],['Nama tempat','tempat'],['Alamat','alamat'],['Link Google Maps','peta']],
-O=[['Instagram mempelai 1','ig1'],['Instagram mempelai 2','ig2'],['Nama bank','bank'],['Nomor rekening','norek'],['Atas nama','an'],['Teks dress code (contoh: sage, krem)','dress'],['Kisah cinta (contoh: 2020, Bertemu, di kampus)','cerita']],X=[['Tampilkan kisah cinta','cerita_on'],['Tampilkan dress code','dress_on'],['Video di sampul','video_on'],['Video di isi undangan','video_isi_on'],['Galeri foto dari tamu','galtamu']],P=[...W,['Link foto sampul','cover'],['Link foto mempelai 1','foto1'],['Link foto mempelai 2','foto2'],...O,...X];
+O=[['Instagram mempelai 1','ig1'],['Instagram mempelai 2','ig2'],['Nama bank','bank'],['Nomor rekening','norek'],['Atas nama','an'],['Teks dress code (contoh: sage, krem)','dress'],['Kisah cinta (contoh: 2020, Bertemu, di kampus)','cerita']],X=[['Tampilkan kisah cinta','cerita_on'],['Tampilkan dress code','dress_on'],['Video di sampul','video_on'],['Video di isi undangan','video_isi_on'],['Galeri foto dari tamu','galtamu']],P=[...W,...O,...X];
 const FOTO='Kirim juga foto lewat WA ini (lebih bagus kirim sebagai Dokumen agar tidak pecah):\n1. Foto sampul (tegak)\n2. Foto mempelai 1\n3. Foto mempelai 2\n4. Foto galeri, maksimal 8\n5. Gambar QRIS (jika ada)';
 const teks=()=>'Halo, mohon isi data undangan ini. Salin pesan ini, isi setelah tanda titik dua, lalu kirim balik.\n\n== WAJIB ==\n'+W.map(p=>p[0]+': ').join('\n')+'\n\n== BOLEH DIKOSONGKAN ==\n'+O.map(p=>p[0]+': ').join('\n')+'\n\n== FITUR (jawab Ya / Tidak) ==\n'+X.map(p=>p[0]+': ').join('\n')+'\n\n'+FOTO+'\n6. Video (jika memilih Ya)';
 const tombol=(l,fn)=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=l;b.onclick=fn;return b};
@@ -277,14 +277,6 @@ $('add').before(tombol('Minta data pembeli',()=>window.open('https://wa.me/?text
 const box=document.createElement('div');box.className='card hide';
 box.innerHTML='<textarea id="dpT" rows="8" placeholder="Tempel balasan pembeli di sini"></textarea><button type="button" id="dpI">Masukkan ke form</button>';
 const buka=tombol('Tempel data pembeli',()=>box.classList.toggle('hide'));$('fields').before(buka,box);
-const daftar=document.createElement('div');daftar.className='card hide';
-const masuk=tombol('Pesanan masuk',async()=>{daftar.classList.toggle('hide');if(daftar.classList.contains('hide'))return;daftar.textContent='Memuat…';
- try{const z=await FB.db.collection('pesanan').orderBy('t','desc').limit(50).get();daftar.textContent=z.empty?'Belum ada pesanan.':'';
-  z.docs.forEach(d=>{const t=String(d.data().teks||''),r=document.createElement('p'),nm=(t.match(/Nama panggilan[^:]*: (.*)/)||[])[1]||'Tanpa nama';
-   r.append(nm+' ',tombol('Isi ke form',()=>{if(t.split('\n').some(l=>l.startsWith('Link foto')&&!/: https:\/\/res\.cloudinary\.com\/[^\s"'<>]+$/.test(l)))return alert('Link foto tidak valid, jangan dipakai.');$('dpT').value=t;$('dpI').click()}),
-    tombol('Hapus',async()=>{if(!confirm('Hapus pesanan '+nm+'?'))return;try{await d.ref.delete();r.remove()}catch(e){toast('Gagal menghapus')}}));daftar.append(r)})}
- catch(e){daftar.textContent='Gagal memuat. Cek login admin dan Firestore Rules.'}});
-$('fields').before(masuk,daftar);
 const BL=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
 const rapi=(k,v)=>{if(k==='tanggal'){const m=v.toLowerCase().match(/(\d{1,2})[\s\/.-]+([a-z]+|\d{1,2})[\s\/.-]+(\d{4})/);if(!m)return'';const b=+m[2]||BL.indexOf(m[2])+1;return b?m[3]+'-'+String(b).padStart(2,'0')+'-'+m[1].padStart(2,'0'):''}
  if(k==='mulai'||k==='selesai'){const m=v.match(/(\d{1,2})[.:](\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:''}return v};
