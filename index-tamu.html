@@ -342,7 +342,7 @@ if(l==='3d'){if(D.tema==='kristal')document.getElementById('cover').insertAdjace
 <script>
 const vidOrn=u=>/\/video\/upload\/|\.(mp4|webm|mov)(\?|$)/i.test(u||''),kecil=u=>/res\.cloudinary\.com\/[^/]+\/video\/upload\/(?![a-z]{1,3}_[^/]*\/)/.test(u)&&!/\.webm(\?|$)/i.test(u)?u.replace('/upload/','/upload/f_mp4,vc_h264,q_auto:eco,w_400/'):u;
 // video ornamen diputar terus; dicoba lagi setelah layar disentuh atau tab dibuka kembali
-{const putar=v=>{v.muted=true;v.play().catch(()=>{})},semua=()=>document.querySelectorAll('video.ov').forEach(v=>{if(v.paused)putar(v)}),cari=()=>document.querySelectorAll('video.ov:not([data-o])').forEach(v=>{v.dataset.o='1';putar(v)});new MutationObserver(cari).observe(document.documentElement,{childList:true,subtree:true});cari();document.addEventListener('visibilitychange',()=>{if(!document.hidden)semua()});['touchstart','click'].forEach(n=>addEventListener(n,semua,{passive:true}))}
+{const putar=v=>{if(v.dataset.lihat==='0')return;v.muted=true;v.play().catch(()=>{})},io=new IntersectionObserver(a=>a.forEach(({target:v,isIntersecting:t})=>{v.dataset.lihat=t?'1':'0';t?putar(v):v.pause()}),{rootMargin:'80px'}),semua=()=>document.querySelectorAll('video.ov').forEach(v=>{if(v.paused)putar(v)}),cari=()=>document.querySelectorAll('video.ov:not([data-o])').forEach(v=>{v.dataset.o='1';io.observe(v)});new MutationObserver(cari).observe(document.documentElement,{childList:true,subtree:true});cari();document.addEventListener('visibilitychange',()=>{if(!document.hidden)semua()});['touchstart','click'].forEach(n=>addEventListener(n,semua,{passive:true}))}
 </script>
 <script>(async()=>{
 /* Data undangan. Di versi Firebase, objek ini dibaca dari undangan/<nama-link>. */
