@@ -287,7 +287,7 @@ html[data-th=carrara] .gb i{background:url("data:image/svg+xml,%3Csvg xmlns='htt
 @keyframes putar{from{transform:perspective(600px) rotateX(18deg) rotateY(0)}to{transform:perspective(600px) rotateX(18deg) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.hs,.ring{animation:none}}
 </style><script>
-function dividers(D){const P=D.pb||{};if(!P.t)return;const bd=document.body,SV={
+function dividers(D){let P=D.pb||{};if(P.t==='video'&&P.vid&&!vidOrn(P.vid))P={...P,t:'gambar',img:P.vid};if(!P.t)return;const bd=document.body,SV={
 rumbai:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='48' viewBox='0 0 80 48'><path d='M0 0H80V10Q70 24 60 10Q50 24 40 10Q30 24 20 10Q10 24 0 10Z'/><path d='M10 16V37M30 16V37M50 16V37M70 16V37' stroke='#000' stroke-width='1.6' fill='none'/><circle cx='10' cy='41' r='3'/><circle cx='30' cy='41' r='3'/><circle cx='50' cy='41' r='3'/><circle cx='70' cy='41' r='3'/></svg>",
 gelombang:"<svg xmlns='http://www.w3.org/2000/svg' width='60' height='24' viewBox='0 0 60 24'><path d='M0 12Q15 -2 30 12T60 12' fill='none' stroke='#000' stroke-width='3'/><circle cx='15' cy='20' r='2'/><circle cx='45' cy='4' r='2'/></svg>",
 sulur:"<svg xmlns='http://www.w3.org/2000/svg' width='90' height='40' viewBox='0 0 90 40'><path d='M0 20Q22 4 45 20T90 20' fill='none' stroke='#000' stroke-width='2'/><path d='M22 12c-2-8 4-11 8-9 1 6-2 10-8 9zM68 28c2 8-4 11-8 9-1-6 2-10 8-9zM45 20c-3-9 3-14 9-12 0 7-4 12-9 12zM45 20c3 9-3 14-9 12 0-7 4-12 9-12z'/></svg>",
@@ -295,7 +295,7 @@ berlian:"<svg xmlns='http://www.w3.org/2000/svg' width='520' height='28' viewBox
  if(P.t==='video'){if(!/^https:\/\/[^\s"'<>]+$/.test(P.vid||''))return;const src=kecil(P.vid).replace(',w_400/',',w_800/');
   const pasang=()=>document.querySelectorAll('.sec:not(.hide)').forEach(s=>{if(s.querySelector(':scope>video.dvv'))return;const v=document.createElement('video');v.className='ov dvv';v.muted=v.loop=v.autoplay=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.src=src;s.appendChild(v)});
   new MutationObserver(pasang).observe(bd,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});setTimeout(pasang,0)}
- else if(P.t==='gambar'){if(!/^https:\/\/[^\s"')]+$/.test(P.img||''))return;bd.style.setProperty('--dvi','url("'+P.img+'")')}else{if(!SV[P.t])return;bd.style.setProperty('--dvm','url("data:image/svg+xml,'+encodeURIComponent(SV[P.t])+'")')}
+ else if(P.t==='gambar'){if(!/^https:\/\/[^\s"\\]+$/.test(P.img||''))return;bd.style.setProperty('--dvi','url("'+P.img+'")')}else{if(!SV[P.t])return;bd.style.setProperty('--dvm','url("data:image/svg+xml,'+encodeURIComponent(SV[P.t])+'")')}
  bd.dataset.dv=P.t;bd.dataset.dvs=P.h||'sedang'}
 function bentuk(D){const K=D.kb||{},q=s=>[...document.querySelectorAll(s)],near=i=>{const e=document.getElementById(i);return e&&e.closest('.card')},
 HT={mempelai:()=>q('#mp .card'),kisah:()=>q('#cs .card'),akad:()=>q('#acr .ev:first-child'),resepsi:()=>q('#acr .ev:not(:first-child)'),rundown:()=>q('#rdl .card'),dress:()=>q('#sd .card'),rsvp:()=>[near('rn')],amplop:()=>[near('ah')],kado:()=>q('#sk .card'),live:()=>q('#sl .card'),penutup:()=>[near('penutup')]},
@@ -593,7 +593,7 @@ body[data-hs=halaman] .hs.go.ka{animation:masukR 5s ease-in-out both}
 [data-kb]>svg.kbg{position:absolute!important;inset:0;width:100%;height:100%;margin:0;pointer-events:none;fill:none;stroke:var(--ac);stroke-width:4}
 body[data-dvs=kecil]{--dvh:28px}body[data-dvs=sedang]{--dvh:48px}body[data-dvs=besar]{--dvh:76px}
 body[data-dv] .sec:not(.hide){position:relative}
-body[data-dv=video] .sec:not(.hide)::before{display:none}
+body[data-dv=video] .sec:not(.hide)::before{display:none!important}
 .sec>video.dvv{position:absolute!important;left:50%;top:0;width:100vw;max-width:none;height:var(--dvh,48px);margin:0;translate:-50% -50%;object-fit:cover;pointer-events:none}
 body[data-dv] .sec:not(.hide)::before{content:"";display:block;position:absolute;left:50%;top:0;width:100vw;height:var(--dvh,48px);margin:0;translate:-50% -50%;background:var(--ac);opacity:.85;pointer-events:none;z-index:1;-webkit-mask:var(--dvm) repeat-x center/auto 100%;mask:var(--dvm) repeat-x center/auto 100%}
 body[data-dv=rumbai] .sec:not(.hide)::before{top:-1px;translate:-50% 0}
