@@ -555,12 +555,12 @@ if(gtOn&&gtStart){
   if(known)$('tgn').style.display=$('tgn').previousElementSibling.style.display='none';
   try{if(!/[?&]iklan/.test(location.search)&&localStorage.getItem(gtFlag))gtDone('Terima kasih, foto Anda sudah diunggah.')}catch(e){}
   if(!/[?&]iklan/.test(location.search)&&known&&FB.ok&&U)FB.db.collection('undangan').doc(U).collection('foto').doc(sid(tamu)).get().then(s=>{if(s.exists)gtDone('Terima kasih, foto Anda sudah diunggah.')}).catch(()=>{});
-  $('tgp').onclick=()=>$('tgf').click();
-  $('tgf').onchange=()=>{const f=$('tgf').files[0];gtFile=null;$('tgv').classList.add('hide');$('tgk').disabled=true;if(!f)return;
+  ($('tgp')||{}).onclick=()=>$('tgf').click();
+  ($('tgf')||{}).onchange=()=>{const f=$('tgf').files[0];gtFile=null;$('tgv').classList.add('hide');$('tgk').disabled=true;if(!f)return;
    if(!/^image\//.test(f.type)){$('tgt').textContent='File harus berupa foto.';return}
    if(f.size>20*1048576){$('tgt').textContent='Ukuran foto terlalu besar (maks. 20 MB).';return}
    gtFile=f;$('tgv').src=URL.createObjectURL(f);$('tgv').classList.remove('hide');$('tgk').disabled=false;$('tgt').textContent=''};
-  $('tgk').onclick=async()=>{const nm=known?tamu:$('tgn').value.trim(),st=$('tgt'),bt=$('tgk');if(!nm){st.textContent='Mohon isi nama.';return}if(!gtFile)return;
+  ($('tgk')||{}).onclick=async()=>{const nm=known?tamu:$('tgn').value.trim(),st=$('tgt'),bt=$('tgk');if(!nm){st.textContent='Mohon isi nama.';return}if(!gtFile)return;
    if(/[?&]iklan/.test(location.search)){gtDone('Terima kasih, foto Anda sudah diunggah.');return}
    bt.disabled=true;
    try{
