@@ -35,7 +35,7 @@ function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec
 function mintaPin(){if(document.getElementById('eksPin'))return;
  const l=buat('div','position:fixed;inset:0;z-index:100001;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px'),
   k=buat('div','max-width:360px;width:100%;background:var(--bg2,#fff);color:var(--ink,#222);border-radius:24px;padding:24px;text-align:center',l);l.id='eksPin';
- buat('h3','',k,'Undangan eksklusif');buat('p','margin:0;white-space:pre-line',k,pub.eksKet||data().eksKet||'Ini undangan eksklusif untuk teman dekat dan tamu yang dihormati pengundang. Masukkan PIN Anda.');
+ buat('h3','',k,'Undangan eksklusif');buat('p','margin:0;white-space:pre-line',k,pub.eksKet||data().eksKet||'Ada tempat istimewa untuk Anda di hari bahagia kami.\nUndangan ini kami siapkan khusus, hanya untuk orang-orang terpilih.\nMasukkan PIN Anda untuk membukanya.');
  const pin=buat('input','text-transform:uppercase',k);pin.placeholder='PIN 6 karakter';pin.maxLength=6;
  const ok=buat('button','',k,'Masuk'),batal=buat('button','',k,'Batal'),info=buat('p','margin:8px 0 0',k);batal.className='g';batal.onclick=()=>l.remove();
  ok.onclick=async()=>{if(lolos){l.remove();document.getElementById('open').click();return}
