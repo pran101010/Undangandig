@@ -31,6 +31,8 @@ document.addEventListener('click',e=>{const F=e.target.closest&&e.target.closest
  tombol('+ Tambah ornamen',()=>I.click());
  tombol('Tempel link',()=>{const u=prompt('Link Cloudinary');if(u)tambah(u.trim())});
  tombol('Ikut layar / ikut bagian',()=>{if(!pilih||!W)return toast('Pilih ornamen dulu');const m=[...W.document.querySelectorAll('.obe')].find(e=>L[e.dataset.i]===pilih);if(!m)return;const r=m.getBoundingClientRect();taruh(pilih,r.left+r.width/2,r.top+r.height/2,pilih.s!=='layar');toast(pilih.s==='layar'?'Selalu tampil di layar':'Menempel di bagian ini');gambar()});
+ tombol('Salin link',()=>{if(!pilih)return toast('Ketuk ornamennya dulu');const u=pilih.u;navigator.clipboard.writeText(u).then(()=>toast('Link tersalin'),()=>prompt('Salin link ini',u))});
+ tombol('Gandakan',()=>{if(!pilih||!W)return toast('Ketuk ornamennya dulu');if(L.length>=12)return toast('Maksimal 12 ornamen');const m=[...W.document.querySelectorAll('.obe')].find(e=>L[e.dataset.i]===pilih);if(!m)return;const r=m.getBoundingClientRect();pilih={...pilih};taruh(pilih,Math.min(W.innerWidth-20,r.left+r.width/2+40),r.top+r.height/2+40,pilih.s==='layar');L.push(pilih);gambar()});
  tombol('Hapus',()=>{L=L.filter(o=>o!==pilih);pilih=null;gambar()});
  tombol('Batal',tutup);
  tombol('Selesai',()=>{F.value=L.length?JSON.stringify(L):'';tutup()});
