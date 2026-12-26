@@ -39,8 +39,6 @@ button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;borde
 </style><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script><script src="config.js"></script><script src="fb.js"></script></head><body><main>
 <div class="top"><h1 id="jd">Kirim undangan</h1></div><p class="mut" id="sub"></p>
 <nav class="tabs" id="tabs"><button data-v="vT" aria-pressed="true">Tamu</button><button data-v="vS" aria-pressed="false">Statistik</button><button data-v="vU" aria-pressed="false">Ucapan</button><button data-v="vP" aria-pressed="false">Pengaturan</button></nav>
-<div class="row" style="margin-bottom:14px;gap:8px"><button type="button" onclick="buka3('vT','nNm')">Tambah tamu</button><button type="button" onclick="buka3('vT','gList')">Kirim WA</button><button type="button" onclick="buka3('vS','sGrid')">Lihat kehadiran</button></div>
-<script>function buka3(v,id){document.querySelector('#tabs [data-v="'+v+'"]').click();const e=document.getElementById(id);e.scrollIntoView({behavior:'smooth'});if(e.tagName==='INPUT')e.focus({preventScroll:true})}</script>
 <section id="vT">
 <details open class="note" style="margin-bottom:14px"><summary><b>Cara pakai</b></summary><ol style="padding-left:20px;margin:8px 0 0">
 <li>Isi link undangan dan nama pengundang.</li>

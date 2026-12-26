@@ -15,7 +15,6 @@ logo.setAttribute('aria-label','Menu eksklusif');
 // Tombol sampul khusus undangan eksklusif: gaya tombol bawaan tema, tulisannya beda
 buat('style','',document.head,`#open.eksBtn{font-size:0!important;outline:1px solid var(--ac);outline-offset:4px}#open.eksBtn::before{content:"★  Buka Undangan Eksklusif"!important;font-size:1rem}`);
 {const b=document.getElementById('open');if(b){b.classList.add('eksBtn');b.setAttribute('aria-label','Buka undangan eksklusif')}}
-if(!window.amplopRahasia){const j=buat('script','',document.head);j.src='/amplop.js'}
 const gambar=()=>{logo.textContent='';const u=pub.eksLogo||data().eksLogo;if(/^https:\/\//.test(u||'')){const i=buat('img','display:block;width:120px;max-width:32vw;max-height:100px;object-fit:contain;object-position:left top',logo);i.src=u;i.alt='Eksklusif'}else buat('span','display:block;padding:8px 14px;border-radius:99px;background:var(--ac,#14211d);color:var(--on,#fff);font:700 13px system-ui',logo,'★ Eksklusif')};
 gambar();
 // Cadangan: logo yang ikut tersimpan di undangan
@@ -25,10 +24,6 @@ try{if(FB.ok)FB.db.collection('situs').doc('eksklusif').get().then(x=>{if(x.exis
 function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec.id='eksSec';document.getElementById('isi').after(sec);
  buat('h2','',sec,'Khusus untuk '+(d.nama||N));
  const kartu=(j,t)=>{const c=buat('div','',sec);c.className='card';buat('h3','',c,j);if(t)buat('div','',c,t);return c};
- if((d.pesan||d.foto||d.video)&&window.pesanPribadi)pesanPribadi(d,kartu('Pesan untukmu'));
- if(window.tiketQR)tiketQR(kartu('Tiket kamu'),id);
- if(window.albumRahasia&&d.room)albumRahasia(kartu('Album rahasia'),ref,d.room,d.nama||N);
- if(window.tandaiBuka)tandaiBuka(ref,id);
  if(d.tugas)kartu('Tugas kamu',d.tugas);if(d.dress)kartu('Dress code',d.dress);if(d.rundown)kartu('Rundown hari H',d.rundown);
  const a=d.acara||{},w=[a.waktu,a.tempat].filter(Boolean).join('\n');
  if(a.nama||w){const c=kartu(a.nama||'Acara khusus',w);if(/^https:\/\//.test(a.peta||'')){const l=buat('a','display:block;margin:8px 0;color:var(--ac)',c,'Buka peta');l.href=a.peta;l.target='_blank'}
@@ -47,9 +42,7 @@ function mintaPin(){if(document.getElementById('eksPin'))return;
   const p=pin.value.trim().toUpperCase();ok.disabled=true;info.textContent='Memeriksa...';
   try{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(U+'|'+N.toLowerCase()+'|'+p)));id=[...h].map(b=>b.toString(16).padStart(2,'0')).join('');
    ref=FB.db.collection('undangan').doc(U);const x=await ref.collection('eks').doc(id).get();
-   if(x.exists){lolos=true;isiData=x.data();tampil();const buka=()=>document.getElementById('open').click();
-    if(window.amplopRahasia){l.remove();amplopRahasia(isiData,N,[inv.n1,inv.n2].map(v=>(v||'').trim().charAt(0).toUpperCase()).filter(Boolean).join('&'),buka)}
-    else{pin.style.display=batal.style.display='none';ok.textContent='Buka undangan';info.textContent='PIN benar.'}}
+   if(x.exists){lolos=true;isiData=x.data();tampil();pin.style.display=batal.style.display='none';ok.textContent='Buka undangan';info.textContent='PIN benar.'}
    else info.textContent='PIN salah.'}
   catch(e){info.textContent='Gagal tersambung. Coba lagi.'}ok.disabled=false}}
 document.addEventListener('click',e=>{if(!lolos&&e.target.closest&&e.target.closest('#open')){e.stopPropagation();e.preventDefault();mintaPin()}},true);
