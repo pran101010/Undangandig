@@ -45,7 +45,7 @@ document.addEventListener('click',e=>{const F=e.target.closest&&e.target.closest
  try{const x=readForm();x.orn_bebas='';fr.src='index-tamu.html?d='+b64(JSON.stringify(toInv(x)))}catch(err){tutup();toast('Lengkapi data undangan dulu: '+err.message)}});
 
 // Menu ornamen ringkas: pengaturan lama disembunyikan sampai "lanjutan" dicentang
-(()=>{const LAMA='j1 hias_pos hias lux_orn lux_orn_vid hias_gerak hias_cepat hias_ukuran hias_sudut j2 hias_samping hias_tinggi garis_mode garis_bentuk pembatas_tinggi'.split(' ');
+(()=>{const LAMA='j1 hias_pos hias lux_orn lux_orn_vid hias_gerak hias_cepat hias_ukuran hias_sudut j2 hias_samping hias_tinggi garis_mode garis_bentuk pembatas_tinggi'.split(' ').concat('mempelai kisah akad resepsi rundown dress rsvp amplop kado live penutup'.split(' ').map(k=>'tr_'+k));
  const sembunyikan=(k,ya)=>{let e=document.querySelector('label[for="f_'+k+'"]');while(e){e.style.display=ya?'none':'';e=e.nextElementSibling;if(e&&(e.matches('label[for^="f_"]')||e.querySelector('#f_orn_lanjut')||e.matches('.sec,.row:last-child,.tema-bentuk')))break}};
  const atur=()=>{const c=document.getElementById('f_orn_lanjut');if(!c)return;LAMA.forEach(k=>sembunyikan(k,!c.checked))};
  document.addEventListener('change',e=>{if(e.target.id==='f_orn_lanjut')atur()});let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(atur,100)}).observe(document.documentElement,{childList:true,subtree:true})})();
