@@ -16,7 +16,7 @@ const O={
 const TLAB={'':'Sampul saja',semua:'Semua halaman (layar penuh)',kotak:'Semua kotak',pembuka:'Bagian pembuka',mempelai:'Kotak Mempelai',akad:'Kotak Akad',resepsi:'Kotak Resepsi dan acara lain',kisah:'Kotak Kisah cinta',rundown:'Kotak Rundown',dress:'Kotak Dress code',rsvp:'Kotak Konfirmasi hadir',amplop:'Kotak Amplop digital',penutup:'Bagian penutup'};
 const IMG={cover:'Background sampul',hal:'Background halaman',orn:'Hiasan PNG pojok'};
 const C={bg:'Warna latar',ink:'Warna tulisan',ac:'Warna aksen',on:'Tulisan di tombol'};
-const url=u=>/^https:\/\/[^\s"')]+$/.test(u||'')?u:'';
+const url=u=>/^(https:\/\/|orn\/)[^\s"')]+$/.test(u||'')?u:'';
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
 function css(g){let s='',v='';
  Object.keys(C).forEach(k=>{if(hex(g[k]))v+=`--${k}:${g[k]}!important;`});
