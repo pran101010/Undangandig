@@ -35,10 +35,10 @@ textarea{min-height:76px;resize:vertical}
 .gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.gr span{min-width:0;word-break:break-word}.gr.sent{opacity:.6}
 .tg{font-size:.8rem;padding:3px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;border-radius:999px;background:var(--pri);color:var(--on);font-weight:600;text-decoration:none}
-.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;padding:10px 4px;font-size:.85rem;background:transparent;color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed="true"]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.tabs [hidden]{display:none}.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;padding:10px 4px;font-size:.85rem;background:transparent;color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed="true"]{background:var(--pri);color:var(--on);border-color:var(--pri)}
 </style><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script><script src="config.js"></script><script src="fb.js"></script></head><body><main>
 <div class="top"><h1 id="jd">Kirim undangan</h1></div><p class="mut" id="sub"></p>
-<nav class="tabs" id="tabs"><button data-v="vT" aria-pressed="true">Tamu</button><button data-v="vS" aria-pressed="false">Statistik</button><button data-v="vU" aria-pressed="false">Ucapan</button><button data-v="vP" aria-pressed="false">Pengaturan</button></nav>
+<nav class="tabs" id="tabs"><button data-v="vT" aria-pressed="true">Tamu</button><button data-v="vS" aria-pressed="false">Statistik</button><button data-v="vU" aria-pressed="false">Ucapan</button><button data-v="vP" aria-pressed="false">Pengaturan</button><button data-v="vE" id="tabE" aria-pressed="false" hidden>Eksklusif</button></nav>
 <section id="vT">
 <details open class="note" style="margin-bottom:14px"><summary><b>Cara pakai</b></summary><ol style="padding-left:20px;margin:8px 0 0">
 <li>Isi link undangan dan nama pengundang.</li>
@@ -61,6 +61,7 @@ button.sm,a.sm{padding:7px 12px;font-size:.85rem}a.sm{display:inline-block;borde
 <section id="vU" class="hide"><p class="note">Di sini Anda bisa merapikan ucapan dan foto kiriman tamu. <b>Sembunyikan</b>: tidak tampil di undangan. <b>Hapus</b> ucapan: hanya teksnya yang hilang, data kehadiran tetap ada.</p>
 <h2 style="margin-top:0">Ucapan tamu</h2><button class="sm ghost" id="rbRing" type="button">Segarkan ringkasan</button><div id="uList"></div>
 <h2>Foto dari tamu</h2><div id="fList"></div></section>
+<section id="vE" class="hide"></section>
 <section id="vP" class="hide"><p class="note">Tempel link siaran (YouTube, Instagram, atau Zoom), diawali https://, lalu simpan. Kosongkan jika tidak ada siaran. Untuk mengubah alamat kirim kado, hubungi penyedia undangan.</p>
 <h2>Siaran langsung</h2><label for="pLive">Link siaran langsung (YouTube, Zoom, dll)</label><input id="pLive" type="url" placeholder="https://...">
 <div class="row" style="margin:16px 0"><button id="pSave">Simpan</button></div></section>
@@ -108,7 +109,7 @@ $('gList').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g
  if(b.dataset.g==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin?';return}if(CLOUD)col().doc(g.id).delete();else{S.tamu=S.tamu.split('\n').filter(l=>sid(l.split('|')[0].trim())!==g.id).join('\n');$('gNames').value=S.tamu;save();localG();render()}return}
  if(!g.st||g.st==='belum')patch(g,{st:'terkirim'});b.textContent='Kirim lagi'};
 $('sCsv').onclick=()=>copy('Nama,Status,Jumlah\n'+($('sCsv')._R||[]).map(r=>[r.n.replace(/,/g,' '),r.e[0],r.e[1]].join(',')).join('\n'));
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;['vT','vS','vU','vP'].forEach(x=>$(x).classList.toggle('hide',x!==b.dataset.v));if(b.dataset.v==='vU'&&!FL){FL=1;fotoMuat()}document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;['vT','vS','vU','vP','vE'].forEach(x=>$(x).classList.toggle('hide',x!==b.dataset.v));if(b.dataset.v==='vU'&&!FL){FL=1;fotoMuat()}document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 function bad(m){document.querySelector('main').innerHTML='<h1>Link tidak valid</h1><p class="mut">'+(m||'Minta link pemilik acara yang benar dari penyedia undangan.')+'</p>'}
 function ui(){const nm=I?I.n1+(I.n2?' & '+I.n2:''):'';
  if(I){$('jd').textContent=nm;$('sub').textContent=new Date(I.tanggal).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});document.title='Pemilik acara - '+nm}
