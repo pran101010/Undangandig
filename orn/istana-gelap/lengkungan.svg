@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180">
+  <defs>
+    <linearGradient id="archGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6e5022"/>
+      <stop offset="30%" stop-color="#d4af5a"/>
+      <stop offset="50%" stop-color="#fff0c4"/>
+      <stop offset="70%" stop-color="#c9a048"/>
+      <stop offset="100%" stop-color="#5c421a"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 178 C12 72 86 20 180 20 C274 20 348 72 348 178" fill="none" stroke="url(#archGold)" stroke-width="5"/>
+  <path d="M24 178 C24 82 92 32 180 32 C268 32 336 82 336 178" fill="none" stroke="url(#archGold)" stroke-width="1.8" opacity="0.75"/>
+  <path d="M150 20 Q180 2 210 20 Q192 26 180 36 Q168 26 150 20 Z" fill="url(#archGold)"/>
+  <circle cx="180" cy="14" r="4" fill="#fff0c4"/>
+  <circle cx="138" cy="26" r="3" fill="url(#archGold)"/>
+  <circle cx="222" cy="26" r="3" fill="url(#archGold)"/>
+</svg>

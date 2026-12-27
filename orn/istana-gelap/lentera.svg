@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 420" width="200" height="420">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#fff4c2" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#f5b841" stop-opacity="0.55"/>
+      <stop offset="75%" stop-color="#b87320" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#b87320" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3d2c19"/>
+      <stop offset="30%" stop-color="#9e7b47"/>
+      <stop offset="55%" stop-color="#c9a563"/>
+      <stop offset="80%" stop-color="#6e5028"/>
+      <stop offset="100%" stop-color="#2c1e10"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f7e2a8" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#ffdfa0" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#c98e38" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="230" r="88" fill="url(#glow)"/>
+  <rect x="97" y="0" width="6" height="82" fill="url(#brass)"/>
+  <ellipse cx="100" cy="82" rx="14" ry="5" fill="url(#brass)"/>
+  <path d="M88 86 Q100 100 112 86 L108 106 L92 106 Z" fill="url(#brass)"/>
+  <ellipse cx="100" cy="108" rx="18" ry="6" fill="url(#brass)"/>
+  <path d="M72 135 Q100 105 128 135 Z" fill="url(#brass)"/>
+  <path d="M54 152 Q100 120 146 152 Z" fill="url(#brass)"/>
+  <rect x="48" y="150" width="104" height="8" rx="3" fill="url(#brass)"/>
+  <path d="M52 150 L55 138 L58 150 Z" fill="url(#brass)"/>
+  <path d="M142 150 L145 138 L148 150 Z" fill="url(#brass)"/>
+  <path d="M75 148 L77 136 L79 148 Z" fill="url(#brass)"/>
+  <path d="M121 148 L123 136 L125 148 Z" fill="url(#brass)"/>
+  <rect x="56" y="158" width="88" height="148" fill="url(#glass)"/>
+  <ellipse cx="100" cy="232" rx="18" ry="30" fill="#ffe699" opacity="0.85"/>
+  <ellipse cx="100" cy="232" rx="10" ry="20" fill="#fffdf0"/>
+  <rect x="96" y="218" width="2" height="28" fill="#ffb833"/>
+  <rect x="102" y="218" width="2" height="28" fill="#ffb833"/>
+  <rect x="92" y="260" width="16" height="14" rx="2" fill="url(#brass)"/>
+  <rect x="52" y="158" width="7" height="150" fill="url(#brass)"/>
+  <rect x="76" y="158" width="5" height="150" fill="url(#brass)"/>
+  <rect x="119" y="158" width="5" height="150" fill="url(#brass)"/>
+  <rect x="141" y="158" width="7" height="150" fill="url(#brass)"/>
+  <path d="M59 178 Q67 158 76 178" fill="none" stroke="url(#brass)" stroke-width="3"/>
+  <path d="M81 180 Q100 156 119 180" fill="none" stroke="url(#brass)" stroke-width="3.5"/>
+  <path d="M124 178 Q133 158 141 178" fill="none" stroke="url(#brass)" stroke-width="3"/>
+  <rect x="48" y="306" width="104" height="8" rx="3" fill="url(#brass)"/>
+  <path d="M58 314 Q100 352 142 314 Z" fill="url(#brass)"/>
+  <ellipse cx="100" cy="346" rx="14" ry="5" fill="url(#brass)"/>
+  <path d="M90 350 Q100 375 110 350 Z" fill="url(#brass)"/>
+  <ellipse cx="100" cy="374" rx="7" ry="3" fill="url(#brass)"/>
+  <path d="M96 376 L100 402 L104 376 Z" fill="url(#brass)"/>
+</svg>
