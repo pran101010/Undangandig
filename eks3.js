@@ -1,4 +1,4 @@
-// Halaman teman: mini quiz, papan skor, live chat
+// Halaman teman: mini quiz, papan skor, foto spesial
 window.tahap3=(d,ref,id,buatEl)=>{
 const E=buatEl||el;
 const C=n=>ref.collection(n);
@@ -14,13 +14,6 @@ if((d.soal||[]).length&&d.p){const s=bag('Mini quiz (sekali jawab)'),isi=E('div'
  C('eksKunci').doc(id).get().then(hasil).catch(()=>{const J=[];d.soal.forEach((q,i)=>{E('p',(i+1)+'. '+q.q,isi);q.a.forEach((a,n)=>{const b=E('button',a,isi);b.className='g';b.dataset.i=i;b.onclick=()=>{J[i]=n;isi.querySelectorAll('[data-i="'+i+'"]').forEach(y=>y.className=y===b?'':'g')}})});
   const k=E('button','Kirim jawaban',isi);k.onclick=async()=>{if(J.filter(v=>v!==undefined).length<d.soal.length)return alert('Jawab semua soal dulu.');k.disabled=true;const P=[0,1,2,3,4].map(i=>J[i]||0);
    try{await C('eksJawab').doc(d.p).set({x:id,j:P});localStorage.setItem('jawab-'+d.p,JSON.stringify(P));await hasil()}catch(e){k.disabled=false;alert('Gagal mengirim. Kalau sudah pernah menjawab, muat ulang halaman.')}}})}
-if(d.room){const s=bag('Live chat'),tombol=E('button','Buka chat',s),kotak=E('div','',s);let stop,jeda=0;
- const tutup=()=>{if(stop)stop();stop=null;kotak.textContent='';tombol.textContent='Buka chat'};
- tombol.onclick=async()=>{if(stop)return tutup();
-  const st=(await C('eksStatus').doc('chat').get()).data();if(!st||!st.buka){kotak.textContent='Chat belum dibuka oleh pemilik acara.';return}
-  kotak.textContent='';tombol.textContent='Tutup chat';const list=E('div','',kotak),i=E('input','',kotak);i.maxLength=200;i.placeholder='Tulis pesan';
-  const P=C('eksRoom').doc(d.room).collection('pesan'),k=E('button','Kirim',kotak);
-  k.onclick=()=>{const t=i.value.trim();if(!t||Date.now()-jeda<3000)return;jeda=Date.now();i.value='';P.add({n:d.nama,t,w:Date.now()}).catch(()=>{i.value=t;alert('Gagal. Chat mungkin sudah ditutup.')})};
-  stop=P.orderBy('w','desc').limit(30).onSnapshot(z=>{list.textContent='';z.docs.slice().reverse().forEach(a=>{const m=a.data();E('div',m.n+': '+m.t,list)})},()=>{tutup();kotak.textContent='Chat sudah ditutup.'})};
- document.addEventListener('visibilitychange',()=>{if(document.hidden)tutup()})}
+if(/^https:\/\/res\.cloudinary\.com\/[^\s"']+$/.test(d.foto||'')){const s=bag('Foto spesial');if(d.kata)E('p',d.kata,s);
+ const i=E('img','',s);i.src=d.foto.replace('/upload/','/upload/f_auto,q_auto,c_limit,w_900/');i.alt='Foto spesial untuk '+(d.nama||'kamu');i.style.cssText='display:block;width:100%;height:auto;border-radius:14px'}
 };
