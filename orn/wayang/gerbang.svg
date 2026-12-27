@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" width="360" height="280">
+  <defs>
+    <linearGradient id="brz" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3d2415"/>
+      <stop offset="30%" stop-color="#9e6d3d"/>
+      <stop offset="50%" stop-color="#e8c378"/>
+      <stop offset="70%" stop-color="#8c5a2b"/>
+      <stop offset="100%" stop-color="#2e180c"/>
+    </linearGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff0b5"/>
+      <stop offset="50%" stop-color="#d4a03a"/>
+      <stop offset="100%" stop-color="#6b4410"/>
+    </linearGradient>
+    <filter id="gsh" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+  <g filter="url(#gsh)">
+    <!-- Outer Arch Frame -->
+    <path d="M24 270 L24 148 A156 132 0 0 1 336 148 L336 270 L294 270 L294 150 A114 96 0 0 0 66 150 L66 270 Z"
+          fill="url(#brz)" stroke="url(#goldRim)" stroke-width="2.5"/>
+    <!-- Radial Fanlight Lattice -->
+    <g stroke="url(#goldRim)" stroke-width="1.6" fill="none" opacity="0.9">
+      <path d="M66 150 A114 96 0 0 1 294 150"/>
+      <path d="M90 150 A90 76 0 0 1 270 150"/>
+      <path d="M116 150 A64 54 0 0 1 244 150"/>
+      <path d="M142 150 A38 32 0 0 1 218 150"/>
+      <line x1="180" y1="150" x2="180" y2="54"/>
+      <line x1="180" y1="150" x2="122" y2="68"/>
+      <line x1="180" y1="150" x2="238" y2="68"/>
+      <line x1="180" y1="150" x2="82" y2="102"/>
+      <line x1="180" y1="150" x2="278" y2="102"/>
+      <line x1="180" y1="150" x2="66" y2="150"/>
+      <line x1="180" y1="150" x2="294" y2="150"/>
+    </g>
+    <!-- Keystone Crest at Top -->
+    <polygon points="164,14 196,14 190,46 170,46" fill="url(#goldRim)" stroke="#3d2415" stroke-width="1.5"/>
+    <!-- Pillar Capitals -->
+    <rect x="14" y="142" width="58" height="14" rx="2" fill="url(#goldRim)" stroke="#3d2415" stroke-width="1.2"/>
+    <rect x="288" y="142" width="58" height="14" rx="2" fill="url(#goldRim)" stroke="#3d2415" stroke-width="1.2"/>
+    <!-- Pillar Bases -->
+    <rect x="14" y="252" width="58" height="18" rx="2" fill="url(#goldRim)" stroke="#3d2415" stroke-width="1.2"/>
+    <rect x="288" y="252" width="58" height="18" rx="2" fill="url(#goldRim)" stroke="#3d2415" stroke-width="1.2"/>
+    <!-- Horizontal Lintel -->
+    <rect x="64" y="146" width="232" height="10" fill="url(#brz)" stroke="url(#goldRim)" stroke-width="1.2"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 60" width="360" height="60">
+  <defs>
+    <linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d4a03a" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#d4a03a"/>
+      <stop offset="50%" stop-color="#fff0b5"/>
+      <stop offset="75%" stop-color="#d4a03a"/>
+      <stop offset="100%" stop-color="#d4a03a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <line x1="10" y1="30" x2="145" y2="30" stroke="url(#pg)" stroke-width="2"/>
+  <line x1="215" y1="30" x2="350" y2="30" stroke="url(#pg)" stroke-width="2"/>
+  <polygon points="180,8 202,30 180,52 158,30" fill="#0d3b27" stroke="#f7df8f" stroke-width="2.5"/>
+  <polygon points="180,17 193,30 180,43 167,30" fill="#d4a03a"/>
+  <circle cx="148" cy="30" r="4" fill="#f7df8f"/>
+  <circle cx="212" cy="30" r="4" fill="#f7df8f"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <defs>
+    <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0b5"/>
+      <stop offset="45%" stop-color="#d4a03a"/>
+      <stop offset="100%" stop-color="#6e4710"/>
+    </linearGradient>
+    <filter id="ss" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+  <g filter="url(#ss)" fill="none" stroke="url(#sg)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 168 L12 12 L168 12" stroke-width="4.5"/>
+    <path d="M26 146 L26 26 L146 26" stroke-width="2" stroke-dasharray="6 3"/>
+    <!-- Javanese floral scroll -->
+    <path d="M12 12 C52 12, 84 44, 84 84 C64 78, 46 60, 40 40 C60 46, 78 64, 84 84" stroke-width="2.5" fill="#124a33" fill-opacity="0.85"/>
+    <path d="M12 68 Q45 68 58 98 Q36 96 18 118" stroke-width="2.2"/>
+    <path d="M68 12 Q68 45 98 58 Q96 36 118 18" stroke-width="2.2"/>
+    <circle cx="28" cy="28" r="7" fill="url(#sg)"/>
+    <circle cx="84" cy="84" r="5" fill="#8f241f" stroke="url(#sg)" stroke-width="1.5"/>
+    <circle cx="152" cy="12" r="4" fill="url(#sg)"/>
+    <circle cx="12" cy="152" r="4" fill="url(#sg)"/>
+  </g>
+</svg>

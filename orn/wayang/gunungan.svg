@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420">
+  <defs>
+    <linearGradient id="gold3d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8a621c"/>
+      <stop offset="22%" stop-color="#f7df8f"/>
+      <stop offset="48%" stop-color="#d4a03a"/>
+      <stop offset="72%" stop-color="#fff1b8"/>
+      <stop offset="100%" stop-color="#7a4e10"/>
+    </linearGradient>
+    <linearGradient id="goldDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c9952f"/>
+      <stop offset="100%" stop-color="#5c3809"/>
+    </linearGradient>
+    <linearGradient id="emerald3d" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1b6345"/>
+      <stop offset="55%" stop-color="#0d3b27"/>
+      <stop offset="100%" stop-color="#051c12"/>
+    </linearGradient>
+    <linearGradient id="maroon3d" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8f241f"/>
+      <stop offset="100%" stop-color="#3d0b09"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.65"/>
+    </filter>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#ffdd7a" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffdd7a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="160" cy="210" rx="140" ry="185" fill="url(#glow)"/>
+  <g filter="url(#sh)">
+    <!-- Outer silhouette leaf -->
+    <path d="M160 12 C185 75, 290 140, 286 260 C282 325, 232 360, 192 364 L184 398 L136 398 L128 364 C88 360, 38 325, 34 260 C30 140, 135 75, 160 12 Z"
+          fill="url(#gold3d)" stroke="#4a2e08" stroke-width="2.5"/>
+    <!-- Inner emerald body -->
+    <path d="M160 28 C182 86, 272 146, 268 256 C264 312, 222 344, 184 348 L136 348 C98 344, 56 312, 52 256 C48 146, 138 86, 160 28 Z"
+          fill="url(#emerald3d)" stroke="url(#gold3d)" stroke-width="3"/>
+    <!-- Ornamental inner filigree border -->
+    <path d="M160 44 C178 96, 256 152, 252 252 C249 302, 212 330, 178 334 L142 334 C108 330, 71 302, 68 252 C64 152, 142 96, 160 44 Z"
+          fill="none" stroke="url(#gold3d)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <!-- Tree of life (Kalpataru) trunk -->
+    <path d="M150 328 L153 210 L145 140 L160 72 L175 140 L167 210 L170 328 Z" fill="url(#gold3d)"/>
+    <!-- Branches symmetric -->
+    <g stroke="url(#gold3d)" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M158 245 Q115 235 90 205 Q110 218 130 220"/>
+      <path d="M162 245 Q205 235 230 205 Q210 218 190 220"/>
+      <path d="M158 200 Q112 185 92 155 Q115 168 138 175"/>
+      <path d="M162 200 Q208 185 228 155 Q205 168 182 175"/>
+      <path d="M158 155 Q128 138 118 112"/>
+      <path d="M162 155 Q192 138 202 112"/>
+    </g>
+    <!-- Decorative blossoms -->
+    <g fill="#f7df8f" stroke="#5c3809" stroke-width="0.8">
+      <circle cx="90" cy="205" r="7"/><circle cx="230" cy="205" r="7"/>
+      <circle cx="92" cy="155" r="6"/><circle cx="228" cy="155" r="6"/>
+      <circle cx="118" cy="112" r="5.5"/><circle cx="202" cy="112" r="5.5"/>
+      <circle cx="160" cy="70" r="6.5"/>
+    </g>
+    <!-- Central Kala / Candi Gate base -->
+    <path d="M108 334 L108 282 L126 266 L160 256 L194 266 L212 282 L212 334 Z" fill="url(#maroon3d)" stroke="url(#gold3d)" stroke-width="2.5"/>
+    <path d="M138 334 L138 288 C138 274, 182 274, 182 288 L182 334 Z" fill="#0d0805" stroke="url(#gold3d)" stroke-width="2"/>
+    <!-- Base pedestal -->
+    <rect x="122" y="348" width="76" height="14" rx="4" fill="url(#gold3d)" stroke="#4a2e08" stroke-width="1.5"/>
+    <rect x="136" y="362" width="48" height="32" rx="3" fill="url(#goldDark)" stroke="#f7df8f" stroke-width="1"/>
+  </g>
+</svg>
