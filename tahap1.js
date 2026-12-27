@@ -25,7 +25,11 @@ SK.push('kat');
 async function simpanKat(d){S.kat=JSON.stringify(d);saringTema();try{localStorage.setItem('setting-demo',JSON.stringify(S))}catch(e){}if(FB.cloud)try{await setRef().set({kat:S.kat},{merge:true})}catch(e){toast('Gagal simpan kategori: '+(e.code||e.message))}}
 const tombolKelola=el('<div class="row" style="margin-top:14px"><button type="button" class="ghost">Kelola tema</button></div>');
 form.appendChild(tombolKelola);
-function saringTema(){const G=semuaKat(),keys=Object.keys(TH),d=katData();
+const boleh=k=>k==='ratu'||k.startsWith('k_');
+function saringTema(){kat.innerHTML='';const semuaTampil=$('themes');[semuaTampil,$('pv')].forEach(e=>e.classList.toggle('off',step!==0&&!kelola));next.classList.toggle('off',step===3);
+ semuaTampil.querySelectorAll('.tg0').forEach(e=>e.classList.add('off'));semuaTampil.querySelectorAll('[data-t]').forEach(c=>c.classList.toggle('off',!boleh(c.dataset.t)));
+ form.querySelectorAll(':scope>.row button').forEach(x=>{if(x.textContent==='+ Kategori')x.parentElement.style.display='none';if(x.textContent==='☆ Favorit')x.style.display='none'})}
+function kategoriLama(){const G=semuaKat(),keys=Object.keys(TH),d=katData();
  if(!G.includes(grup))grup='';
  const tb=(a,t)=>'<button type="button" '+a+'>'+t+'</button>';
  let h;

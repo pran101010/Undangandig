@@ -45,7 +45,9 @@ document.addEventListener('click',e=>{const F=e.target.closest&&e.target.closest
  try{const x=readForm();x.orn_bebas='';fr.src='index-tamu.html?d='+b64(JSON.stringify(toInv(x)))}catch(err){tutup();toast('Lengkapi data undangan dulu: '+err.message)}});
 
 // Menu ornamen ringkas: pengaturan lama disembunyikan sampai "lanjutan" dicentang
-(()=>{const LAMA='j1 hias_pos hias lux_orn lux_orn_vid hias_gerak hias_cepat hias_ukuran hias_sudut j2 hias_samping hias_tinggi j4 kb_semua kb_mempelai kb_kisah kb_akad kb_resepsi kb_rundown kb_dress kb_rsvp kb_amplop kb_kado kb_live kb_penutup'.split(' ');
- const s=document.createElement('style');s.textContent='.ringkas-sembunyi{display:none!important}';document.head.append(s);
- const atur=()=>{const c=document.getElementById('f_orn_lanjut');if(!c)return;LAMA.forEach(k=>{let e=document.querySelector('label[for="f_'+k+'"]');while(e){e.classList.toggle('ringkas-sembunyi',!c.checked);e=e.nextElementSibling;if(e&&(e.matches('label[for^="f_"]')||e.querySelector('#f_orn_lanjut')||e.matches('.sec,.row:last-child')))break}})};
+(()=>{const LAMA='j1 hias_pos hias lux_orn lux_orn_vid hias_gerak hias_cepat hias_ukuran hias_sudut j2 hias_samping hias_tinggi garis_mode garis_bentuk kotak_transparan pembatas_tinggi'.split(' ');
+ // Bentuk kotak ditentukan tema: pilihan per kotak tidak ditampilkan lagi (nilai lama tetap tersimpan)
+ const BENTUK='j4 kb_semua kb_mempelai kb_kisah kb_akad kb_resepsi kb_rundown kb_dress kb_rsvp kb_amplop kb_kado kb_live kb_penutup'.split(' ');
+ const sembunyikan=(k,ya)=>{let e=document.querySelector('label[for="f_'+k+'"]');while(e){e.classList.toggle('ringkas-sembunyi',ya);e=e.nextElementSibling;if(e&&(e.matches('label[for^="f_"]')||e.querySelector('#f_orn_lanjut')||e.matches('.sec,.row:last-child,.tema-bentuk')))break}};
+ const atur=()=>{const c=document.getElementById('f_orn_lanjut');if(!c)return;LAMA.forEach(k=>sembunyikan(k,!c.checked));BENTUK.forEach(k=>sembunyikan(k,true))};
  document.addEventListener('change',e=>{if(e.target.id==='f_orn_lanjut')atur()});let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(atur,100)}).observe(document.documentElement,{childList:true,subtree:true})})();
