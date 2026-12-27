@@ -24,6 +24,8 @@ try{if(FB.ok)FB.db.collection('situs').doc('eksklusif').get().then(x=>{if(x.exis
 function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec.id='eksSec';document.getElementById('isi').after(sec);
  buat('h2','',sec,'Khusus untuk '+(d.nama||N));
  const kartu=(j,t)=>{const c=buat('div','',sec);c.className='card';buat('h3','',c,j);if(t)buat('div','',c,t);return c};
+ if(/^https:\/\/res\.cloudinary\.com\/[^\s"']+$/.test(d.foto||'')){const s=kartu(d.nama||N);if(d.kata)buat('p','',s,d.kata);
+ const i=buat('img','',s);i.src=d.foto.replace('/upload/','/upload/f_auto,q_auto,c_limit,w_900/');i.alt='Foto spesial untuk '+(d.nama||'kamu');i.style.cssText='display:block;width:100%;height:auto;border-radius:14px'}
  if(d.tugas)kartu('Tugas kamu',d.tugas);if(d.dress)kartu('Dress code',d.dress);if(d.rundown)kartu('Rundown hari H',d.rundown);
  const a=d.acara||{},w=[a.waktu,a.tempat].filter(Boolean).join('\n');
  if(a.nama||w){const c=kartu(a.nama||'Acara khusus',w);if(/^https:\/\//.test(a.peta||'')){const l=buat('a','display:block;margin:8px 0;color:var(--ac)',c,'Buka peta');l.href=a.peta;l.target='_blank'}

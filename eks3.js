@@ -14,6 +14,5 @@ if((d.soal||[]).length&&d.p){const s=bag('Mini quiz (sekali jawab)'),isi=E('div'
  C('eksKunci').doc(id).get().then(hasil).catch(()=>{const J=[];d.soal.forEach((q,i)=>{E('p',(i+1)+'. '+q.q,isi);q.a.forEach((a,n)=>{const b=E('button',a,isi);b.className='g';b.dataset.i=i;b.onclick=()=>{J[i]=n;isi.querySelectorAll('[data-i="'+i+'"]').forEach(y=>y.className=y===b?'':'g')}})});
   const k=E('button','Kirim jawaban',isi);k.onclick=async()=>{if(J.filter(v=>v!==undefined).length<d.soal.length)return alert('Jawab semua soal dulu.');k.disabled=true;const P=[0,1,2,3,4].map(i=>J[i]||0);
    try{await C('eksJawab').doc(d.p).set({x:id,j:P});localStorage.setItem('jawab-'+d.p,JSON.stringify(P));await hasil()}catch(e){k.disabled=false;alert('Gagal mengirim. Kalau sudah pernah menjawab, muat ulang halaman.')}}})}
-if(/^https:\/\/res\.cloudinary\.com\/[^\s"']+$/.test(d.foto||'')){const s=bag('Foto spesial');if(d.kata)E('p',d.kata,s);
- const i=E('img','',s);i.src=d.foto.replace('/upload/','/upload/f_auto,q_auto,c_limit,w_900/');i.alt='Foto spesial untuk '+(d.nama||'kamu');i.style.cssText='display:block;width:100%;height:auto;border-radius:14px'}
+
 };
