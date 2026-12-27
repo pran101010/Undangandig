@@ -199,8 +199,18 @@ function eks(D,id){const [,,b2,,,m,l,buka,huruf,sudut]=EKS[id],P='html[data-th] 
  const a=document.createElement('div');a.className='awal';a.innerHTML=`<i class="${buka}"></i>`+(buka==='gerbang'?'<i class="gerbang"></i>':'')+'<div class="isi"><div class="lb2"></div><b></b><span></span><button class="btn">Masuk</button></div>';
  a.querySelector('b').textContent=[D.n1,D.n2].filter(Boolean).join(' & ');a.querySelector('span').textContent='Kepada Yth. '+(new URLSearchParams(window.QS||location.search).get('to')||'Tamu undangan');
  a.querySelector('button').onclick=()=>a.classList.add('buka');document.body.appendChild(a)}
+// paket tema: bentuk kotak, pembatas, hiasan samping, ornamen gerak (SVG tampil sebagai gambar, tanpa skrip)
+function paket(g,pk){const P=g.paket;if(!P)return;pk=pk||{};const u=s=>'data:image/svg+xml,'+encodeURIComponent(String(s));
+ let c='@keyframes pkAyun{from{rotate:-7deg}to{rotate:7deg}}@keyframes pkNaik{from{translate:0 0}to{translate:0 -14px}}.pk{position:fixed;pointer-events:none;z-index:3}';
+ const R={kubah:'150px 150px 12px 12px',kotak:'4px',membulat:'28px',daun:'60px 8px'}[P.kotak];if(R)c+=`html[data-th] .card,html[data-th] .ev{border-radius:${R}!important}`;
+ if(P.pembatas&&pk.b!==0)c+=`html[data-th] .sec::after{content:"";display:block;height:34px;margin:18px -20px 0;background:url("${u(P.pembatas)}") repeat-x center/auto 100%}`;
+ const e=document.createElement('style');e.textContent=c;document.body.appendChild(e);
+ const taruh=(el,css)=>{el.className='pk';el.style.cssText=css;document.body.appendChild(el)};
+ if(P.samping&&pk.s!==0)['left:0','right:0;scale:-1 1'].forEach(p=>taruh(document.createElement('div'),`top:0;bottom:0;width:22px;${p};background:url("${u(P.samping)}") repeat-y center top/100% auto`));
+ if(pk.g!==0)(P.gerak||[]).slice(0,4).forEach(o=>{const i=new Image;i.alt='';i.src=u(o.gambar);i.style.opacity=.85;const [v,h]=String(o.posisi||'bawah-kiri').split('-');
+  taruh(i,`width:${Math.min(40,+o.lebar||24)}vw;max-width:150px;${v==='atas'?'top':'bottom'}:${v==='atas'?0:'84px'};${h==='kanan'?'right:4px;scale:-1 1':'left:4px'};opacity:.85;transform-origin:50% 100%;animation:${o.efek==='naik'?'pkNaik':'pkAyun'} 3s ease-in-out infinite alternate`)})}
 // halaman tamu
-window.pakaiTema=D=>{const g=D.gaya;if(!g)return;const L=D.lux=D.lux||{};if(!L.bg)L.bg=g.cover;if(!L.orn)L.orn=g.orn;window.GULIR=+g.cepat||2;const e=document.createElement('style');e.textContent=css(g);document.body.appendChild(e);pasangOrn(g.orns);if(g.skin==='ratu')ratu();if(g.skin==='sultan')sultan(D);if(EKS[g.skin])eks(D,g.skin)};
+window.pakaiTema=D=>{const g=D.gaya;if(!g)return;setTimeout(()=>paket(g,D.pk),0);const L=D.lux=D.lux||{};if(!L.bg)L.bg=g.cover;if(!L.orn)L.orn=g.orn;window.GULIR=+g.cepat||2;const e=document.createElement('style');e.textContent=css(g);document.body.appendChild(e);pasangOrn(g.orns);if(g.skin==='ratu')ratu();if(g.skin==='sultan')sultan(D);if(EKS[g.skin])eks(D,g.skin)};
 // panel master
 let T=[],ORI;
 const ref=()=>FB.db.collection('setting').doc('tema');
@@ -227,10 +237,11 @@ function menu(){
  const tb=(a,l,on)=>`<button type="button" class="sm${on?'':' ghost'}" data-a="${a}">${esc(l)}</button>`;
  const asal=themes;
  window.themes=()=>{Object.entries(TH).forEach(([k,t])=>{t.n0=t.n0||t.n;t.nm0=t.nm0||t.nm;t.n=M.nama[k]||t.n0;t.nm=M.nama[k]||t.nm0});asal();
-  $('themes').querySelectorAll('[data-t]').forEach(c=>{const k=c.dataset.t;c.style.display=(F==='#'?M.hide.includes(k):!M.hide.includes(k)&&(!F||(M.fav[F]||[]).includes(k)))?'':'none'});
+  $('themes').querySelectorAll('[data-t]').forEach(c=>{const k=c.dataset.t;const lama=ORI&&ORI[k]&&k!=='ratu'&&!T.some(t=>t.id===k);c.style.display=!lama&&(F==='#'?M.hide.includes(k):!M.hide.includes(k)&&(!F||(M.fav[F]||[]).includes(k)))?'':'none'});
   bar.innerHTML=tb('f:','Semua',!F)+Object.keys(M.fav).map(n=>tb('f:'+n,'☆ '+n,F===n)).join('')+tb('baru','+ Kategori')+(M.hide.length?tb('f:#','Tersembunyi',F==='#'):'')+(M.fav[F]?tb('kn','Ganti nama kategori')+tb('kh','Hapus kategori'):'');
-  aksi.innerHTML=tb('fav','☆ Favorit')+tb('nama','Ganti nama')+tb('hapus',M.hide.includes(theme)?'Munculkan':'Hapus')+'<div id="tFav" style="width:100%"></div>'};
- const klik=async e=>{const a=e.target.dataset.a;if(!a)return;const nm=()=>(prompt('Nama:')||'').trim().slice(0,25);
+  aksi.innerHTML=tb('unduh','⬇ Unduh .json')+tb('fav','☆ Favorit')+tb('nama','Ganti nama')+tb('hapus',M.hide.includes(theme)?'Munculkan':'Hapus')+'<div id="tFav" style="width:100%"></div>'};
+ const klik=async e=>{const a=e.target.dataset.a;if(!a)return;
+  if(a==='unduh'){const x=TH[theme],l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({n:x.n.replace(/ \((Kustom|Platinum)\)| \*$/g,''),g:x.gaya||{base:theme}},null,1)],{type:'application/json'}));l.download='tema-'+theme+'.json';l.click();return}const nm=()=>(prompt('Nama:')||'').trim().slice(0,25);
   if(a.startsWith('f:')){F=a.slice(2);return themes()}
   if(a==='baru'){const n=nm();if(n&&n!=='#'&&!M.fav[n]){M.fav[n]=[];tulis()}}
   if(a==='kn'){const n=nm();if(n&&n!=='#'&&!M.fav[n]){M.fav[n]=M.fav[F];delete M.fav[F];F=n;tulis()}}
@@ -248,7 +259,8 @@ function menu(){
  $('tUp').onclick=()=>$('tUpBox').classList.toggle('hide');
  $('tSalin').onclick=()=>navigator.clipboard.writeText(PERINTAH).then(()=>toast('Perintah tersalin'),()=>prompt('Salin perintah ini:',PERINTAH));
  $('tFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse((await f.text()).replace(/^\s*```(json)?|```\s*$/g,''));if(!x.n||!x.g)throw 0;if((x.g.css||'').length>6000)return toast('CSS terlalu panjang (maks 6000)');
-   const nid='k_'+Date.now();await simpan([...T,{id:nid,n:String(x.n).slice(0,25),g:{...x.g,base:ORI[x.g.base]?x.g.base:'putih'}}]);theme=nid;F='';themes();pv();$('tCek').click();toast('Tema ditambahkan')}catch(x){toast('File tema tidak bisa dibaca')}e.target.value=''};
+   const nama=String(x.n).slice(0,25),ada=T.find(t=>t.n===nama),timpa=ada&&confirm('Tema "'+nama+'" sudah ada.\nOK = Timpa. Batal = simpan sebagai tema baru.\nUndangan yang sudah jadi baru berubah setelah disimpan ulang.');
+   const nid=timpa?ada.id:'k_'+Date.now();await simpan([...T.filter(t=>t.id!==nid),{id:nid,n:ada&&!timpa?(nama.slice(0,22)+' 2'):nama,g:{...x.g,base:ORI[x.g.base]?x.g.base:'putih'}}]);theme=nid;F='';themes();pv();$('tCek').click();toast('Tema ditambahkan')}catch(x){toast('File tema tidak bisa dibaca')}e.target.value=''};
  const ed=$('tEd'),G={bg:'Warna',ink:'Warna',ac:'Warna',on:'Warna',fj:'Warna',fi:'Warna',uj:'Warna',ui:'Warna',base:'Warna',cover:'Gambar',hal:'Gambar',orn:'Gambar',muncul:'Gerak',gulir:'Gerak',cepat:'Gerak',hujan:'Gerak'};
  const tampil=()=>{[...ed.children].forEach(el=>{if(el.dataset.tab)el.style.display=el.dataset.tab===tab?'':'none'});ed.querySelectorAll('[data-tb]').forEach(b=>b.classList.toggle('ghost',b.dataset.tb!==tab));
   const f=$('tfoto');if(f)f.style.display=!ed.classList.contains('hide')&&tab==='Gambar'?'':'none'};
