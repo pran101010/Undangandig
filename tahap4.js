@@ -13,7 +13,7 @@ const WAJIB=[['1. Sampul dan nama tamu','cover nama','Nama tamu terisi otomatis 
  ['4. Konfirmasi hadir','','Otomatis, tidak perlu diisi.']];
 const OPS=[['latar','Sampul latar belakang','lux_bg foto_full video video_full video_on','Tidak dicentang: bawaan tema.'],
  ['galeri','Galeri foto (maks. 8)','galeri'],['musik','Musik','musik'],['teaser','Video teaser','video_isi_judul video_isi video_isi_auto video_isi_on'],
- ['ornamen','Ornamen','pk_pembatas pk_samping pk_gerak orn_bebas garis_samping garis_img garis_mode garis_bentuk j3 pembatas pembatas_vid pembatas_img pembatas_tinggi orn_lanjut j4 kb_semua kb_mempelai kb_kisah kb_akad kb_resepsi kb_rundown kb_dress kb_rsvp kb_amplop kb_kado kb_live kb_penutup'],
+ ['ornamen','Ornamen','pk_pembatas pk_samping pk_gerak orn_bebas garis_samping garis_img garis_mode garis_bentuk j3 pembatas pembatas_vid pembatas_img pembatas_tinggi orn_lanjut j4 kotak_transparan tr_mempelai tr_kisah tr_akad tr_resepsi tr_rundown tr_dress tr_rsvp tr_amplop tr_kado tr_live tr_penutup'],
  ['cerita','Kisah cinta','cerita cerita_on'],['rundown','Rundown acara','rundown'],['live','Siaran langsung','live'],
  ['dress','Dress code','dress dress_foto dress_on'],['amplop','Amplop digital','rekening qris'],
  ['mundur','Hitung mundur',''],['galtamu','Galeri tamu','ftamu_jam ftamu_hari galtamu'],['eksklusif','Undangan eksklusif','']];
@@ -54,7 +54,7 @@ window.bersihkan=(o,f)=>{const k=(...a)=>a.forEach(x=>o[x]='');const video=$('jL
  o.mundur=!!f.mundur;o.galtamu=!!f.galtamu;o.fitur=f;return o};
 
 // ---- Tema tersimpan (Firebase: setting/tpl_..., hanya admin) ----
-const IKUT=/^(tema|gaya|jenis|versi|tx_.*|lux_bg|foto_full|video|video_on|video_full|musik|hias.*|lux_orn|lux_orn_vid|pembatas.*|kb_.*|orn_bebas|garis_.*|galtamu|ftamu_.*|mundur)$/;
+const IKUT=/^(tema|gaya|jenis|versi|tx_.*|lux_bg|foto_full|pudar_bawah|video|video_on|video_full|musik|hias.*|lux_orn|lux_orn_vid|pembatas.*|kb_.*|tr_.*|kotak_transparan|orn_bebas|garis_.*|galtamu|ftamu_.*|mundur)$/;
 let T=[];try{T=JSON.parse(localStorage.getItem('tema-simpan'))||[]}catch(e){}
 const kartu=buat('<div class="card"><h3>Tema tersimpan</h3><div></div></div>'),isiK=kartu.lastElementChild;
 $('list').before(kartu);
