@@ -397,6 +397,7 @@ cerita:{on:1,items:[{th:'2019',jd:'Pertama bertemu',tx:'Kami dipertemukan di seb
 try{const q=new URLSearchParams(window.QS||location.search).get('d');if(q)Object.assign(D,JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){}
 const U=new URLSearchParams(window.QS||location.search).get('u');
 try{if(U&&FB.ok){const sn=await FB.db.collection('undangan').doc(U).get();if(sn.exists)Object.assign(D,sn.data().inv)}}catch(e){}
+if(D.contoh){D.sampai='';D.sts='Aktif';if(D.eks&&D.acara&&D.acara[0]){const h=new Date(Date.now()+7*36e5+7*864e5).toISOString().slice(0,10),n=Date.parse(h)-Date.parse(String(D.acara[0].iso).slice(0,10)),g=s=>s&&String(s).replace(/^\d{4}-\d\d-\d\d/,d=>new Date(Date.parse(d)+n).toISOString().slice(0,10));if(Number.isFinite(n)){D.acara.forEach(a=>{a.iso=g(a.iso);a.e=g(a.e)});D.tanggal=D.acara[0].iso}}}
 if(D.mundur===false)document.head.insertAdjacentHTML('beforeend','<style>html body #cd{display:none!important}</style>');
 try{const o=window.parent!==window&&window.parent.IKLAN;if(o){D.tema=o.tema;D.gaya=o.gaya}}catch(e){} // untuk iklan.html
 if(D.sts==='Selesai'||(D.sampai&&Date.now()>new Date(D.sampai+'T23:59:59+07:00').getTime())){document.body.className='';document.body.innerHTML='<p style="padding:40vh 24px 0;text-align:center">Masa aktif undangan ini sudah berakhir. Terima kasih.</p>';throw new Error('masa aktif berakhir')}
@@ -548,7 +549,7 @@ new MutationObserver(()=>{if(A.classList.contains('hdh-tutup')===buka||K.classLi
 $('kc').onclick=()=>{const k=X.kado||{},t=[k.nama,k.alamat,k.hp].filter(Boolean).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('kc').textContent='Tersalin',()=>$('kc').textContent='Salin manual dari teks di atas')};
 if(FB.ok&&U)FB.db.collection('undangan').doc(U).collection('ekstra').doc('info').onSnapshot(s=>{if(s.exists)X={...X,...s.data()};paint()},()=>{})}
 {/* Galeri tamu: 1 foto per tamu, diunggah ke Cloudinary */
-const force=new URLSearchParams(window.QS||location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtN=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?v:d},gtJ=gtN(D.gtj,4),gtH=gtN(D.gth,14),gtStart=force||now>=T-gtJ*36e5,gtOpen=gtStart&&(force||now<=EN+gtH*864e5);
+const force=new URLSearchParams(window.QS||location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtN=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?v:d},gtJ=gtN(D.gtj,4),gtH=gtN(D.gth,14),gtStart=force||!!D.contoh||now>=T-gtJ*36e5,gtOpen=gtStart&&(force||!!D.contoh||now<=EN+gtH*864e5);
 const gtCL=(()=>{const c=(window.CONFIG&&CONFIG.cloudinary)||{},d=D.cld||{};return{cn:c.cloudName||d.cn||'',up:c.uploadPreset||d.up||''}})();
 const gtRe=/^https:\/\/res\.cloudinary\.com\/[^\s"')]+$/,known=tamu!=='Tamu undangan',gtFlag='tg:'+(U||'demo');
 let GT=[],gtFile=null;
