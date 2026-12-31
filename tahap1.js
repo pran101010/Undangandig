@@ -55,7 +55,7 @@ function tampil(){const n=step,top=form.querySelector(':scope>.top'),simpanBaris
   else if(e===fit)on=n===2;
   else if(e===kat)on=n===0&&!kelola;
   else if([h2,mut,$('themes'),$('pv'),tombolKelola].includes(e))on=n===0;
-  else if(e===$('fields')||e===simpanBaris||e===$('err')||e.querySelector('#dpT')||e.textContent==='Tempel data pembeli')on=n===3;
+  else if(e===$('fields')||e===simpanBaris||e===$('err')||e.id==='barisSalin'||e.querySelector('#dpT')||e.textContent==='Tempel data pembeli')on=n===3;
   else on=n===0&&kelola;
   e.classList.toggle('off',!on)});
  tombolKelola.firstElementChild.textContent=kelola?'Selesai kelola tema':'Kelola tema';
@@ -140,5 +140,5 @@ const tempel=tb('Tempel isi',()=>{let d=null;try{d=JSON.parse(localStorage.getIt
  cur={...cur,...bacaAsli(),...d};if(d.cerita)cur.cerita_on=true;if(d.dress||d.dress_foto)cur.dress_on=true;if(d.video_isi)cur.video_isi_on=true;
  if(d.cover)coverURL=d.cover;const t=tebak(cur);['galeri','musik','cerita','rundown','live','dress','amplop','teaser'].forEach(k=>{if(t[k])F_[k]=true});
  fields();terapkan();atur();pv();toast('Isi ditempel, cek lalu simpan')});
-const baris=document.createElement('div');baris.className='row';baris.append(salin,tempel);$('fields').before(baris);
+const baris=document.createElement('div');baris.className='row';baris.id='barisSalin';baris.append(salin,tempel);$('fields').before(baris);
 })();
