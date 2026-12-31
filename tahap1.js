@@ -128,4 +128,17 @@ function pasang(){$('fields').querySelectorAll('.kol:not([data-bank])').forEach(
  s.onchange=e=>{e.stopPropagation();const b=L[s.value];nama.value=b?b.n:'';logo.value=b?b.logo:'';atau();nama.dispatchEvent(new Event('input',{bubbles:true}))};
  atau()})}
 new MutationObserver(pasang).observe($('fields'),{childList:true,subtree:true});
+// ---- Salin isi undangan, lalu tempel di tema lain ----
+const BUKAN=/^(tema|gaya|fitur|status|aktif_sampai|lux_bg|foto_full|pudar_bawah|video|video_full|hias.*|lux_orn|lux_orn_vid|pembatas.*|kb_.*|tr_.*|kotak_transparan|orn_bebas|garis_.*|galtamu|ftamu_.*|mundur)$/;
+const tb=(t,fn)=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=t;b.onclick=fn;return b};
+const salin=tb('Salin isi',()=>{const o=bacaAsli(),d={};Object.keys(o).forEach(k=>{if(!BUKAN.test(k)&&typeof o[k]==='string'&&o[k])d[k]=o[k]});
+ if(!d.nama)return toast('Isi nama dulu sebelum menyalin');
+ try{localStorage.setItem('salin-isi',JSON.stringify(d))}catch(e){return toast('Gagal menyalin di HP ini')}toast('Isi "'+d.nama+'" disalin')});
+const tempel=tb('Tempel isi',()=>{let d=null;try{d=JSON.parse(localStorage.getItem('salin-isi'))}catch(e){}
+ if(!d)return toast('Belum ada isi yang disalin');
+ if(!confirm('Tempel isi "'+d.nama+'"? Isian yang sama akan ditimpa.'))return;
+ cur={...cur,...bacaAsli(),...d};if(d.cerita)cur.cerita_on=true;if(d.dress||d.dress_foto)cur.dress_on=true;if(d.video_isi)cur.video_isi_on=true;
+ if(d.cover)coverURL=d.cover;const t=tebak(cur);['galeri','musik','cerita','rundown','live','dress','amplop','teaser'].forEach(k=>{if(t[k])F_[k]=true});
+ fields();terapkan();atur();pv();toast('Isi ditempel, cek lalu simpan')});
+const baris=document.createElement('div');baris.className='row';baris.append(salin,tempel);$('fields').before(baris);
 })();
