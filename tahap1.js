@@ -146,9 +146,9 @@ const CT={};let TAB=false;
 const lokal=()=>{try{return JSON.parse(localStorage.getItem('catatan-master'))||{}}catch(e){return{}}};
 const bacaCt=async s=>FB.cloud?(await FB.db.collection('rahasia').doc(s).get()).data()||{}:lokal()[s]||{};
 const tulisCt=async(s,v)=>{if(FB.cloud)await FB.db.collection('rahasia').doc(s).set(v,{merge:true});else localStorage.setItem('catatan-master',JSON.stringify({...lokal(),[s]:{...lokal()[s],...v}}));CT[s]={...CT[s],...v}};
-const atas=el('<div><div class="lk"><button type="button">Live</button><button type="button">Contoh</button></div><div class="card"><label>Tanggal acara semua contoh<input type="date"></label><div class="row"><button type="button">Ubah serentak</button></div></div></div>');
+const atas=el('<div><div class="lk"><button type="button">Live</button><button type="button">Contoh</button></div><div class="card"><label>Tanggal acara semua contoh (boleh dikosongkan)<input type="date"></label><label>Galeri tamu: dibuka berapa jam sebelum acara<input type="number" min="0" max="720" value="2"></label><label>Galeri tamu: ditutup berapa hari setelah acara<input type="number" min="0" max="365" value="14"></label><div class="row"><button type="button">Ubah serentak</button></div></div></div>');
 $('list').before(atas);
-const [bL,bC]=atas.firstElementChild.children,kotak=atas.lastElementChild,tgl=kotak.querySelector('input'),ubah=kotak.querySelector('button');
+const [bL,bC]=atas.firstElementChild.children,kotak=atas.lastElementChild,tgl=kotak.querySelector('input'),[jam,hari]=kotak.querySelectorAll('input[type=number]'),ubah=kotak.querySelector('button');
 function saring(){bL.className=TAB?'ghost':'';bC.className=TAB?'':'ghost';kotak.classList.toggle('off',!TAB);
  $('list').querySelectorAll('article').forEach(a=>{const b=a.querySelector('[data-i]');a.classList.toggle('off',!!(CT[D[+b.dataset.i].slug]||{}).contoh!==TAB)})}
 bL.onclick=()=>{TAB=false;saring()};bC.onclick=()=>{TAB=true;saring()};
@@ -158,9 +158,9 @@ function pasangCt(){$('list').querySelectorAll('article').forEach(a=>{const b=a.
  if(s in CT)isi(CT[s]);else bacaCt(s).then(isi).catch(()=>{p.textContent='Gagal memuat catatan'});
  t.onchange=async()=>{try{await tulisCt(s,{catatan:t.value.trim()});toast('Catatan disimpan')}catch(e){toast('Catatan gagal disimpan')}};
  p.onclick=async e=>{e.stopPropagation();try{await tulisCt(s,{contoh:!CT[s].contoh});isi(CT[s])}catch(e){toast('Gagal disimpan')}}});saring()}
-ubah.onclick=async()=>{const v=tgl.value,L=D.filter(x=>(CT[x.slug]||{}).contoh);if(!v)return toast('Pilih tanggalnya dulu');if(!L.length)return toast('Belum ada undangan contoh');
- if(!confirm('Ubah tanggal '+L.length+' undangan contoh? Batas "aktif sampai" juga dikosongkan.'))return;ubah.disabled=true;const gagal=[];
- for(const x of L){try{const y={...x,tanggal:v,aktif_sampai:''};if(FB.cloud){await muatPrivat(y);await saveCloud(y)}Object.assign(x,y)}catch(e){console.error(e);gagal.push(x.slug)}}
- ubah.disabled=false;list();toast(gagal.length?'Gagal: '+gagal.join(', '):'Tanggal '+L.length+' contoh diubah')};
+ubah.onclick=async()=>{const v=tgl.value,L=D.filter(x=>(CT[x.slug]||{}).contoh);if(!L.length)return toast('Belum ada undangan contoh');
+ if(!confirm('Ubah '+L.length+' undangan contoh?'+(v?' Batas "aktif sampai" juga dikosongkan.':'')))return;ubah.disabled=true;const gagal=[];
+ for(const x of L){try{const y={...x,...(v&&{tanggal:v,aktif_sampai:''}),...(x.galtamu&&{ftamu_jam:jam.value,ftamu_hari:hari.value})};if(FB.cloud){await muatPrivat(y);await saveCloud(y)}Object.assign(x,y)}catch(e){console.error(e);gagal.push(x.slug)}}
+ ubah.disabled=false;list();toast(gagal.length?'Gagal: '+gagal.join(', '):L.length+' contoh diubah')};
 new MutationObserver(pasangCt).observe($('list'),{childList:true});pasangCt();
 })();
