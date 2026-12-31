@@ -141,15 +141,26 @@ const tempel=tb('Tempel isi',()=>{let d=null;try{d=JSON.parse(localStorage.getIt
  if(d.cover)coverURL=d.cover;const t=tebak(cur);['galeri','musik','cerita','rundown','live','dress','amplop','teaser'].forEach(k=>{if(t[k])F_[k]=true});
  fields();terapkan();atur();pv();toast('Isi ditempel, cek lalu simpan')});
 const baris=document.createElement('div');baris.className='row';baris.id='barisSalin';baris.append(salin,tempel);$('fields').before(baris);
-// ---- Catatan penjual: hanya di web master, tidak ikut ke data undangan ----
-const CT={};
-const lokal=()=>{try{return JSON.parse(localStorage.getItem('catatan-penjual'))||{}}catch(e){return{}}};
-const bacaCt=async s=>FB.cloud?((await FB.db.collection('rahasia').doc(s).get()).data()||{}).catatan||'':lokal()[s]||'';
-const tulisCt=async(s,v)=>{if(FB.cloud)await FB.db.collection('rahasia').doc(s).set({catatan:v},{merge:true});else localStorage.setItem('catatan-penjual',JSON.stringify({...lokal(),[s]:v}))};
+// ---- Catatan penjual dan contoh: hanya di web master ----
+const CT={};let TAB=false;
+const lokal=()=>{try{return JSON.parse(localStorage.getItem('catatan-master'))||{}}catch(e){return{}}};
+const bacaCt=async s=>FB.cloud?(await FB.db.collection('rahasia').doc(s).get()).data()||{}:lokal()[s]||{};
+const tulisCt=async(s,v)=>{if(FB.cloud)await FB.db.collection('rahasia').doc(s).set(v,{merge:true});else localStorage.setItem('catatan-master',JSON.stringify({...lokal(),[s]:{...lokal()[s],...v}}));CT[s]={...CT[s],...v}};
+const atas=el('<div><div class="lk"><button type="button">Live</button><button type="button">Contoh</button></div><div class="card"><label>Tanggal acara semua contoh<input type="date"></label><div class="row"><button type="button">Ubah serentak</button></div></div></div>');
+$('list').before(atas);
+const [bL,bC]=atas.firstElementChild.children,kotak=atas.lastElementChild,tgl=kotak.querySelector('input'),ubah=kotak.querySelector('button');
+function saring(){bL.className=TAB?'ghost':'';bC.className=TAB?'':'ghost';kotak.classList.toggle('off',!TAB);
+ $('list').querySelectorAll('article').forEach(a=>{const b=a.querySelector('[data-i]');a.classList.toggle('off',!!(CT[D[+b.dataset.i].slug]||{}).contoh!==TAB)})}
+bL.onclick=()=>{TAB=false;saring()};bC.onclick=()=>{TAB=true;saring()};
 function pasangCt(){$('list').querySelectorAll('article').forEach(a=>{const b=a.querySelector('[data-i]');if(!b||a.querySelector('textarea'))return;const s=D[+b.dataset.i].slug;
- const l=document.createElement('label'),t=document.createElement('textarea');l.textContent='Catatan penjual';t.rows=2;t.disabled=true;t.placeholder='Memuat...';l.append(t);a.append(l);
- const isi=v=>{CT[s]=v;t.value=v;t.disabled=false;t.placeholder='Misal: sudah DP, sisa 50 ribu'};
- if(s in CT)isi(CT[s]);else bacaCt(s).then(isi).catch(()=>{t.placeholder='Catatan gagal dimuat'});
- t.onchange=async()=>{const v=t.value.trim();try{await tulisCt(s,v);CT[s]=v;toast('Catatan disimpan')}catch(e){toast('Catatan gagal disimpan')}}})}
+ const l=document.createElement('label'),t=document.createElement('textarea'),p=el('<button type="button" class="ghost">Memuat...</button>');l.textContent='Catatan penjual';t.rows=2;t.disabled=p.disabled=true;l.append(t);a.append(l,p);
+ const isi=v=>{CT[s]=v;t.value=v.catatan||'';t.disabled=p.disabled=false;p.textContent=v.contoh?'Pindahkan ke Live':'Jadikan contoh';saring()};
+ if(s in CT)isi(CT[s]);else bacaCt(s).then(isi).catch(()=>{p.textContent='Gagal memuat catatan'});
+ t.onchange=async()=>{try{await tulisCt(s,{catatan:t.value.trim()});toast('Catatan disimpan')}catch(e){toast('Catatan gagal disimpan')}};
+ p.onclick=async e=>{e.stopPropagation();try{await tulisCt(s,{contoh:!CT[s].contoh});isi(CT[s])}catch(e){toast('Gagal disimpan')}}});saring()}
+ubah.onclick=async()=>{const v=tgl.value,L=D.filter(x=>(CT[x.slug]||{}).contoh);if(!v)return toast('Pilih tanggalnya dulu');if(!L.length)return toast('Belum ada undangan contoh');
+ if(!confirm('Ubah tanggal '+L.length+' undangan contoh? Batas "aktif sampai" juga dikosongkan.'))return;ubah.disabled=true;const gagal=[];
+ for(const x of L){try{const y={...x,tanggal:v,aktif_sampai:''};if(FB.cloud){await muatPrivat(y);await saveCloud(y)}Object.assign(x,y)}catch(e){console.error(e);gagal.push(x.slug)}}
+ ubah.disabled=false;list();toast(gagal.length?'Gagal: '+gagal.join(', '):'Tanggal '+L.length+' contoh diubah')};
 new MutationObserver(pasangCt).observe($('list'),{childList:true});pasangCt();
 })();
