@@ -34,14 +34,20 @@ function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec
   h.get().then(x=>{if(x.exists)tulis(x.data().h)}).catch(()=>{})}
  // quiz dan chat
  const tiga=()=>window.tahap3?window.tahap3(d,ref,id,(t,x,p=sec)=>buat(t,'',p,x||'')):setTimeout(tiga,300);tiga()}
+// Undangan contoh: PIN tetap 1234, isinya data tiruan dan tidak menulis apa pun ke database
+function demo(){const S={};
+ ref={collection:n=>({doc:k=>({get:async()=>{if(n==='eksKunci'&&!S.jawab)throw 0;const v=n==='eksKunci'?{k:[0,1],hadiah:'Selamat! Kamu dapat suvenir spesial.'}:S[n+k];return{exists:!!v,data:()=>v}},set:async v=>{S[n+k]=v;if(n==='eksJawab')S.jawab=1}}),get:async()=>({docs:Object.keys(S).filter(k=>k.startsWith(n)).map(k=>({data:()=>S[k]}))})})};
+ id='contoh';const nama=N||'Tamu Contoh';
+ return{nama,p:'contoh',kata:'Terima kasih sudah jadi bagian dari cerita kami.',tugas:'Menjadi pendamping pengantin saat akad.',dress:'Sage green dan krem.',rundown:'07.00 Berkumpul\n08.00 Akad\n11.00 Resepsi',acara:{nama:'Makan malam bersama',waktu:'Pukul 19.00',tempat:'Rumah mempelai'},soal:[{q:'Di mana kami pertama bertemu?',a:['Kampus','Kantor']},{q:'Siapa yang lebih sering telat?',a:['Dia','Kami berdua']}]}}
 function mintaPin(){if(document.getElementById('eksPin'))return;
  const l=buat('div','position:fixed;inset:0;z-index:100001;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px'),
   k=buat('div','max-width:360px;width:100%;background:var(--bg2,#fff);color:var(--ink,#222);border-radius:24px;padding:24px;text-align:center',l);l.id='eksPin';
  buat('h3','',k,'Undangan eksklusif');buat('p','margin:0;white-space:pre-line',k,pub.eksKet||data().eksKet||'Ada tempat istimewa untuk Anda di hari bahagia kami.\nUndangan ini kami siapkan khusus, hanya untuk orang-orang terpilih.\nMasukkan PIN Anda untuk membukanya.');
- const pin=buat('input','text-transform:uppercase',k);pin.placeholder='PIN 6 karakter';pin.maxLength=6;
+ const pin=buat('input','text-transform:uppercase',k);pin.placeholder=data().contoh?'PIN contoh: 1234':'PIN 6 karakter';pin.maxLength=6;
  const ok=buat('button','',k,'Masuk'),batal=buat('button','',k,'Batal'),info=buat('p','margin:8px 0 0',k);batal.className='g';batal.onclick=()=>l.remove();
  ok.onclick=async()=>{if(lolos){l.remove();document.getElementById('open').click();return}
   const p=pin.value.trim().toUpperCase();ok.disabled=true;info.textContent='Memeriksa...';
+  if(data().contoh&&p==='1234'){lolos=true;isiData=demo();tampil();pin.style.display=batal.style.display='none';ok.textContent='Buka undangan';info.textContent='PIN benar.';ok.disabled=false;return}
   try{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(U+'|'+N.toLowerCase()+'|'+p)));id=[...h].map(b=>b.toString(16).padStart(2,'0')).join('');
    ref=FB.db.collection('undangan').doc(U);const x=await ref.collection('eks').doc(id).get();
    if(x.exists){lolos=true;isiData=x.data();tampil();pin.style.display=batal.style.display='none';ok.textContent='Buka undangan';info.textContent='PIN benar.'}
