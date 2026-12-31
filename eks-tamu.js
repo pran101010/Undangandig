@@ -37,7 +37,8 @@ function tampil(){const d=isiData;sec=buat('section','');sec.className='sec';sec
 // Undangan contoh: PIN tetap 1234, isinya data tiruan dan tidak menulis apa pun ke database
 function demo(){const S={};
  ref={collection:n=>({doc:k=>({get:async()=>{if(n==='eksKunci'&&!S.jawab)throw 0;const v=n==='eksKunci'?{k:[0,1],hadiah:'Selamat! Kamu dapat suvenir spesial.'}:S[n+k];return{exists:!!v,data:()=>v}},set:async v=>{S[n+k]=v;if(n==='eksJawab')S.jawab=1}}),get:async()=>({docs:Object.keys(S).filter(k=>k.startsWith(n)).map(k=>({data:()=>S[k]}))})})};
- id='contoh';const nama=N||'Tamu Contoh';
+ id='contoh';const nama=N||'Tamu Contoh',I=data().demoEks;
+ if(I){if(I.k)ref={collection:n=>({doc:k=>({get:async()=>{if(n==='eksKunci'){if(!S.jawab)throw 0;return{exists:true,data:()=>I.k}}const v=S[n+k];return{exists:!!v,data:()=>v}},set:async v=>{S[n+k]=v;if(n==='eksJawab')S.jawab=1}}),get:async()=>({docs:Object.keys(S).filter(k=>k.startsWith(n)).map(k=>({data:()=>S[k]}))})})};return{...I.d,p:'contoh'}}
  return{nama,p:'contoh',kata:'Terima kasih sudah jadi bagian dari cerita kami.',tugas:'Menjadi pendamping pengantin saat akad.',dress:'Sage green dan krem.',rundown:'07.00 Berkumpul\n08.00 Akad\n11.00 Resepsi',acara:{nama:'Makan malam bersama',waktu:'Pukul 19.00',tempat:'Rumah mempelai'},soal:[{q:'Di mana kami pertama bertemu?',a:['Kampus','Kantor']},{q:'Siapa yang lebih sering telat?',a:['Dia','Kami berdua']}]}}
 function mintaPin(){if(document.getElementById('eksPin'))return;
  const l=buat('div','position:fixed;inset:0;z-index:100001;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px'),

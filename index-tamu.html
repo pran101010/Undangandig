@@ -397,6 +397,7 @@ cerita:{on:1,items:[{th:'2019',jd:'Pertama bertemu',tx:'Kami dipertemukan di seb
 try{const q=new URLSearchParams(window.QS||location.search).get('d');if(q)Object.assign(D,JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){}
 const U=new URLSearchParams(window.QS||location.search).get('u');
 try{if(U&&FB.ok){const sn=await FB.db.collection('undangan').doc(U).get();if(sn.exists)Object.assign(D,sn.data().inv)}}catch(e){}
+const DU=D.contoh&&D.ikut?D.ikut:U; // komentar, foto, dan info kado ikut inti
 if(D.contoh){D.sampai='';D.sts='Aktif';if(D.eks&&D.acara&&D.acara[0]){const h=new Date(Date.now()+7*36e5+7*864e5).toISOString().slice(0,10),n=Date.parse(h)-Date.parse(String(D.acara[0].iso).slice(0,10)),g=s=>s&&String(s).replace(/^\d{4}-\d\d-\d\d/,d=>new Date(Date.parse(d)+n).toISOString().slice(0,10));if(Number.isFinite(n)){D.acara.forEach(a=>{a.iso=g(a.iso);a.e=g(a.e)});D.tanggal=D.acara[0].iso}}}
 if(D.mundur===false)document.head.insertAdjacentHTML('beforeend','<style>html body #cd{display:none!important}</style>');
 try{const o=window.parent!==window&&window.parent.IKLAN;if(o){D.tema=o.tema;D.gaya=o.gaya}}catch(e){} // untuk iklan.html
@@ -476,7 +477,7 @@ let M=[{n:'Rina',h:1,u:'Selamat menempuh hidup baru, semoga samawa dan selalu ba
 const HLBL={1:'Hadir',0:'Tidak hadir',2:'Ragu-ragu'};
 function msgs(){$('msgs').innerHTML=M.filter(m=>m.u&&!m.x).map(m=>'<div class="msg"><div class="av">'+esc((m.n||'?')[0].toUpperCase())+'</div><div><b>'+esc(m.n)+'</b> <small>'+(HLBL[m.h]||'')+'</small><p>'+esc(m.u)+'</p></div></div>').join('')}msgs();
 const sid=z=>z.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'tamu';
-const RC=()=>FB.db.collection('undangan').doc(U).collection('respon');
+const RC=()=>FB.db.collection('undangan').doc(DU).collection('respon');
 async function sendR(n,u){const j=Math.max(1,+$('rj').value||1);if(!(FB.ok&&U)){M.unshift({n,h:hadir,u});msgs();simpan({n,h:hadir,j,u});return}
 const id=sid(n),t=Date.now(),h=hadir;let S2;
 try{await FB.db.runTransaction(async tx=>{const[a,b]=await Promise.all([tx.get(RC().doc(id)),tx.get(SR())]);const o=a.exists?a.data():{},S={hadir:0,ragu:0,tidak:0,resp:0,u:[],...(b.exists?b.data():{})};
@@ -485,7 +486,7 @@ S.resp++;if(h===1)S.hadir+=j;else if(h===2)S.ragu++;else S.tidak++;
 ['hadir','ragu','tidak','resp'].forEach(k=>S[k]=Math.max(0,S[k]));
 S.u=S.u.filter(z=>z.id!==id);if(!o.x&&u)S.u.unshift({id,n,h,u,t});S.u=S.u.slice(0,NU);
 tx.set(RC().doc(id),{n,h,j,u,t},{merge:true});tx.set(SR(),S);S2=S});simpan({n,h,j,u});RG=S2;const mn=Math.min(...S2.u.map(z=>z.t),Infinity);M=S2.u.concat(M.filter(m=>(m.t||0)<mn));msgs();stat()}catch(e){$('rs').textContent=e&&e.code==='permission-denied'?'Konfirmasi Anda sudah tercatat. Hubungi pengundang untuk mengubahnya.':'Gagal mengirim, coba lagi.';$('kirim').disabled=e&&e.code==='permission-denied'}}
-const SR=()=>FB.db.collection('undangan').doc(U).collection('ekstra').doc('ringkas'),NU=30;let RG=null;
+const SR=()=>FB.db.collection('undangan').doc(DU).collection('ekstra').doc('ringkas'),NU=30;let RG=null;
 
 const stat=()=>{};
 let MB=null,mDone=false;
@@ -547,7 +548,7 @@ let buka=!!(window.parent!==window&&window.parent.ORN_EDIT);const atur=()=>{A.cl
 $('hdb').onclick=()=>{buka=!buka;atur();if(buka)[A,K].forEach(x=>x.querySelectorAll('.rev').forEach(e=>e.classList.add('in')))};
 new MutationObserver(()=>{if(A.classList.contains('hdh-tutup')===buka||K.classList.contains('hdh-tutup')===buka||$('hdh').classList.contains('hide')!==(A.classList.contains('hide')&&K.classList.contains('hide')))atur()}).observe(A.parentNode,{subtree:true,attributes:true,attributeFilter:['class']});atur()}
 $('kc').onclick=()=>{const k=X.kado||{},t=[k.nama,k.alamat,k.hp].filter(Boolean).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('kc').textContent='Tersalin',()=>$('kc').textContent='Salin manual dari teks di atas')};
-if(FB.ok&&U)FB.db.collection('undangan').doc(U).collection('ekstra').doc('info').onSnapshot(s=>{if(s.exists)X={...X,...s.data()};paint()},()=>{})}
+if(FB.ok&&U)FB.db.collection('undangan').doc(DU).collection('ekstra').doc('info').onSnapshot(s=>{if(s.exists)X={...X,...s.data()};paint()},()=>{})}
 {/* Galeri tamu: 1 foto per tamu, diunggah ke Cloudinary */
 const force=new URLSearchParams(window.QS||location.search).get('gt')==='1',gtOn=!!D.gt||force,now=Date.now(),gtN=(v,d)=>{v=parseFloat(v);return Number.isFinite(v)&&v>=0?v:d},gtJ=gtN(D.gtj,4),gtH=gtN(D.gth,14),gtStart=force||!!D.contoh||now>=T-gtJ*36e5,gtOpen=gtStart&&(force||!!D.contoh||now<=EN+gtH*864e5);
 const gtCL=(()=>{const c=(window.CONFIG&&CONFIG.cloudinary)||{},d=D.cld||{};return{cn:c.cloudName||d.cn||'',up:c.uploadPreset||d.up||''}})();
@@ -563,12 +564,12 @@ if(gtOn&&!gtStart){
 if(gtOn&&gtStart){
  $('tgs').classList.remove('hide');
  $('tgl').onclick=e=>{if(e.target.tagName==='IMG'){$('lb').firstChild.src=e.target.dataset.f||e.target.src;$('lb').classList.remove('hide')}};
- (async()=>{if(FB.ok&&U){try{const z=await FB.db.collection('undangan').doc(U).collection('foto').orderBy('t','desc').limit(24).get();GT=z.docs.map(d=>({id:d.id,...d.data()}))}catch(e){}}gtTiles()})();
+ (async()=>{if(FB.ok&&U){try{const z=await FB.db.collection('undangan').doc(DU).collection('foto').orderBy('t','desc').limit(24).get();GT=z.docs.map(d=>({id:d.id,...d.data()}))}catch(e){}}gtTiles()})();
  if(!gtOpen||!gtCL.cn||!gtCL.up)$('tgx').classList.add('hide');
  else{
   if(known)$('tgn').style.display=$('tgn').previousElementSibling.style.display='none';
   try{if(!/[?&]iklan/.test(location.search)&&localStorage.getItem(gtFlag))gtDone('Terima kasih, foto Anda sudah diunggah.')}catch(e){}
-  if(!/[?&]iklan/.test(location.search)&&known&&FB.ok&&U)FB.db.collection('undangan').doc(U).collection('foto').doc(sid(tamu)).get().then(s=>{if(s.exists)gtDone('Terima kasih, foto Anda sudah diunggah.')}).catch(()=>{});
+  if(!/[?&]iklan/.test(location.search)&&known&&FB.ok&&U)FB.db.collection('undangan').doc(DU).collection('foto').doc(sid(tamu)).get().then(s=>{if(s.exists)gtDone('Terima kasih, foto Anda sudah diunggah.')}).catch(()=>{});
   ($('tgp')||{}).onclick=()=>$('tgf').click();
   ($('tgf')||{}).onchange=()=>{const f=$('tgf').files[0];gtFile=null;$('tgv').classList.add('hide');$('tgk').disabled=true;if(!f)return;
    if(!/^image\//.test(f.type)){$('tgt').textContent='File harus berupa foto.';return}
@@ -578,7 +579,7 @@ if(gtOn&&gtStart){
    if(/[?&]iklan/.test(location.search)){gtDone('Terima kasih, foto Anda sudah diunggah.');return}
    bt.disabled=true;
    try{
-    const ref=FB.ok&&U?FB.db.collection('undangan').doc(U).collection('foto').doc(sid(nm)):null;
+    const ref=FB.ok&&U?FB.db.collection('undangan').doc(DU).collection('foto').doc(sid(nm)):null;
     let have=false;try{have=!!localStorage.getItem(gtFlag)}catch(e){}
     if(!have&&ref)have=(await ref.get()).exists;
     if(have){gtDone('Anda sudah mengunggah foto. Maksimal 1 foto per tamu.');return}

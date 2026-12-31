@@ -149,15 +149,33 @@ const tulisCt=async(s,v)=>{if(FB.cloud)await FB.db.collection('rahasia').doc(s).
 const atas=el('<div class="lk"><button type="button">Live</button><button type="button">Contoh</button></div>');
 $('list').before(atas);
 const [bL,bC]=atas.children,terbit=(s,v)=>FB.cloud&&FB.db.collection('undangan').doc(s).update({'inv.contoh':v});
-window.isContoh=s=>!!(CT[s]||{}).contoh;
 function saring(){bL.className=TAB?'ghost':'';bC.className=TAB?'':'ghost';
  $('list').querySelectorAll('article').forEach(a=>{const b=a.querySelector('[data-i]');a.classList.toggle('off',!!(CT[D[+b.dataset.i].slug]||{}).contoh!==TAB)})}
 bL.onclick=()=>{TAB=false;saring()};bC.onclick=()=>{TAB=true;saring()};
+// Inti: contoh lain mengambil isi dari intinya, ceklis fitur dan tema tetap milik sendiri
+const DEMO={};let jadwal;
+window.tambahanContoh=s=>{const c=CT[s]||{};return{contoh:!!c.contoh,ikut:c.contoh&&c.ikut||'',demoEks:DEMO[s]||null}};
+const dipakai=s=>D.some(x=>(CT[x.slug]||{}).contoh&&CT[x.slug].ikut===s);
+async function eksInti(s){if(!FB.cloud)return null;const r=FB.db.collection('undangan').doc(s),t=(((await r.collection('eksAdmin').doc('data').get()).data()||{}).teman||[]).find(t=>t.id);if(!t)return null;
+ const d=(await r.collection('eks').doc(t.id).get()).data(),k=(await r.collection('eksKunci').doc(t.id).get()).data();return d?{d,k:k||null}:null}
+async function sinkron(v){const c=D.find(x=>x.slug===(CT[v.slug]||{}).ikut);if(!c||!(CT[c.slug]||{}).inti)return;
+ const isiC={};Object.entries(pisah(c).form).forEach(([k,n])=>{if(k!=='slug'&&!BUKAN.test(k)&&typeof n==='string'&&n)isiC[k]=n});['cerita_on','dress_on','video_isi_on'].forEach(k=>isiC[k]=c[k]);
+ const y={...v,...isiC},beda=y.nama!==v.nama||y.tanggal!==v.tanggal;DEMO[v.slug]=await eksInti(c.slug).catch(()=>null);
+ if(FB.cloud)await FB.db.collection('undangan').doc(v.slug).update(JSON.parse(JSON.stringify({inv:toInv(y),form:pisah(y).form})));
+ Object.assign(v,isiC);if(beda)list()}
+const antre=()=>{clearTimeout(jadwal);jadwal=setTimeout(async()=>{if(D.some(x=>!(x.slug in CT)))return;for(const v of D)if((CT[v.slug]||{}).contoh&&CT[v.slug].ikut)await sinkron(v).catch(e=>{console.error(e);toast('Gagal mengambil isi inti: '+v.slug)})},600)};
+function pilihan(s,kotak){const c=CT[s];kotak.textContent='';if(!c.contoh)return;
+ if(!c.ikut){const b=el('<button type="button" class="ghost">'+(c.inti?'Batalkan inti':'Jadikan inti')+'</button>');kotak.append(b);
+  b.onclick=async e=>{e.stopPropagation();if(c.inti&&dipakai(s))return toast('Inti ini masih dipakai contoh lain');try{await tulisCt(s,{inti:!c.inti});list()}catch(e){toast('Gagal disimpan')}}}
+ const L=D.filter(x=>x.slug!==s&&(CT[x.slug]||{}).inti);if(c.inti||!L.length)return;
+ const l=el('<label>Ikut inti<select><option value="">Tidak ikut</option>'+L.map(x=>'<option value="'+esc(x.slug)+'">'+esc(x.nama)+' ('+esc(x.slug)+')</option>').join('')+'</select></label>'),m=l.querySelector('select');m.value=c.ikut||'';kotak.append(l);
+ m.onchange=async()=>{if(m.value&&!confirm('Isi undangan ini akan diganti isi inti. Lanjut?'))return void(m.value=c.ikut||'');try{await tulisCt(s,{ikut:m.value});if(FB.cloud)await FB.db.collection('undangan').doc(s).update({'inv.ikut':m.value});list()}catch(e){toast('Gagal disimpan')}}}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-a="del"]');if(b&&dipakai(D[+b.dataset.i].slug)){e.stopPropagation();toast('Tidak bisa dihapus: masih jadi inti contoh lain')}},true);
 function pasangCt(){$('list').querySelectorAll('article').forEach(a=>{const b=a.querySelector('[data-i]');if(!b||a.querySelector('textarea'))return;const s=D[+b.dataset.i].slug;
- const l=document.createElement('label'),t=document.createElement('textarea'),p=el('<button type="button" class="ghost">Memuat...</button>');l.textContent='Catatan penjual';t.rows=2;t.disabled=p.disabled=true;l.append(t);a.append(l,p);
- const isi=v=>{CT[s]=v;t.value=v.catatan||'';t.disabled=p.disabled=false;p.textContent=v.contoh?'Pindahkan ke Live':'Jadikan contoh';if(v.contoh)Promise.resolve(terbit(s,true)).catch(()=>toast('Contoh belum diterapkan: '+s));saring()};
- if(s in CT)isi(CT[s]);else bacaCt(s).then(isi).catch(()=>{p.textContent='Gagal memuat catatan'});
+ const l=document.createElement('label'),t=document.createElement('textarea'),p=el('<button type="button" class="ghost">Memuat...</button>');l.textContent='Catatan penjual';t.rows=2;t.disabled=p.disabled=true;l.append(t);const k=document.createElement('div');a.append(l,p,k);
+ const isi=v=>{CT[s]=v;t.value=v.catatan||'';t.disabled=p.disabled=false;p.textContent=v.contoh?'Pindahkan ke Live':'Jadikan contoh';pilihan(s,k);antre();if(v.contoh)Promise.resolve(terbit(s,true)).catch(()=>toast('Contoh belum diterapkan: '+s));saring()};
+ if(s in CT)isi(CT[s]);else bacaCt(s).then(v=>{isi(v);if(D.every(x=>x.slug in CT))$('list').querySelectorAll('article').forEach(a=>{const i=a.querySelector('[data-i]'),k=a.lastElementChild;pilihan(D[+i.dataset.i].slug,k)})}).catch(()=>{p.textContent='Gagal memuat catatan'});
  t.onchange=async()=>{try{await tulisCt(s,{catatan:t.value.trim()});toast('Catatan disimpan')}catch(e){toast('Catatan gagal disimpan')}};
- p.onclick=async e=>{e.stopPropagation();try{const c=!CT[s].contoh;await terbit(s,c);await tulisCt(s,{contoh:c});isi(CT[s])}catch(e){toast('Gagal disimpan')}}});saring()}
+ p.onclick=async e=>{e.stopPropagation();try{const c=!CT[s].contoh;if(!c&&dipakai(s))return toast('Inti ini masih dipakai contoh lain');await terbit(s,c);await tulisCt(s,c?{contoh:c}:{contoh:c,inti:false,ikut:''});if(!c&&FB.cloud)await FB.db.collection('undangan').doc(s).update({'inv.ikut':''});list()}catch(e){toast('Gagal disimpan')}}});saring()}
 new MutationObserver(pasangCt).observe($('list'),{childList:true});pasangCt();
 })();
