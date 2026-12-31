@@ -141,4 +141,15 @@ const tempel=tb('Tempel isi',()=>{let d=null;try{d=JSON.parse(localStorage.getIt
  if(d.cover)coverURL=d.cover;const t=tebak(cur);['galeri','musik','cerita','rundown','live','dress','amplop','teaser'].forEach(k=>{if(t[k])F_[k]=true});
  fields();terapkan();atur();pv();toast('Isi ditempel, cek lalu simpan')});
 const baris=document.createElement('div');baris.className='row';baris.id='barisSalin';baris.append(salin,tempel);$('fields').before(baris);
+// ---- Catatan penjual: hanya di web master, tidak ikut ke data undangan ----
+const CT={};
+const lokal=()=>{try{return JSON.parse(localStorage.getItem('catatan-penjual'))||{}}catch(e){return{}}};
+const bacaCt=async s=>FB.cloud?((await FB.db.collection('rahasia').doc(s).get()).data()||{}).catatan||'':lokal()[s]||'';
+const tulisCt=async(s,v)=>{if(FB.cloud)await FB.db.collection('rahasia').doc(s).set({catatan:v},{merge:true});else localStorage.setItem('catatan-penjual',JSON.stringify({...lokal(),[s]:v}))};
+function pasangCt(){$('list').querySelectorAll('article').forEach(a=>{const b=a.querySelector('[data-i]');if(!b||a.querySelector('textarea'))return;const s=D[+b.dataset.i].slug;
+ const l=document.createElement('label'),t=document.createElement('textarea');l.textContent='Catatan penjual';t.rows=2;t.disabled=true;t.placeholder='Memuat...';l.append(t);a.append(l);
+ const isi=v=>{CT[s]=v;t.value=v;t.disabled=false;t.placeholder='Misal: sudah DP, sisa 50 ribu'};
+ if(s in CT)isi(CT[s]);else bacaCt(s).then(isi).catch(()=>{t.placeholder='Catatan gagal dimuat'});
+ t.onchange=async()=>{const v=t.value.trim();try{await tulisCt(s,v);CT[s]=v;toast('Catatan disimpan')}catch(e){toast('Catatan gagal disimpan')}}})}
+new MutationObserver(pasangCt).observe($('list'),{childList:true});pasangCt();
 })();

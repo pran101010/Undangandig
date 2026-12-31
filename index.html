@@ -232,7 +232,7 @@ $('bkPulih').onclick=()=>$('bkFile').click();
 $('bkFile').onchange=async e=>{try{const L=JSON.parse(await e.target.files[0].text()).undangan.filter(x=>x.slug&&!D.some(z=>z.slug===x.slug));if(L.length&&confirm('Pulihkan '+L.length+' undangan yang hilang?')){D.push(...L);persist();list()}else if(!L.length)alert('Tidak ada undangan yang hilang.')}catch(err){alert('File cadangan tidak bisa dibaca.')}e.target.value=''};
 let SN={};const snap=()=>{SN={};D.forEach(x=>SN[x.slug]=JSON.stringify(x))};
 const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-async function kunci(slug,make){const r=FB.db.collection('rahasia').doc(slug);let k=(await r.get()).data();k=k&&k.kunci;if(!k&&make){k=rnd();await r.set({kunci:k})}return k}
+async function kunci(slug,make){const r=FB.db.collection('rahasia').doc(slug);let k=(await r.get()).data();k=k&&k.kunci;if(!k&&make){k=rnd();await r.set({kunci:k},{merge:true})}return k}
 const TS={};let QS=Promise.resolve();
 const saveCloud=x=>{const p=QS.then(()=>tulis(x));QS=p.catch(()=>{});return p};
 const PRIV=['tamu','pesan','sent','st','jm'];
@@ -297,5 +297,5 @@ box.querySelector('#dpI').onclick=()=>{const D={};let k='';for(let l of $('dpT')
  if(gagal.length)alert('Isi manual:\n'+gagal.join('\n'));toast(n?n+' isian terisi, cek lalu simpan':'Data tidak terbaca')};
 })();
 </script>
-<script src="tahap1.js?v=3"></script><script src="tahap4.js"></script>
+<script src="tahap1.js?v=4"></script><script src="tahap4.js"></script>
 </body></html>
