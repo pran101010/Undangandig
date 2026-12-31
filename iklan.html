@@ -7,12 +7,12 @@
 body{max-width:440px;margin:auto;padding:16px;font:16px system-ui}
 label{display:block;margin:12px 0;font-weight:600}
 input,select,button,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;margin-top:4px}
-.cek input{display:inline;width:auto;margin-right:6px}#warna{height:52px}#hasil{width:100%}.tombol{display:block;text-align:center;padding:14px;border:1px solid #8886;border-radius:6px;font-weight:700}[hidden]{display:none!important}canvas{display:block;width:100%;margin:16px 0;border:1px solid #8886}
+.cek input{display:inline;width:auto;margin-right:6px}#warna,#warna2{height:52px}#hasil{width:100%}.tombol{display:block;text-align:center;padding:14px;border:1px solid #8886;border-radius:6px;font-weight:700}[hidden]{display:none!important}canvas{display:block;width:100%;margin:16px 0;border:1px solid #8886}
 </style></head><body>
 <h2>Gambar Iklan</h2>
 <label>Slug undangan demo<input id="slug" placeholder="demo-zamrud"></label>
 <button id="buka">Buka demo untuk di-screenshot</button>
-<label>Pilih 1–3 screenshot atau rekaman layar (cover, mempelai, acara)<input id="ss" type="file" accept="image/*,video/*" multiple></label>
+<label>Pilih 1–5 screenshot atau rekaman layar (foto pertama di tengah)<input id="ss" type="file" accept="image/*,video/*" multiple></label>
 <label>Nama tema<input id="judul" value="Ratu Zamrud"></label>
 <label>Kategori (di bawah nama tema)<input id="kategori" placeholder="Pernikahan Adat"></label>
 <label>Logo (tampil di pojok kanan atas)<input id="logo" type="file" accept="image/*"></label>
@@ -20,6 +20,15 @@ input,select,button,textarea{display:block;width:100%;box-sizing:border-box;font
 <label>Keunggulan (pisahkan dengan koma)<textarea id="fitur" rows="5">Nama tamu, Hitung mundur, Galeri foto, Kisah cinta, Konfirmasi hadir, Amplop digital</textarea></label>
 <label>Ukuran<select id="uk"><option value="2000">Kotak (Shopee)</option><option value="3556">Tegak (status WA)</option></select></label>
 <label>Warna latar<input id="warna" type="color" value="#1f3d33"></label>
+<label>Pola latar<select id="pola"><option value="">Polos</option><option value="titik">Titik</option><option value="garis">Garis miring</option><option value="ketupat">Belah ketupat</option><option value="bintang">Bintang delapan</option><option value="kawung">Kawung</option></select></label>
+<label class="cek"><input id="gradasi" type="checkbox">Gradasi ke warna kedua</label>
+<input id="warna2" type="color" value="#0b1a14" aria-label="Warna kedua">
+<label>Hiasan tema<select id="hias"><option value="">Tanpa hiasan</option></select></label>
+<label>Tutup gambar latar dengan warna<input id="tutup" type="range" min="0" max="90" value="15"></label>
+<label>Gambar kiri atas<select id="p0"></select></label><label class="cek"><input id="b0" type="checkbox">Balik arah</label>
+<label>Gambar kanan atas<select id="p1"></select></label><label class="cek"><input id="b1" type="checkbox">Balik arah</label>
+<label>Gambar kiri bawah<select id="p2"></select></label><label class="cek"><input id="b2" type="checkbox">Balik arah</label>
+<label>Gambar kanan bawah<select id="p3"></select></label><label class="cek"><input id="b3" type="checkbox">Balik arah</label>
 <label class="cek"><input id="potong" type="checkbox" checked> Potong bilah atas HP dan browser</label>
 <canvas id="c" width="2000" height="2000"></canvas>
 <button id="unduh" disabled>Unduh JPG</button>
@@ -28,9 +37,43 @@ input,select,button,textarea{display:block;width:100%;box-sizing:border-box;font
 <a id="unduhv" class="tombol" hidden>Unduh video</a>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
-let im=[],logo=null;
+let im=[],logo=null,H_={};
+// [nama, warna, latar, hiasan atas kiri, atas kanan, bawah kiri, bawah kanan]; '~' = dicerminkan
+const TEMA={
+ frolar:['Floral','#f3ecdf','frolar/latar.png','','','frolar/sudut.png','~frolar/sudut.png'],
+ islami:['Islami','#0f4d3a','islamic-geometripremium/beludru.jpg','islamic-geometripremium/lentera-kiri.png','islamic-geometripremium/lentera-kanan.png','islamic-geometripremium/sudut.png','~islamic-geometripremium/sudut.png'],
+ marun:['Istana Marun','#3a0d12','istana-marun/latar-sampul.png','istana-marun/tirai.png','~istana-marun/tirai.png','istana-marun/lentera-mawar.png','istana-marun/lilin-mawar.png'],
+ nyata:['Istana Nyata','#2b1408','istana-nyata/latar-sampul.png','istana-nyata/lentera.png','istana-nyata/lentera.png','~istana-nyata/rangkaian.png','istana-nyata/rangkaian.png'],
+ sunda:['Sunda Kahyangan','#0c2c22','sunda-kahyangan/latar-sampul.png','sunda-kahyangan/ronce.png','sunda-kahyangan/ronce.png','sunda-kahyangan/rangkaian.png','~sunda-kahyangan/rangkaian.png'],
+ wayang:['Wayang Batik','#2a1a0e','','','','wayangbatik/wayang-putra.png','wayangbatik/wayang-putri.png']};
+const GAMBAR=['frolar/buket.png', 'frolar/gazebo.png', 'frolar/ranting.png', 'frolar/sudut.png', 'islamic-geometripremium/bingkai.png', 'islamic-geometripremium/kilau.png', 'islamic-geometripremium/lengkung.png', 'islamic-geometripremium/lentera-kanan.png', 'islamic-geometripremium/lentera-kiri.png', 'islamic-geometripremium/mahkota.png', 'islamic-geometripremium/pemisah.png', 'islamic-geometripremium/pintu.png', 'islamic-geometripremium/sudut.png', 'istana-marun/lampu-gantung.png', 'istana-marun/lentera-mawar.png', 'istana-marun/lilin-mawar.png', 'istana-marun/mahkota.png', 'istana-marun/tirai.png', 'istana-nyata/lentera.png', 'istana-nyata/mahkota.png', 'istana-nyata/rangkaian.png', 'sunda-kahyangan/rangkaian.png', 'sunda-kahyangan/ronce.png', 'sunda-kahyangan/siger.png', 'wayang/wayang_sepasang.png', 'wayangbatik/bingkai.png', 'wayangbatik/gunungan.png', 'wayangbatik/pasangan.png', 'wayangbatik/wayang-putra.png', 'wayangbatik/wayang-putri.png'];
+for(let i=0;i<4;i++){$('p'+i).add(new Option('Tanpa gambar',''));GAMBAR.forEach(f=>$('p'+i).add(new Option(f.replace('.png','').replace('/',': '),f)))}
+for(const k in TEMA)$('hias').add(new Option(TEMA[k][0],k));
+function muat(p){if(!p)return null;p=p.replace('~','');let i=H_[p];if(!i){i=H_[p]=new Image();i.onload=()=>gambar();i.onerror=()=>{$('info').textContent='Hiasan gagal dimuat. Buka halaman ini dari web yang sudah di-deploy.'};i.src='orn/'+p}return i.complete&&i.naturalWidth?i:null}
+function tempel(img,kanan,y,mw,mh,cermin,bawah){if(!img)return;const k=Math.min(mw/img.width,mh/img.height),w=img.width*k,h=img.height*k,x=kanan?2000-w:0;
+ g.save();g.translate(x+(cermin?w:0),bawah?y-h:y);if(cermin)g.scale(-1,1);g.drawImage(img,0,0,w,h);g.restore()}
+function pola(jenis,warna){const t=document.createElement('canvas');t.width=t.height=120;const p=t.getContext('2d');p.strokeStyle=p.fillStyle=warna;p.lineWidth=3;p.beginPath();
+ if(jenis==='titik'){p.arc(60,60,7,0,7);p.fill()}
+ else if(jenis==='garis'){for(const d of[-120,0,120]){p.moveTo(d,120);p.lineTo(d+120,0)}p.stroke()}
+ else if(jenis==='ketupat'){p.moveTo(60,0);p.lineTo(120,60);p.lineTo(60,120);p.lineTo(0,60);p.closePath();p.stroke()}
+ else if(jenis==='bintang'){p.rect(35,35,50,50);p.moveTo(60,25);p.lineTo(95,60);p.lineTo(60,95);p.lineTo(25,60);p.closePath();p.stroke()}
+ else{for(const[x,y]of[[60,28],[60,92]]){p.moveTo(x+16,y);p.ellipse(x,y,16,28,0,0,7)}for(const[x,y]of[[28,60],[92,60]]){p.moveTo(x+28,y);p.ellipse(x,y,28,16,0,0,7)}p.stroke()}
+ return g.createPattern(t,'repeat')}
+function latar(H,bg,tinta){
+ g.fillStyle=bg;if($('gradasi').checked){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,bg);gr.addColorStop(1,$('warna2').value);g.fillStyle=gr}g.fillRect(0,0,2000,H);
+ const t=TEMA[$('hias').value],l=t&&muat(t[2]);
+ if(l){const s=Math.max(2000/l.width,H/l.height);g.drawImage(l,1000-l.width*s/2,H/2-l.height*s/2,l.width*s,l.height*s);
+  g.save();g.globalAlpha=$('tutup').value/100;g.fillStyle=bg;g.fillRect(0,0,2000,H);g.restore()}
+ if($('pola').value){g.save();g.globalAlpha=.13;g.fillStyle=pola($('pola').value,tinta);g.fillRect(0,0,2000,H);g.restore()}
+}
+function hiasan(H){
+ [0,1,2,3].forEach(i=>{const f=$('p'+i).value,bawah=i>1;if(!f)return;
+  tempel(muat(f),i%2,bawah?H:f.includes('tirai')?0:170,bawah?460:300,bawah?600:520,$('b'+i).checked,bawah)});
+}
+// [geser dari tengah, skala] untuk 1–5 foto, urut sesuai file dipilih
+const POSISI=[[[0,1]],[[-290,1],[290,1]],[[0,1],[-580,.82],[580,.82]],[[-230,.95],[230,.95],[-660,.74],[660,.74]],[[0,1],[-370,.84],[370,.84],[-690,.68],[690,.68]]];
 $('buka').onclick=()=>{const u=$('slug').value.trim();if(!u){$('info').textContent='Isi slug dulu.';return}
- open('index-tamu.html?u='+encodeURIComponent(u)+'&to=Nama+Tamu','_blank')};
+ open('index-tamu.html?u='+encodeURIComponent(u)+'&to=Nama+Tamu&iklan=1','_blank')};
 function hp(img,cx,y,w){
  const h=w*2.05,x=cx-w/2,b=w*.035;
  g.save();g.shadowColor='#0008';g.shadowBlur=50;g.shadowOffsetY=20;
@@ -46,23 +89,19 @@ function gambar(){
  g.setTransform(k,0,0,k,0,0);
  const bg=$('warna').value,n=parseInt(bg.slice(1),16),
   terang=((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150,tinta=terang?'#1b1b1b':'#fff';
- g.fillStyle=bg;g.fillRect(0,0,2000,H);
+ latar(H,bg,tinta);hiasan(H);
  const atas=tegak?330:0;
  teks('Undangan Digital',atas+130,60,tinta);
  teks($('judul').value,atas+290,140,tinta);
  const kat=$('kategori').value.trim();
  if(kat)teks(kat,atas+365,54,tinta);
  const w=tegak?680:540,y=atas+(tegak?570:kat?440:420);
- if(im.length){
-  const sisi=w*.82,dy=y+w*.2;
-  if(im.length>1)hp(im[0],420,dy,sisi);
-  if(im.length>2)hp(im[2],1580,dy,sisi);
-  hp(im.length>1?im[1]:im[0],1000,y,w);
- }
+ if(im.length)POSISI[im.length-1].map((p,i)=>[...p,im[i]]).reverse().forEach(([dx,sk,m])=>hp(m,1000+dx,y+w*(1-sk)*1.1,w*sk));
  const bawah=y+w*2.05,daftar=$('fitur').value.split(/[,\n]/).map(t=>t.trim()).filter(Boolean),
   kol=tegak?2:3,baris=Math.ceil(daftar.length/kol),
   awal=bawah+(tegak?170:100),akhir=H-(tegak?170:60),
   jarak=Math.min(tegak?105:68,(akhir-awal)/Math.max(baris-1,1)),px=Math.min(tegak?56:40,jarak*.7);
+ if(daftar.length){g.save();g.globalAlpha=.82;g.fillStyle=bg;g.beginPath();g.roundRect(60,awal-px-22,1880,(baris-1)*jarak+px+52,28);g.fill();g.restore()}
  g.font=px+'px system-ui,sans-serif';g.fillStyle=tinta;g.textAlign='left';
  const lebar=1840/kol;
  daftar.forEach((t,i)=>g.fillText('✓ '+t,100+(i%kol)*lebar,awal+Math.floor(i/kol)*jarak,lebar-30));
@@ -82,7 +121,7 @@ $('logo').onchange=async e=>{const f=e.target.files[0];try{logo=f?await createIm
 $('ss').onchange=async e=>{
  $('unduh').disabled=true;$('unduhv').hidden=$('hasil').hidden=true;
  try{im.forEach(m=>m.pause&&m.pause());
-  im=await Promise.all([...e.target.files].slice(0,3).map(f=>f.type.startsWith('video/')?muatVideo(f):createImageBitmap(f)));
+  im=await Promise.all([...e.target.files].slice(0,5).map(f=>f.type.startsWith('video/')?muatVideo(f):createImageBitmap(f)));
   await Promise.all(im.map(m=>m.play&&m.play()));
   $('unduh').disabled=!im.length;$('unduh').textContent=adaVideo()?'Buat video':'Unduh JPG';$('info').textContent='';gambar();animasi()}
  catch(err){$('info').textContent='File tidak bisa dibaca. Pilih JPG, PNG, atau MP4.'}
@@ -105,6 +144,7 @@ async function rekam(){
  $('unduh').disabled=$('ss').disabled=false;
 }
 $('unduh').onclick=()=>adaVideo()?rekam():c.toBlob(b=>simpanFile(b,'iklan.jpg'),'image/jpeg',.92);
-['judul','kategori','link','fitur','uk','warna','potong'].forEach(i=>$(i).oninput=gambar);
+$('hias').onchange=()=>{const t=TEMA[$('hias').value];if(t)$('warna').value=t[1];for(let i=0;i<4;i++){const v=t?t[3+i]:'';$('p'+i).value=v.replace('~','');$('b'+i).checked=v[0]==='~'}$('info').textContent='';gambar()};
+['judul','kategori','link','fitur','uk','warna','potong','pola','gradasi','warna2','tutup','p0','p1','p2','p3','b0','b1','b2','b3'].forEach(i=>$(i).oninput=gambar);
 gambar();
 </script></body></html>
