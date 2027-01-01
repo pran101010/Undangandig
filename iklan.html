@@ -179,15 +179,32 @@ async function potret(slug){
   d.head.insertAdjacentHTML('beforeend','<style>*,*::before,*::after{animation:none!important;transition:none!important}.rev{opacity:1!important;transform:none!important}.nv,.mu,.as,.pg,.pts,.gb,.segel,.lt{display:none!important}</style>');
   const siap=async()=>{d.querySelectorAll('.rev').forEach(e=>e.classList.add('in'));d.querySelectorAll('img').forEach(i=>i.loading='eager');
    await Promise.race([Promise.all([...d.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))),tunggu(8000)]);await tunggu(400)};
+  // latar video/foto: video tidak ikut terpotret, jadi diganti satu frame gambarnya
+  const inv=DEMO[slug].inv||{},gbr=u=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=u});
+  let belakang=null,tint='',dasar='';
+  const frame=async u=>{if(!/res\.cloudinary\.com\/[^/]+\/video\/upload\//.test(u))return null;
+   for(const so of[2,0])try{return await gbr(u.replace('/upload/','/upload/so_'+so+',f_jpg,w_720/').replace(/\.[A-Za-z0-9]+$/,'.jpg'))}catch(e){}return null};
+  const f=inv.vid?await frame(inv.vid):null;
+  if(inv.vid&&!f)throw new Error('Gambar dari video latar tidak bisa diambil');
+  if(d.body.classList.contains('vbg')||(f&&inv.vidFull)){
+   const el=$d('#vid'),url=!f&&el&&(/url\("?([^")]+)/.exec(el.style.backgroundImage)||[])[1];
+   belakang=f||(url?await gbr(url):null);
+   if(belakang){dasar=w.getComputedStyle(d.body).getPropertyValue('--bg').trim()||'#ffffff';tint=dasar;
+    d.querySelectorAll('#vid,#vtint').forEach(e=>e.remove());d.body.classList.add('vbg');
+    d.head.insertAdjacentHTML('beforeend','<style>html,html body{background:transparent!important}</style>')}}
+  else if(f){const c=d.getElementById('cover');let v=d.getElementById('vid');const i=d.createElement('img');i.id='vid';i.crossOrigin='anonymous';i.src=f.src;
+   if(v)v.replaceWith(i);else c.prepend(i);c.classList.add('hasv')}
   const hasil=[],latar=()=>{const c=w.getComputedStyle(d.body).backgroundColor;return/rgba\(.*, 0\)/.test(c)||c==='transparent'?w.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim()||'#ffffff':c};
   const titik=[],jepret=(label,y)=>titik.push({label,y:Math.max(0,y)});
   // seluruh halaman dipotret sekali, lalu dipotong per fitur
   const potong=async()=>{$('info').textContent='Memotret '+titik.length+' bagian...';
    d.querySelectorAll('video').forEach(v=>{if(v.readyState<2)v.remove()}); // video kosong membuat potret macet
    const tinggi=Math.max(800,d.body.scrollHeight),skala=Math.min(1.5,16000/tinggi);
-   const penuh=await modernScreenshot.domToCanvas(d.body,{width:390,height:tinggi,scale:skala,backgroundColor:latar(),style:{margin:'0'},timeout:15000,font:false});
+   const penuh=await modernScreenshot.domToCanvas(d.body,{width:390,height:tinggi,scale:skala,backgroundColor:belakang?null:latar(),style:{margin:'0'},timeout:15000,font:false});
    for(const t of titik){const c=document.createElement('canvas');c.width=585;c.height=1200;const k=c.getContext('2d'),y=Math.min(t.y,tinggi-800);
-    k.fillStyle=latar();k.fillRect(0,0,585,1200);k.drawImage(penuh,0,y*skala,390*skala,800*skala,0,0,585,1200);c.label=t.label;hasil.push(c)}};
+    k.fillStyle=belakang?dasar:latar();k.fillRect(0,0,585,1200);
+    if(belakang){const s=Math.max(585/belakang.width,1200/belakang.height),bw=belakang.width*s,bh=belakang.height*s;k.drawImage(belakang,(585-bw)/2,(1200-bh)/2,bw,bh);k.globalAlpha=.55;k.fillStyle=tint;k.fillRect(0,0,585,1200);k.globalAlpha=1}
+    k.drawImage(penuh,0,y*skala,390*skala,800*skala,0,0,585,1200);c.label=t.label;hasil.push(c)}};
   const atas=e=>e.getBoundingClientRect().top+w.scrollY;
   if(eks){
    const sc=d.createElement('script');sc.src='eks-tamu.js';d.body.appendChild(sc);await tunggu(3000);
@@ -220,7 +237,7 @@ function isiDemo(){
  const f=(x.form||{}).fitur||(x.inv||{}).fitur||{};
  // demo eksklusif: fitur umum diringkas jadi satu poin
  $('fitur').value=((x.inv||{}).eks?['Semua fitur premium','Ucapan pribadi','Foto tamu','Tugas tamu','Dress code khusus','Acara khusus','Mini quiz']
-  :['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>k!=='ornamen'&&f[k]).map(k=>NAMA[k])]).join(', ');
+  :['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>f[k]).map(k=>NAMA[k])]).join(', ');
  const seg=slug.split('--')[1];
  if(seg){const kata=seg.replace(/^demo-/,'').split('-'),paket=kata.length>1?kata.pop():'',judul=t=>t.replace(/\b\w/g,h=>h.toUpperCase());
   $('judul').value=judul(kata.join(' '));$('kategori').value=paket?'Paket '+judul(paket):''}
