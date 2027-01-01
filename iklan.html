@@ -191,9 +191,10 @@ async function potret(slug){
    belakang=f||(url?await gbr(url):null);
    if(belakang){dasar=w.getComputedStyle(d.body).getPropertyValue('--bg').trim()||'#ffffff';tint=dasar;
     d.querySelectorAll('#vid,#vtint').forEach(e=>e.remove());d.body.classList.add('vbg');
-    d.head.insertAdjacentHTML('beforeend','<style>html,html body{background:transparent!important}</style>')}}
+    [d.documentElement,d.body].forEach(e=>e.style.setProperty('background','transparent','important'))}}
   else if(f){const c=d.getElementById('cover');let v=d.getElementById('vid');const i=d.createElement('img');i.id='vid';i.crossOrigin='anonymous';i.src=f.src;
    if(v)v.replaceWith(i);else c.prepend(i);c.classList.add('hasv')}
+  potret.latar=belakang?(f?'video di seluruh halaman':'foto di seluruh halaman'):f?'video di sampul saja (centang "Video sampul jadi latar seluruh undangan" di master bila ingin penuh)':'tidak ada video di demo ini';
   const hasil=[],latar=()=>{const c=w.getComputedStyle(d.body).backgroundColor;return/rgba\(.*, 0\)/.test(c)||c==='transparent'?w.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim()||'#ffffff':c};
   const titik=[],jepret=(label,y)=>titik.push({label,y:Math.max(0,y)});
   // seluruh halaman dipotret sekali, lalu dipotong per fitur
@@ -231,24 +232,29 @@ async function potret(slug){
   await potong();
   return hasil}
  finally{fr.remove()}}
+// beri tahu kalau fitur diceklis tetapi isinya kosong di demo
+function cekIsi(x,f){const v=x.inv||{},ada={latar:v.vid||v.bgFull||(x.form||{}).lux_bg,galeri:(v.foto||[]).length,musik:v.musik,teaser:v.vi&&v.vi.on,cerita:v.cerita&&v.cerita.on&&(v.cerita.items||[]).length,rundown:(v.rundown||[]).length,live:v.live,dress:v.dress&&v.dress.on&&(v.dress.tx||v.dress.f),amplop:(v.rek||[]).length||v.qris};
+ const k=Object.keys(ada).filter(k=>f[k]&&!ada[k]).map(k=>NAMA[k]);
+ $('info').textContent=k.length?'Perhatian, diceklis tetapi isinya kosong di demo: '+k.join(', ')+'. Lengkapi master, atau hilangkan ceklisnya.':''}
 // nama, paket, dan ceklis fitur mengikuti demo yang dipilih
 function isiDemo(){
  const slug=$('demo').value,x=DEMO[slug];if(!x)return;
  const f=(x.form||{}).fitur||(x.inv||{}).fitur||{};
  // demo eksklusif: fitur umum diringkas jadi satu poin
  $('fitur').value=((x.inv||{}).eks?['Semua fitur premium','Ucapan pribadi','Foto tamu','Tugas tamu','Dress code khusus','Acara khusus','Mini quiz']
-  :['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>f[k]).map(k=>NAMA[k])]).join(', ');
+  :['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>k!=='ornamen'&&f[k]).map(k=>NAMA[k])]).join(', ');
+ cekIsi(x,f);
  const seg=slug.split('--')[1];
  if(seg){const kata=seg.replace(/^demo-/,'').split('-'),paket=kata.length>1?kata.pop():'',judul=t=>t.replace(/\b\w/g,h=>h.toUpperCase());
   $('judul').value=judul(kata.join(' '));$('kategori').value=paket?'Paket '+judul(paket):''}
  gambar()}
 $('demo').onchange=()=>{$('otomatis').disabled=!$('demo').value;
- semua=semua.filter(z=>!z.m.label);daftarFoto();isiDemo();pakai();$('info').textContent=''};
+ semua=semua.filter(z=>!z.m.label);daftarFoto();isiDemo();pakai()};
 $('otomatis').onclick=async()=>{const slug=$('demo').value,x=DEMO[slug];if(!x)return;
  $('otomatis').disabled=true;$('info').textContent='Membuka demo, jangan pindah halaman...';
  try{const hasil=await potret(slug);
   semua=[...semua.filter(z=>!z.m.label),...hasil.map(m=>({m,on:true}))];
-  daftarFoto();pakai();$('info').textContent=hasil.length+' gambar diambil. Atur pilihannya, lalu unduh.'}
+  daftarFoto();pakai();$('info').textContent=hasil.length+' gambar diambil. Latar: '+potret.latar+'. Atur pilihannya, lalu unduh.'}
  catch(e){console.error(e);$('info').textContent='Gagal mengambil gambar: '+e.message}
  $('otomatis').disabled=false};
 const namaIklan=()=>('iklan '+$('judul').value).replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim();

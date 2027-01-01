@@ -59,6 +59,7 @@ async function wizard(lama){
  p=panel[1];
  const ps={nama:isian('Nama panggilan (contoh Budi & Sinta)',x.nama),m1:isian('Nama lengkap mempelai 1',x.m1),ortu1:isian('Orang tua mempelai 1',x.ortu1),m2:isian('Nama lengkap mempelai 2',x.m2),ortu2:isian('Orang tua mempelai 2',x.ortu2),cover:foto('Foto sampul',x.cover,9/16),foto1:foto('Foto mempelai 1',x.foto1,1),foto2:foto('Foto mempelai 2',x.foto2,1)};
  const ft={galeri:isian('Link foto galeri, satu per baris',x.galeri,'area'),musik:isian('Link musik',x.musik,'url'),video:isian('Link video latar sampul',x.video,'url'),video_isi:isian('Link video teaser',x.video_isi,'url'),cerita:isian('Kisah cinta, satu per baris: Tahun|Judul|Cerita',x.cerita,'area'),rundown:isian('Rundown, satu per baris: Mulai|Selesai|Kegiatan',x.rundown,'area'),live:isian('Link siaran langsung',x.live,'url'),dress:isian('Teks dress code',x.dress),rekening:isian('Rekening, satu per baris: Bank|Nomor|Atas nama',x.rekening,'area')};
+ const penuh=E('input',{type:'checkbox',checked:!!x.video_full});p.append(E('label',{className:'cek'},penuh,'Video sampul jadi latar seluruh undangan'));
  // 4. Tamu
  p=panel[2];p.append(E('p',{className:'mut'},'Ucapan dan foto ini tampil di demo. Mengganti nama akan mengganti isian lamanya.'));
  const um=[0,1,2,3].map(i=>{const k=komentar[i]||{},b=kotak('Tamu '+(i+1));return{lama:k,n:isian('Nama',k.n,'text',b),u:isian('Ucapan',k.u,'area',b)}});
@@ -90,7 +91,7 @@ async function wizard(lama){
 
   const tm=x.tema||(TH.ratu?'ratu':'putih'),o={...x,slug:s,tema:tm,gaya:x.gaya||TH[tm].gaya||null};
   Object.entries(ac).forEach(([k,i])=>o[k]=val(i));Object.entries(ps).forEach(([k,i])=>o[k]=val(i));Object.entries(ft).forEach(([k,i])=>o[k]=val(i));
-  o.fitur={...SEMUA};o.cerita_on=!!o.cerita;o.dress_on=!!o.dress;o.video_on=!!o.video;o.video_isi_on=!!o.video_isi;o.mundur=true;o.galtamu=true;
+  o.fitur={...SEMUA};o.cerita_on=!!o.cerita;o.dress_on=!!o.dress;o.video_on=!!o.video;o.video_full=penuh.checked;o.video_isi_on=!!o.video_isi;o.mundur=true;o.galtamu=true;
   info.textContent='Menyimpan undangan...';
   await simpanUndangan(o,{contoh:true,inti:true,ikut:''});
   lama=o;Object.assign(x,o);nLink.value=s;nLink.readOnly=true;
