@@ -7,12 +7,15 @@
 body{max-width:440px;margin:auto;padding:16px;font:16px system-ui}
 label{display:block;margin:12px 0;font-weight:600}
 input,select,button,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;margin-top:4px}
-.cek input{display:inline;width:auto;margin-right:6px}#warna,#warna2{height:52px}#hasil{width:100%}.tombol{display:block;text-align:center;padding:14px;border:1px solid #8886;border-radius:6px;font-weight:700}[hidden]{display:none!important}canvas{display:block;width:100%;margin:16px 0;border:1px solid #8886}
+.cek input{display:inline;width:auto;margin-right:6px}#warna,#warna2{height:52px}#daftar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#daftar div{border:1px solid #8886;border-radius:8px;padding:6px;font-size:.75rem;text-align:center;overflow:hidden}#daftar canvas,#daftar video,#daftar .kecil{margin:0 0 4px;width:100%;border:0}#daftar input{display:inline;width:auto;margin:0}#daftar button{display:inline-block;width:auto;padding:4px 9px;margin:2px}#hasil{width:100%}.tombol{display:block;text-align:center;padding:14px;border:1px solid #8886;border-radius:6px;font-weight:700}[hidden]{display:none!important}canvas{display:block;width:100%;margin:16px 0;border:1px solid #8886}
 </style></head><body>
 <h2>Gambar Iklan</h2>
-<label>Slug undangan demo<input id="slug" placeholder="demo-zamrud"></label>
-<button id="buka">Buka demo untuk di-screenshot</button>
-<label>Pilih 1–5 screenshot atau rekaman layar (foto pertama di tengah)<input id="ss" type="file" accept="image/*,video/*" multiple></label>
+<label>Daftar demo<select id="demo"><option value="">Memuat...</option></select></label>
+<button id="otomatis" disabled>Ambil screenshot otomatis</button>
+<label>Atau slug undangan lain<input id="slug" placeholder="demo-zamrud"></label>
+<button id="buka">Buka demo untuk di-screenshot sendiri</button>
+<label>Tambah foto atau rekaman layar sendiri<input id="ss" type="file" accept="image/*,video/*" multiple></label>
+<div id="daftar"></div>
 <label>Nama tema<input id="judul" value="Ratu Zamrud"></label>
 <label>Kategori (di bawah nama tema)<input id="kategori" placeholder="Pernikahan Adat"></label>
 <label>Logo (tampil di pojok kanan atas)<input id="logo" type="file" accept="image/*"></label>
@@ -35,9 +38,10 @@ input,select,button,textarea{display:block;width:100%;box-sizing:border-box;font
 <p id="info" role="status"></p>
 <video id="hasil" controls playsinline hidden></video>
 <a id="unduhv" class="tombol" hidden>Unduh video</a>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script><script src="config.js"></script><script src="fb.js"></script><script src="https://cdn.jsdelivr.net/npm/modern-screenshot@4.7.0/dist/index.js"></script>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
-let im=[],logo=null,H_={};
+let im=[],semua=[],logo=null,H_={};
 // [nama, warna, latar, hiasan atas kiri, atas kanan, bawah kiri, bawah kanan]; '~' = dicerminkan
 const TEMA={
  frolar:['Floral','#f3ecdf','frolar/latar.png','','','frolar/sudut.png','~frolar/sudut.png'],
@@ -79,7 +83,7 @@ function hp(img,cx,y,w){
  g.save();g.shadowColor='#0008';g.shadowBlur=50;g.shadowOffsetY=20;
  g.fillStyle='#111';g.beginPath();g.roundRect(x-b,y-b,w+2*b,h+2*b,w*.13);g.fill();g.restore();
  g.save();g.beginPath();g.roundRect(x,y,w,h,w*.1);g.clip();
- const iw=img.videoWidth||img.width,ih=img.videoHeight||img.height,a=$('potong').checked?ih*.11:0,s=Math.max(w/iw,h/(ih-a));
+ const iw=img.videoWidth||img.width,ih=img.videoHeight||img.height,a=$('potong').checked&&!img.label?ih*.11:0,s=Math.max(w/iw,h/(ih-a));
  g.drawImage(img,cx-iw*s/2,y-a*s,iw*s,ih*s);g.restore();
 }
 function teks(t,y,px,warna){g.fillStyle=warna;g.font='bold '+px+'px Georgia,serif';g.textAlign='center';g.fillText(t,1000,y,1840)}
@@ -94,7 +98,9 @@ function gambar(){
  teks('Undangan Digital',atas+130,60,tinta);
  teks($('judul').value,atas+290,140,tinta);
  const kat=$('kategori').value.trim();
- if(kat)teks(kat,atas+365,54,tinta);
+ if(kat)teks(kat,atas+385,54,tinta);
+ const rapi=im.length>5||im.some(m=>m.label);
+ if(rapi){grid(H,tegak,atas,tinta,bg);return kepala(tegak,tinta)}
  const w=tegak?680:540,y=atas+(tegak?570:kat?440:420);
  if(im.length)POSISI[im.length-1].map((p,i)=>[...p,im[i]]).reverse().forEach(([dx,sk,m])=>hp(m,1000+dx,y+w*(1-sk)*1.1,w*sk));
  const bawah=y+w*2.05,daftar=$('fitur').value.split(/[,\n]/).map(t=>t.trim()).filter(Boolean),
@@ -105,6 +111,9 @@ function gambar(){
  g.font=px+'px system-ui,sans-serif';g.fillStyle=tinta;g.textAlign='left';
  const lebar=1840/kol;
  daftar.forEach((t,i)=>g.fillText('✓ '+t,100+(i%kol)*lebar,awal+Math.floor(i/kol)*jarak,lebar-30));
+ kepala(tegak,tinta)
+}
+function kepala(tegak,tinta){
  const tautan=$('link').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
  if(tautan){g.font='bold 48px system-ui,sans-serif';
   const ll=Math.min(g.measureText(tautan).width+64,520),yl=tegak?150:40;
@@ -113,19 +122,108 @@ function gambar(){
  if(logo){const k2=Math.min(360/logo.width,170/logo.height),lw=logo.width*k2,lh=logo.height*k2;
   g.drawImage(logo,1960-lw,tegak?150:40,lw,lh)}
 }
+// Susunan rapi: ukuran HP terbesar yang muat, baris terakhir di tengah
+function grid(H,tegak,atas,tinta,bg){
+ const daftar=$('fitur').value.split(/[,\n]/).map(t=>t.trim()).filter(Boolean),kol=tegak?2:3,baris=Math.ceil(daftar.length/kol),jarak=tegak?80:54,px=tegak?48:36,
+  bawah=daftar.length?baris*jarak+70:30,y0=atas+($('kategori').value.trim()?430:360),ruang=H-y0-bawah-(tegak?140:20),n=im.length,lbl=54,gap=44;
+ let best={w:0};
+ for(let k=1;k<=Math.min(n,7);k++){const r=Math.ceil(n/k),w=Math.min((1880-gap*(k-1))/k/1.07,((ruang-gap*(r-1))/r-lbl)/2.12,560);if(w>best.w)best={w,k,r}}
+ const{w,k,r}=best,lw=w*1.07,th=r*(w*2.12+lbl)+(r-1)*gap;
+ im.forEach((m,i)=>{const b=Math.floor(i/k),isi=Math.min(k,n-b*k),x=1000-(isi*lw+(isi-1)*gap)/2+(i%k)*(lw+gap)+lw/2,y=y0+(ruang-th)/2+b*(w*2.12+lbl+gap)+w*.035;
+  hp(m,x,y,w);if(m.label){g.fillStyle=tinta;g.textAlign='center';g.font='bold '+Math.max(22,Math.min(34,w*.1))+'px system-ui,sans-serif';g.fillText(m.label,x,y+w*2.05+48,lw+gap-8)}});
+ if(daftar.length){const awal=H-bawah-(tegak?110:0)+60;g.save();g.globalAlpha=.82;g.fillStyle=bg;g.beginPath();g.roundRect(60,awal-px-18,1880,(baris-1)*jarak+px+44,28);g.fill();g.restore();
+  g.font=px+'px system-ui,sans-serif';g.fillStyle=tinta;g.textAlign='left';daftar.forEach((t,i)=>g.fillText('✓ '+t,100+(i%kol)*(1840/kol),awal+Math.floor(i/kol)*jarak,1840/kol-30))}
+}
 const adaVideo=()=>im.some(m=>m instanceof HTMLVideoElement);
 function muatVideo(f){return new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto';v.onloadeddata=()=>ok(v);v.onerror=no;v.src=URL.createObjectURL(f)})}
 let putaran=0;
 function animasi(){cancelAnimationFrame(putaran);if(!adaVideo())return;const f=()=>{gambar();putaran=requestAnimationFrame(f)};f()}
 $('logo').onchange=async e=>{const f=e.target.files[0];try{logo=f?await createImageBitmap(f):null;gambar()}catch(err){$('info').textContent='Logo tidak bisa dibaca. Pakai PNG atau JPG.'}};
+function pakai(){
+ im.forEach(m=>m.pause&&m.pause());im=semua.filter(x=>x.on).map(x=>x.m);
+ im.forEach(m=>m.play&&m.play().catch(()=>{}));
+ $('unduh').disabled=!im.length;$('unduh').textContent=adaVideo()?'Buat video':'Unduh JPG';$('unduhv').hidden=$('hasil').hidden=true;gambar();animasi()}
+function daftarFoto(){
+ const d=$('daftar');d.textContent='';
+ semua.forEach((x,i)=>{const k=document.createElement('div'),t=document.createElement('canvas'),iw=x.m.videoWidth||x.m.width,ih=x.m.videoHeight||x.m.height;
+  t.className='kecil';t.width=120;t.height=246;const sk=Math.max(120/iw,246/ih);t.getContext('2d').drawImage(x.m,60-iw*sk/2,0,iw*sk,ih*sk);
+  const cek=document.createElement('input');cek.type='checkbox';cek.checked=x.on;cek.setAttribute('aria-label','Pakai foto');cek.onchange=()=>{x.on=cek.checked;pakai()};
+  const nama=document.createElement('span');nama.textContent=' '+(x.m.label||'Foto '+(i+1));
+  const tb=(l,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{fn();daftarFoto();pakai()};return b};
+  k.append(t,cek,nama,document.createElement('br'),tb('‹',()=>{if(i)[semua[i-1],semua[i]]=[x,semua[i-1]]}),tb('›',()=>{if(i<semua.length-1)[semua[i+1],semua[i]]=[x,semua[i+1]]}),tb('✕',()=>semua.splice(i,1)));d.append(k)})}
 $('ss').onchange=async e=>{
- $('unduh').disabled=true;$('unduhv').hidden=$('hasil').hidden=true;
- try{im.forEach(m=>m.pause&&m.pause());
-  im=await Promise.all([...e.target.files].slice(0,5).map(f=>f.type.startsWith('video/')?muatVideo(f):createImageBitmap(f)));
-  await Promise.all(im.map(m=>m.play&&m.play()));
-  $('unduh').disabled=!im.length;$('unduh').textContent=adaVideo()?'Buat video':'Unduh JPG';$('info').textContent='';gambar();animasi()}
+ try{const baru=await Promise.all([...e.target.files].map(f=>f.type.startsWith('video/')?muatVideo(f):createImageBitmap(f)));
+  semua.push(...baru.map(m=>({m,on:true})));e.target.value='';$('info').textContent='';daftarFoto();pakai()}
  catch(err){$('info').textContent='File tidak bisa dibaca. Pilih JPG, PNG, atau MP4.'}
 };
+// ---- Ambil screenshot otomatis dari link demo ----
+const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
+const NAMA={latar:'Latar video/foto',galeri:'Galeri foto',musik:'Musik',teaser:'Video teaser',ornamen:'Ornamen',cerita:'Kisah cinta',rundown:'Rundown acara',live:'Siaran langsung',dress:'Dress code',amplop:'Amplop digital',mundur:'Hitung mundur',galtamu:'Galeri tamu',eksklusif:'Undangan eksklusif'};
+const DEMO={};
+async function daftarDemo(){
+ try{const z=await FB.db.collection('undangan').get(),s=$('demo');s.textContent='';
+  z.docs.map(d=>({slug:d.id,...d.data()})).filter(d=>(d.inv||{}).contoh).sort((a,b)=>a.slug.localeCompare(b.slug)).forEach(d=>{DEMO[d.slug]=d;s.add(new Option(d.slug.replace('--',' · '),d.slug))});
+  if(!s.options.length)s.add(new Option('Belum ada demo',''));$('otomatis').disabled=!s.value}
+ catch(e){$('demo').options[0].textContent='Gagal memuat: '+(e.code||e.message)}}
+if(FB.ok&&FB.auth)FB.auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)daftarDemo();else $('demo').options[0].textContent='Masuk dulu di panel admin, lalu muat ulang'});
+else $('demo').options[0].textContent='Tidak tersambung ke Firebase';
+async function potret(slug){
+ const eks=!!((DEMO[slug].inv||{}).eks),fr=document.createElement('iframe');
+ fr.style.cssText='position:fixed;left:0;top:0;width:390px;height:800px;border:0;opacity:.01;z-index:-1;pointer-events:none';
+ document.body.appendChild(fr);
+ try{
+  await new Promise((ok,no)=>{fr.onload=ok;setTimeout(()=>no(new Error('Demo terlalu lama dimuat')),30000);fr.src='index-tamu.html?u='+encodeURIComponent(slug)+'&to=Nama+Tamu&iklan=1'});
+  const w=fr.contentWindow,d=fr.contentDocument,$d=q=>d.querySelector(q);
+  await tunggu(3500);
+  d.head.insertAdjacentHTML('beforeend','<style>*,*::before,*::after{animation:none!important;transition:none!important}.rev{opacity:1!important;transform:none!important}.nv,.mu,.as,.pg,.pts,.gb,.segel,.lt{display:none!important}</style>');
+  const siap=async()=>{d.querySelectorAll('.rev').forEach(e=>e.classList.add('in'));d.querySelectorAll('img').forEach(i=>i.loading='eager');
+   await Promise.race([Promise.all([...d.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))),tunggu(8000)]);await tunggu(400)};
+  const hasil=[],latar=()=>{const c=w.getComputedStyle(d.body).backgroundColor;return/rgba\(.*, 0\)/.test(c)||c==='transparent'?w.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim()||'#ffffff':c};
+  const titik=[],jepret=(label,y)=>titik.push({label,y:Math.max(0,y)});
+  // seluruh halaman dipotret sekali, lalu dipotong per fitur
+  const potong=async()=>{$('info').textContent='Memotret '+titik.length+' bagian...';
+   d.querySelectorAll('video').forEach(v=>{if(v.readyState<2)v.remove()}); // video kosong membuat potret macet
+   const tinggi=Math.max(800,d.body.scrollHeight),skala=Math.min(1.5,16000/tinggi);
+   const penuh=await modernScreenshot.domToCanvas(d.body,{width:390,height:tinggi,scale:skala,backgroundColor:latar(),style:{margin:'0'},timeout:15000,font:false});
+   for(const t of titik){const c=document.createElement('canvas');c.width=585;c.height=1200;const k=c.getContext('2d'),y=Math.min(t.y,tinggi-800);
+    k.fillStyle=latar();k.fillRect(0,0,585,1200);k.drawImage(penuh,0,y*skala,390*skala,800*skala,0,0,585,1200);c.label=t.label;hasil.push(c)}};
+  const atas=e=>e.getBoundingClientRect().top+w.scrollY;
+  if(eks){
+   const sc=d.createElement('script');sc.src='eks-tamu.js';d.body.appendChild(sc);await tunggu(3000);
+   d.getElementById('open').click();await tunggu(300);
+   const pin=$d('#eksPin input');if(!pin)throw new Error('Kotak PIN tidak muncul');
+   pin.value='1234';[...d.querySelectorAll('#eksPin button')].find(b=>b.textContent==='Masuk').click();await tunggu(2000);
+   const sec=$d('#eksSec');if(!sec)throw new Error('Isi eksklusif tidak terbuka');
+   $d('#eksPin').remove();d.body.style.paddingBottom='800px';d.body.classList.remove('lock');await siap();
+   // hanya isi eksklusif yang dipotret
+   for(let e=sec;e&&e!==d.body;e=e.parentElement)[...e.parentElement.children].forEach(x=>{if(x!==e&&!/^(STYLE|SCRIPT)$/.test(x.tagName))x.style.setProperty('display','none','important')});
+   // satu layar memuat sebanyak mungkin kartu utuh, tanpa mengulang
+   let y=null,n=0;
+   for(const k of sec.querySelectorAll('.card')){const t=atas(k);if(y!==null&&t+k.offsetHeight<=y+800)continue;y=n?t-24:atas(sec)-16;const h=k.querySelector('h3');jepret(k.querySelector('img')?'Foto spesial':h?h.textContent:'Eksklusif '+(n+1),y);n++}
+  }else{
+   d.body.classList.remove('lock');await siap();
+   jepret('Sampul',0);
+   const hd=$d('#hdb');
+   const bagian=[['Pembuka','#isi'],['Mempelai','#mp'],['Acara','#acr'],['Rundown','#srd'],['Dress code','#sd'],['Galeri foto','#gl'],['Kisah cinta','#sc'],['Video','#svd'],['Galeri tamu','#tgs'],['Ucapan','#msgs'],['Amplop digital','#hdh']];
+   for(const[label,q]of bagian){let e=$d(q);if(!e)continue;e=e.closest('section')||e;if(!e.offsetHeight)continue;
+    if(q==='#gl'&&!$d('#gl').children.length)continue;
+    if(q==='#hdh'&&hd){hd.click();await siap()}
+    jepret(label,atas(e)-Math.max(0,(800-e.offsetHeight)/2))}
+  }
+  await potong();
+  return hasil}
+ finally{fr.remove()}}
+$('demo').onchange=()=>$('otomatis').disabled=!$('demo').value;
+$('otomatis').onclick=async()=>{const slug=$('demo').value,x=DEMO[slug];if(!x)return;
+ $('otomatis').disabled=true;$('info').textContent='Membuka demo, jangan pindah halaman...';
+ try{const hasil=await potret(slug);
+  semua=[...semua.filter(z=>!z.m.label),...hasil.map(m=>({m,on:true}))];
+  const f=(x.form||{}).fitur||{};$('fitur').value=Object.keys(NAMA).filter(k=>f[k]).map(k=>NAMA[k]).join(', ');
+  const seg=slug.split('--')[1]||slug,kata=seg.replace(/^demo-/,'').split('-'),paket=kata.length>1?kata.pop():'',judul=t=>t.replace(/\b\w/g,h=>h.toUpperCase());
+  $('judul').value=judul(kata.join(' '));$('kategori').value=paket?'Paket '+judul(paket):'';
+  daftarFoto();pakai();$('info').textContent=hasil.length+' gambar diambil. Atur pilihannya, lalu unduh.'}
+ catch(e){console.error(e);$('info').textContent='Gagal mengambil gambar: '+e.message}
+ $('otomatis').disabled=false};
 function simpanFile(b,nama){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function rekam(){
  if(!window.MediaRecorder||!c.captureStream){$('info').textContent='Browser ini tidak bisa merekam video. Coba Chrome terbaru.';return}
