@@ -19,7 +19,8 @@ input,select,button,textarea{display:block;width:100%;box-sizing:border-box;font
 <label>Nama tema<input id="judul" value="Ratu Zamrud"></label>
 <label>Kategori (di bawah nama tema)<input id="kategori" placeholder="Pernikahan Adat"></label>
 <label>Logo (tampil di pojok kanan atas)<input id="logo" type="file" accept="image/*"></label>
-<label>Link (tampil di pojok kiri atas)<input id="link" placeholder="pranproject.my.id"></label>
+<label class="cek"><input id="pakailink" type="checkbox" checked> Tampilkan link di pojok kiri atas</label>
+<label>Link<input id="link" value="store.pranproject.my.id" placeholder="store.pranproject.my.id"></label>
 <label>Keunggulan (pisahkan dengan koma)<textarea id="fitur" rows="5">Nama tamu, Hitung mundur, Galeri foto, Kisah cinta, Konfirmasi hadir, Amplop digital</textarea></label>
 <label>Ukuran<select id="uk"><option value="2000">Kotak (Shopee)</option><option value="3556">Tegak (status WA)</option></select></label>
 <label>Warna latar<input id="warna" type="color" value="#1f3d33"></label>
@@ -114,7 +115,7 @@ function gambar(){
  kepala(tegak,tinta)
 }
 function kepala(tegak,tinta){
- const tautan=$('link').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
+ const tautan=!$('pakailink').checked?'':$('link').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
  if(tautan){g.font='bold 48px system-ui,sans-serif';
   const ll=Math.min(g.measureText(tautan).width+64,520),yl=tegak?150:40;
   g.strokeStyle=tinta;g.lineWidth=4;g.beginPath();g.roundRect(40,yl,ll,104,52);g.stroke();
@@ -217,7 +218,7 @@ async function potret(slug){
 function isiDemo(){
  const slug=$('demo').value,x=DEMO[slug];if(!x)return;
  const f=(x.form||{}).fitur||(x.inv||{}).fitur||{};
- $('fitur').value=['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>f[k]).map(k=>NAMA[k])].join(', ');
+ $('fitur').value=['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>k!=='ornamen'&&f[k]).map(k=>NAMA[k])].join(', ');
  const seg=slug.split('--')[1];
  if(seg){const kata=seg.replace(/^demo-/,'').split('-'),paket=kata.length>1?kata.pop():'',judul=t=>t.replace(/\b\w/g,h=>h.toUpperCase());
   $('judul').value=judul(kata.join(' '));$('kategori').value=paket?'Paket '+judul(paket):''}
@@ -231,6 +232,7 @@ $('otomatis').onclick=async()=>{const slug=$('demo').value,x=DEMO[slug];if(!x)re
   daftarFoto();pakai();$('info').textContent=hasil.length+' gambar diambil. Atur pilihannya, lalu unduh.'}
  catch(e){console.error(e);$('info').textContent='Gagal mengambil gambar: '+e.message}
  $('otomatis').disabled=false};
+const namaIklan=()=>('iklan '+$('judul').value).replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim();
 function simpanFile(b,nama){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function rekam(){
  if(!window.MediaRecorder||!c.captureStream){$('info').textContent='Browser ini tidak bisa merekam video. Coba Chrome terbaru.';return}
@@ -243,13 +245,13 @@ async function rekam(){
   r.ondataavailable=e=>bagian.push(e.data);
   const selesai=new Promise(ok=>r.onstop=ok);r.start();setTimeout(()=>r.stop(),lama*1000);await selesai;
   const mp4=tipe.startsWith('video/mp4');const u=URL.createObjectURL(new Blob(bagian,{type:tipe})),l=$('unduhv');
-  l.href=$('hasil').src=u;l.download='iklan.'+(mp4?'mp4':'webm');l.hidden=$('hasil').hidden=false;
+  l.href=$('hasil').src=u;l.download=namaIklan()+'.'+(mp4?'mp4':'webm');l.hidden=$('hasil').hidden=false;
   $('info').textContent=mp4?'Video selesai. Tekan Unduh video.':'Video selesai dalam format WebM. WhatsApp mungkin perlu MP4, coba Chrome terbaru.'}
  catch(err){$('info').textContent='Gagal merekam video: '+err.message}
  $('unduh').disabled=$('ss').disabled=false;
 }
-$('unduh').onclick=()=>adaVideo()?rekam():c.toBlob(b=>simpanFile(b,'iklan.jpg'),'image/jpeg',.92);
+$('unduh').onclick=()=>adaVideo()?rekam():c.toBlob(b=>simpanFile(b,namaIklan()+'.jpg'),'image/jpeg',.92);
 $('hias').onchange=()=>{const t=TEMA[$('hias').value];if(t)$('warna').value=t[1];for(let i=0;i<4;i++){const v=t?t[3+i]:'';$('p'+i).value=v.replace('~','');$('b'+i).checked=v[0]==='~'}$('info').textContent='';gambar()};
-['judul','kategori','link','fitur','uk','warna','potong','pola','gradasi','warna2','tutup','p0','p1','p2','p3','b0','b1','b2','b3'].forEach(i=>$(i).oninput=gambar);
+['judul','kategori','link','pakailink','fitur','uk','warna','potong','pola','gradasi','warna2','tutup','p0','p1','p2','p3','b0','b1','b2','b3'].forEach(i=>$(i).oninput=gambar);
 gambar();
 </script></body></html>
