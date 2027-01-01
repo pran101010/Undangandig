@@ -218,7 +218,9 @@ async function potret(slug){
 function isiDemo(){
  const slug=$('demo').value,x=DEMO[slug];if(!x)return;
  const f=(x.form||{}).fitur||(x.inv||{}).fitur||{};
- $('fitur').value=['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>k!=='ornamen'&&f[k]).map(k=>NAMA[k])].join(', ');
+ // demo eksklusif: fitur umum diringkas jadi satu poin
+ $('fitur').value=((x.inv||{}).eks?['Semua fitur premium','Ucapan pribadi','Foto tamu','Tugas tamu','Dress code khusus','Acara khusus','Mini quiz']
+  :['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>k!=='ornamen'&&f[k]).map(k=>NAMA[k])]).join(', ');
  const seg=slug.split('--')[1];
  if(seg){const kata=seg.replace(/^demo-/,'').split('-'),paket=kata.length>1?kata.pop():'',judul=t=>t.replace(/\b\w/g,h=>h.toUpperCase());
   $('judul').value=judul(kata.join(' '));$('kategori').value=paket?'Paket '+judul(paket):''}
