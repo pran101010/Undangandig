@@ -163,7 +163,7 @@ const DEMO={};
 async function daftarDemo(){
  try{const z=await FB.db.collection('undangan').get(),s=$('demo');s.textContent='';
   z.docs.map(d=>({slug:d.id,...d.data()})).filter(d=>(d.inv||{}).contoh).sort((a,b)=>a.slug.localeCompare(b.slug)).forEach(d=>{DEMO[d.slug]=d;s.add(new Option(d.slug.replace('--',' · '),d.slug))});
-  if(!s.options.length)s.add(new Option('Belum ada demo',''));$('otomatis').disabled=!s.value}
+  if(!s.options.length)s.add(new Option('Belum ada demo',''));$('otomatis').disabled=!s.value;isiDemo()}
  catch(e){$('demo').options[0].textContent='Gagal memuat: '+(e.code||e.message)}}
 if(FB.ok&&FB.auth)FB.auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)daftarDemo();else $('demo').options[0].textContent='Masuk dulu di panel admin, lalu muat ulang'});
 else $('demo').options[0].textContent='Tidak tersambung ke Firebase';
@@ -213,14 +213,21 @@ async function potret(slug){
   await potong();
   return hasil}
  finally{fr.remove()}}
-$('demo').onchange=()=>$('otomatis').disabled=!$('demo').value;
+// nama, paket, dan ceklis fitur mengikuti demo yang dipilih
+function isiDemo(){
+ const slug=$('demo').value,x=DEMO[slug];if(!x)return;
+ const f=(x.form||{}).fitur||(x.inv||{}).fitur||{};
+ $('fitur').value=['Nama tamu','Konfirmasi hadir',...Object.keys(NAMA).filter(k=>f[k]).map(k=>NAMA[k])].join(', ');
+ const seg=slug.split('--')[1];
+ if(seg){const kata=seg.replace(/^demo-/,'').split('-'),paket=kata.length>1?kata.pop():'',judul=t=>t.replace(/\b\w/g,h=>h.toUpperCase());
+  $('judul').value=judul(kata.join(' '));$('kategori').value=paket?'Paket '+judul(paket):''}
+ gambar()}
+$('demo').onchange=()=>{$('otomatis').disabled=!$('demo').value;
+ semua=semua.filter(z=>!z.m.label);daftarFoto();isiDemo();pakai();$('info').textContent=''};
 $('otomatis').onclick=async()=>{const slug=$('demo').value,x=DEMO[slug];if(!x)return;
  $('otomatis').disabled=true;$('info').textContent='Membuka demo, jangan pindah halaman...';
  try{const hasil=await potret(slug);
   semua=[...semua.filter(z=>!z.m.label),...hasil.map(m=>({m,on:true}))];
-  const f=(x.form||{}).fitur||{};$('fitur').value=Object.keys(NAMA).filter(k=>f[k]).map(k=>NAMA[k]).join(', ');
-  const seg=slug.split('--')[1]||slug,kata=seg.replace(/^demo-/,'').split('-'),paket=kata.length>1?kata.pop():'',judul=t=>t.replace(/\b\w/g,h=>h.toUpperCase());
-  $('judul').value=judul(kata.join(' '));$('kategori').value=paket?'Paket '+judul(paket):'';
   daftarFoto();pakai();$('info').textContent=hasil.length+' gambar diambil. Atur pilihannya, lalu unduh.'}
  catch(e){console.error(e);$('info').textContent='Gagal mengambil gambar: '+e.message}
  $('otomatis').disabled=false};

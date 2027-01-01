@@ -145,7 +145,7 @@ async function buatDemo(m,tema,paket){
 async function hapus(x){const i=D.indexOf(x);if(i<0)return;await delCloud(x);D.splice(i,1);delete SN[x.slug];delete api().CT[x.slug]}
 const tombol=(l,fn,cls='ghost sm')=>E('button',{type:'button',className:cls,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await fn()}catch(err){console.error(err);alert('Gagal: '+(err.code||err.message))}b.disabled=false}},l);
 const panelD=E('div',{id:'dPanel',hidden:true});$('list').before(panelD);
-let sunting=null,pilih={};
+let sunting=null,pilih={},ubah=null;
 function formPaket(daftar){
  const q=sunting.i<0?{nama:'',fitur:[]}:daftar[sunting.i],n=E('input',{value:q.nama,placeholder:'Nama paket'}),c=E('div',{className:'card'},E('label',{},'Nama paket',n));
  const cek=FV.map(([k,l])=>{const i=E('input',{type:'checkbox',checked:q.fitur.includes(k),value:k});c.append(E('label',{className:'cek'},i,l));return i});
@@ -184,8 +184,19 @@ function render(){
  masters.forEach(m=>turunan(m.slug).forEach(v=>{const dasar='https://'+m.slug+'.'+SUB+'/'+ekor(m.slug,v.slug),eks=v.fitur&&v.fitur.eksklusif;
   const row=E('div',{className:'row'},tombol('Link undangan',()=>copy(dasar+'/Tamu'),'sm'));
   if(eks)row.append(tombol('Link eksklusif',()=>copy(dasar+'/eksklusif/Tamu')));
-  row.append(tombol('Link pemilik',()=>ownCopy(v)),tombol('Hapus',async()=>{if(!confirm('Hapus demo ini?'))return;await hapus(v);list();toast('Demo dihapus')}));
-  panelD.append(E('div',{className:'card'},E('h3',{},ekor(m.slug,v.slug).replace(/-/g,' ')),E('p',{className:'mut'},dasar.replace('https://','')+'/Tamu'),row))}))}
+  row.append(tombol('Link pemilik',()=>ownCopy(v)),tombol('Ubah',()=>{ubah={slug:v.slug,t:v.tema,p:CT[v.slug].paket};render()}),tombol('Hapus',async()=>{if(!confirm('Hapus demo ini?'))return;await hapus(v);list();toast('Demo dihapus')}));
+  const kartu=E('div',{className:'card'},E('h3',{},ekor(m.slug,v.slug).replace(/-/g,' ')),E('p',{className:'mut'},dasar.replace('https://','')+'/Tamu'),row);
+  if(ubah&&ubah.slug===v.slug){row.remove();kartu.append(formDemo(m,v,paket))}
+  panelD.append(kartu)}))}
+// ganti tema atau paket sebuah demo. Link mengikuti nama tema dan paket
+function formDemo(m,v,paket){
+ const st=pilihTema(),sp=E('select');paket.forEach(q=>sp.append(E('option',{value:q.nama},q.nama)));
+ st.value=ubah.t;if(paket.some(q=>q.nama===ubah.p))sp.value=ubah.p;
+ st.onchange=()=>ubah.t=st.value;sp.onchange=()=>ubah.p=sp.value;
+ return E('div',{},E('label',{},'Tema',st),E('label',{},'Paket fitur',sp),E('p',{className:'mut'},'Kalau tema atau paket diganti, link demo ikut berubah.'),E('div',{className:'row'},tombol('Simpan perubahan',async()=>{
+   const q=paket.find(z=>z.nama===sp.value),baru=m.slug+'--demo-'+slug(TH[st.value].nm||TH[st.value].n)+'-'+slug(q.nama);
+   if(baru!==v.slug&&D.some(z=>z.slug===baru))throw new Error('Demo dengan tema dan paket itu sudah ada.');
+   await buatDemo(m,st.value,q);if(baru!==v.slug)await hapus(v);ubah=null;list();toast('Demo diubah')},'sm'),tombol('Batal',()=>{ubah=null;render()})))}
 let antreR;
 function atur(){const CT=api().CT;$('list').querySelectorAll('article').forEach(a=>{const b=a.querySelector('[data-i]'),x=b&&D[+b.dataset.i],c=x&&CT[x.slug],s=!!(c&&c.contoh&&(c.inti||c.induk));if(a.classList.contains('dsembunyi')!==s)a.classList.toggle('dsembunyi',s)});
  clearTimeout(antreR);antreR=setTimeout(()=>{if(!sunting)render()},150)}
