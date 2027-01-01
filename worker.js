@@ -5,13 +5,19 @@ const BUKAN_ACARA = ["www", "toko", "admin", "poroskaki", "dashboardpran"]; // s
 
 // pras-febi.pranproject.my.id/Wido -> undangan "pras-febi" untuk tamu "Wido"
 async function subUndangan(request, env, url, slug) {
-  const path = url.pathname;
+  let path = url.pathname;
+  // /demo-tema-paket/Nama = demo turunan dari undangan di subdomain ini
+  const demo = path.match(/^\/(demo-[a-z0-9-]+)(?=\/|$)/i);
+  if (demo) {
+    slug += "--" + demo[1].toLowerCase();
+    path = path.slice(demo[0].length) || "/";
+  }
   // /eksklusif/Nama = undangan yang sama + menu eksklusif
   const eks = path.match(/^\/eksklusif(?:\/([^/]*))?\/?$/i);
   if (/\.(js|css|html|png|jpe?g|webp|gif|svg|ico|json|txt|mp3|mp4|woff2?)$/i.test(path)) {
     // file yang diminta dari dalam /eksklusif/ diambil dari folder utama
     if (path.startsWith("/eksklusif/")) return env.ASSETS.fetch(new Request(new URL(path.slice(10) + url.search, url), request));
-    return env.ASSETS.fetch(request);
+    return env.ASSETS.fetch(demo ? new Request(new URL(path + url.search, url), request) : request);
   }
   const t = new URL("/index-tamu.html", url);
   t.search = url.search;

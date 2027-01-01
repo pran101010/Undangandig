@@ -398,7 +398,7 @@ try{const q=new URLSearchParams(window.QS||location.search).get('d');if(q)Object
 const U=new URLSearchParams(window.QS||location.search).get('u');
 try{if(U&&FB.ok){const sn=await FB.db.collection('undangan').doc(U).get();if(sn.exists)Object.assign(D,sn.data().inv)}}catch(e){}
 const DU=D.contoh&&D.ikut?D.ikut:U; // komentar, foto, dan info kado ikut inti
-if(D.contoh){D.sampai='';D.sts='Aktif';if(D.eks&&D.acara&&D.acara[0]){const h=new Date(Date.now()+7*36e5+7*864e5).toISOString().slice(0,10),n=Date.parse(h)-Date.parse(String(D.acara[0].iso).slice(0,10)),g=s=>s&&String(s).replace(/^\d{4}-\d\d-\d\d/,d=>new Date(Date.parse(d)+n).toISOString().slice(0,10));if(Number.isFinite(n)){D.acara.forEach(a=>{a.iso=g(a.iso);a.e=g(a.e)});D.tanggal=D.acara[0].iso}}}
+if(D.contoh){D.sampai='';D.sts='Aktif';if(D.acara&&D.acara[0]){const h=new Date(Date.now()+7*36e5+7*864e5).toISOString().slice(0,10),n=Date.parse(h)-Date.parse(String(D.acara[0].iso).slice(0,10)),g=s=>s&&String(s).replace(/^\d{4}-\d\d-\d\d/,d=>new Date(Date.parse(d)+n).toISOString().slice(0,10));if(Number.isFinite(n)){D.acara.forEach(a=>{a.iso=g(a.iso);a.e=g(a.e)});D.tanggal=D.acara[0].iso}}}
 if(D.mundur===false)document.head.insertAdjacentHTML('beforeend','<style>html body #cd{display:none!important}</style>');
 try{const o=window.parent!==window&&window.parent.IKLAN;if(o){D.tema=o.tema;D.gaya=o.gaya}}catch(e){} // untuk iklan.html
 if(D.sts==='Selesai'||(D.sampai&&Date.now()>new Date(D.sampai+'T23:59:59+07:00').getTime())){document.body.className='';document.body.innerHTML='<p style="padding:40vh 24px 0;text-align:center">Masa aktif undangan ini sudah berakhir. Terima kasih.</p>';throw new Error('masa aktif berakhir')}

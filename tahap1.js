@@ -154,7 +154,7 @@ function saring(){bL.className=TAB?'ghost':'';bC.className=TAB?'':'ghost';
 bL.onclick=()=>{TAB=false;saring()};bC.onclick=()=>{TAB=true;saring()};
 // Inti: contoh lain mengambil isi dari intinya, ceklis fitur dan tema tetap milik sendiri
 const DEMO={};let jadwal;
-window.tambahanContoh=s=>{const c=CT[s]||{};return{contoh:!!c.contoh,ikut:c.contoh&&c.ikut||'',demoEks:DEMO[s]||null}};
+window.tambahanContoh=s=>{const c=CT[s]||{};return{contoh:!!c.contoh,ikut:c.contoh&&(c.ikut||c.induk)||'',demoEks:DEMO[s]||null}};
 const dipakai=s=>D.some(x=>(CT[x.slug]||{}).contoh&&CT[x.slug].ikut===s);
 async function eksInti(s){if(!FB.cloud)return null;const r=FB.db.collection('undangan').doc(s),t=(((await r.collection('eksAdmin').doc('data').get()).data()||{}).teman||[]).find(t=>t.id);if(!t)return null;
  const d=(await r.collection('eks').doc(t.id).get()).data(),k=(await r.collection('eksKunci').doc(t.id).get()).data();if(!d)return null;const skor=(await r.collection('eksSkor').get()).docs.map(x=>x.data()),h=(await r.collection('eksHadir').doc(t.id).get()).data();return{d,k:k||null,skor,hadir:h?h.h:null}}
@@ -165,7 +165,9 @@ async function sinkron(v){const c=D.find(x=>x.slug===(CT[v.slug]||{}).ikut);if(!
  Object.assign(v,isiC);if(beda)list()}
 // Inti juga memakai teman pertamanya sendiri untuk demo PIN 1234
 async function demoInti(s){DEMO[s]=await eksInti(s);if(FB.cloud)await FB.db.collection('undangan').doc(s).update({'inv.demoEks':JSON.parse(JSON.stringify(DEMO[s]))})}
-const antre=()=>{clearTimeout(jadwal);jadwal=setTimeout(async()=>{if(D.some(x=>!(x.slug in CT)))return;for(const v of D)if((CT[v.slug]||{}).contoh&&CT[v.slug].inti)await demoInti(v.slug).catch(e=>{console.error(e);toast('Gagal menyiapkan demo inti: '+v.slug)});for(const v of D)if((CT[v.slug]||{}).contoh&&CT[v.slug].ikut)await sinkron(v).catch(e=>{console.error(e);toast('Gagal mengambil isi inti: '+v.slug)})},600)};
+async function siapkan(s,m){DEMO[s]=await eksInti(m)}
+window.DEMOAPI={CT,tulisCt,demoInti,siapkan};
+const antre=()=>{clearTimeout(jadwal);jadwal=setTimeout(async()=>{if(D.some(x=>!(x.slug in CT)))return;for(const v of D)if((CT[v.slug]||{}).contoh&&CT[v.slug].inti)await demoInti(v.slug).catch(e=>{console.error(e);toast('Gagal menyiapkan demo inti: '+v.slug)});for(const v of D)if((CT[v.slug]||{}).induk)await siapkan(v.slug,CT[v.slug].induk).then(()=>FB.cloud&&FB.db.collection('undangan').doc(v.slug).update({'inv.demoEks':JSON.parse(JSON.stringify(DEMO[v.slug]))})).catch(e=>console.error(e));for(const v of D)if((CT[v.slug]||{}).contoh&&CT[v.slug].ikut)await sinkron(v).catch(e=>{console.error(e);toast('Gagal mengambil isi inti: '+v.slug)})},600)};
 function pilihan(s,kotak){const c=CT[s];kotak.textContent='';if(!c.contoh)return;
  if(!c.ikut){const b=el('<button type="button" class="ghost">'+(c.inti?'Batalkan inti':'Jadikan inti')+'</button>');kotak.append(b);
   b.onclick=async e=>{e.stopPropagation();if(c.inti&&dipakai(s))return toast('Inti ini masih dipakai contoh lain');try{await tulisCt(s,{inti:!c.inti});list()}catch(e){toast('Gagal disimpan')}}}
