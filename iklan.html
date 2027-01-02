@@ -279,4 +279,4 @@ $('unduh').onclick=()=>adaVideo()?rekam():c.toBlob(b=>simpanFile(b,namaIklan()+'
 $('hias').onchange=()=>{const t=TEMA[$('hias').value];if(t)$('warna').value=t[1];for(let i=0;i<4;i++){const v=t?t[3+i]:'';$('p'+i).value=v.replace('~','');$('b'+i).checked=v[0]==='~'}$('info').textContent='';gambar()};
 ['judul','kategori','link','pakailink','fitur','uk','warna','potong','pola','gradasi','warna2','tutup','p0','p1','p2','p3','b0','b1','b2','b3'].forEach(i=>$(i).oninput=gambar);
 gambar();
-</script></body></html>
+</script><script src="hubung.js"></script><script src="menu.js"></script></body></html>

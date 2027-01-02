@@ -185,6 +185,7 @@ function render(){
  masters.forEach(m=>turunan(m.slug).forEach(v=>{const dasar='https://'+m.slug+'.'+SUB+'/'+ekor(m.slug,v.slug),eks=v.fitur&&v.fitur.eksklusif;
   const row=E('div',{className:'row'},tombol('Link undangan',()=>copy(dasar+'/Tamu'),'sm'));
   if(eks)row.append(tombol('Link eksklusif',()=>copy(dasar+'/eksklusif/Tamu')));
+  row.append(tombol('Kirim ke toko',()=>HUB.demo(dasar+'/Tamu')));
   row.append(tombol('Link pemilik',()=>ownCopy(v)),tombol('Ubah',()=>{ubah={slug:v.slug,t:v.tema,p:CT[v.slug].paket};render()}),tombol('Hapus',async()=>{if(!confirm('Hapus demo ini?'))return;await hapus(v);list();toast('Demo dihapus')}));
   const kartu=E('div',{className:'card'},E('h3',{},ekor(m.slug,v.slug).replace(/-/g,' ')),E('p',{className:'mut'},dasar.replace('https://','')+'/Tamu'),row);
   if(ubah&&ubah.slug===v.slug){row.remove();kartu.append(formDemo(m,v,paket))}
