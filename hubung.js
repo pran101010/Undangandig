@@ -30,7 +30,8 @@ async function masuk(){await siap;if(auth.currentUser)return;
  b.append(e,p,tb('Masuk',async()=>{try{await auth.signInWithEmailAndPassword(e.value.trim(),p.value);b.parentNode.close();ok()}catch{alert('Gagal masuk')}}))})}
 const coba=f=>async()=>{try{await masuk();await f()}catch(e){alert('Gagal: '+e.message)}};
 const ambilSet=()=>{try{return JSON.parse(localStorage.antri_ok||'[]')}catch{return[]}};
-function isiForm(f){const d=f.isi||{};$('add').click();
+function isiForm(f){const d=f.isi||{},i=f.rev&&typeof D!=='undefined'?D.findIndex(x=>x.nama===d.nama):-1;
+ if(i>=0)window.open_(i);else{if(f.rev&&!confirm('Undangan lama tidak ditemukan. Buat baru?'))return;$('add').click()}
  const set=(k,v)=>{const e=$('f_'+k);if(!e||!v)return;if(e.type==='checkbox')e.checked=true;else e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
  set('jenis',d.jenis);$('dpT').value=teksPanel(f).split('== ISI MANUAL ==')[0];$('dpI').click();
  ['cover','foto1','foto2','galeri','musik','video','video_isi','qris','live','rundown'].forEach(k=>set(k,d[k]));
@@ -41,10 +42,10 @@ async function antrian(){const isi=jendela('Antrian Pembeli');isi.textContent='M
  const s=await db.collection('formulir').get(),ok=ambilSet();
  const L=await Promise.all(s.docs.map(async x=>{const o=(await db.collection('orders').doc(x.id).get()).data();let f;try{f=JSON.parse(x.data().data)}catch{}return{id:x.id,tgl:x.data().tgl,st:o&&o.status,f}}));
  isi.textContent='';
- const A=L.filter(x=>x.f&&x.st&&!['batal','selesai'].includes(x.st)&&!ok.includes(x.id)).sort((a,b)=>String(a.tgl).localeCompare(String(b.tgl)));
+ const A=L.filter(x=>x.f&&x.st&&x.st!=='batal'&&(x.f.rev||x.st!=='selesai')&&!ok.includes(x.f.rev?x.id+':'+x.f.rev:x.id)).sort((a,b)=>String(a.tgl).localeCompare(String(b.tgl)));
  if(!A.length)isi.textContent='Antrian kosong.';
- A.forEach(x=>{const k=el('div',{className:'card'},el('b',{textContent:x.f.isi.nama||x.id}),el('p',{textContent:x.tgl+' · '+x.st+' · '+x.f.paket}));
-  k.append(tb('Isi ke form',()=>{isi.parentNode.close();isiForm(x.f)}),tb('Sudah dikerjakan',()=>{localStorage.antri_ok=JSON.stringify([...ambilSet(),x.id]);k.remove()}));isi.append(k)})}
+ A.forEach(x=>{const k=el('div',{className:'card'},el('b',{textContent:x.f.isi.nama||x.id}),el('p',{textContent:(x.f.rev?'REVISI ke-'+x.f.rev+' · ':'Baru · ')+x.tgl+' · '+x.st+' · '+x.f.paket}));
+  k.append(tb('Isi ke form',()=>{isi.parentNode.close();isiForm(x.f)}),tb('Sudah dikerjakan',()=>{localStorage.antri_ok=JSON.stringify([...ambilSet(),x.f.rev?x.id+':'+x.f.rev:x.id]);k.remove()}));isi.append(k)})}
 async function pilihProduk(judul,pakai,denganVar){const isi=jendela(judul);isi.textContent='Memuat...';
  const s=await db.collection('products').get();isi.textContent='';
  s.docs.forEach(x=>{const p=x.data(),V=denganVar&&p.variasi&&p.variasi.length?p.variasi.map((v,i)=>[p.nama+' - '+v.n,i]):[[p.nama,-1]];
